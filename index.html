@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261130224854">
+<meta name="stash-version" content="20261130225926">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -155,6 +155,11 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 .pal.mini, .pal.mini * { animation: none !important; transition: none !important; }
 .langsheet { position: fixed; inset: 0; z-index: 50; display: grid; place-items: end center; background: rgba(0,0,0,.78); padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .langsheet-inner { width: 100%; max-width: 520px; max-height: 82vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 12px; }
+.camrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cambtn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px; border: 1px dashed rgba(94,234,212,.45); background: rgba(94,234,212,.06); color: var(--save); font-weight: 700; cursor: pointer; }
+.cambtn:focus-within { outline: 2px solid var(--save); outline-offset: 2px; }
+#a-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+#scan-status { font-size: 0.84rem; min-width: 0; flex: 1 1 160px; }
 .langgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .langgrid button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 12px; font-size: 0.95rem; min-width: 0; overflow-wrap: anywhere; }
 .langgrid button .fl { font-size: 1.3rem; flex: none; }
@@ -303,6 +308,12 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <div class="langgrid" id="langgrid"></div>
   </div>
 </div>
+<div class="langsheet" id="photoview" hidden role="dialog" aria-modal="true" aria-label="Photo">
+  <div class="langsheet-inner">
+    <div class="top"><h2>📷</h2><button type="button" class="small ghost" id="pv-close" data-i18n="close">Close</button></div>
+    <img id="pv-img" alt="" style="width:100%;height:auto;border-radius:12px">
+  </div>
+</div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <main>
@@ -324,9 +335,9 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
         <label><span data-i18n="name">Your name</span><input id="s-name" maxlength="24" placeholder="e.g. Alex" autocomplete="given-name"></label>
         <label><span data-i18n="buddy">Your buddy's name</span><input id="s-buddy" maxlength="16" placeholder="V"></label>
         <label><span data-i18n="lang">Language</span><select id="s-lang"></select><small class="muted" id="lang-note"></small></label>
-        <label><span data-i18n="voice">Voice</span><select id="s-voice"></select></label>
-        <label><span data-i18n="style">Voice style</span><select id="s-style"><option value="natural" data-i18n="natural">Natural</option><option value="deep" data-i18n="deep">Deep</option><option value="playful" data-i18n="playful">Playful</option></select></label>
-        <div style="display:grid;align-content:end"><button type="button" id="voice-test" data-i18n="test">▶ Test voice</button></div>
+        <label hidden><span data-i18n="voice">Voice</span><select id="s-voice"></select></label>
+        <label hidden><span data-i18n="style">Voice style</span><select id="s-style"><option value="natural" data-i18n="natural">Natural</option><option value="deep" data-i18n="deep">Deep</option><option value="playful" data-i18n="playful">Playful</option></select></label>
+        <div hidden style="display:grid;align-content:end"><button type="button" id="voice-test" data-i18n="test">▶ Test voice</button></div>
         <label><span data-i18n="income">Monthly income after tax (€)</span><input id="s-income" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="e.g. 1800"></label>
         <label><span data-i18n="payday">Payday (day of the month)</span><input id="s-payday" type="number" inputmode="numeric" min="1" max="31" step="1" required placeholder="e.g. 15"></label>
         <label><span data-i18n="from">Start counting from</span><input id="s-startdate" type="date" required></label>
@@ -383,6 +394,11 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <div class="top"><h2 id="sheet-title">I spent</h2><button type="button" class="small ghost" id="sheet-close" data-i18n="close">Close</button></div>
     <form id="form-add">
       <input id="a-amount" class="amount-in num" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="€0" aria-label="Amount in euro">
+      <div class="camrow">
+        <label class="cambtn" id="cam-label"><input type="file" id="a-photo" accept="image/*" capture="environment" hidden><span id="cam-text">📷</span></label>
+        <img id="a-thumb" alt="" hidden>
+        <span class="muted" id="scan-status" aria-live="polite"></span>
+      </div>
       <div class="chips" id="cats" role="group" aria-label="Category"></div>
       <div class="grid2">
         <label><span data-i18n="whatFor">What for (optional)</span><input id="a-note" maxlength="80" placeholder="e.g. Lidl"></label>
@@ -704,6 +720,25 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     am: { setup: "Stashዎን ያዋቅሩ", settings: "ቅንብሮች", intro: "ጨዋታው እርስዎ በመረጡት ቀን አሁን ባለዎት ገንዘብ ይጀምራል። በደመወዝ ቀን ደመወዝዎ ይገባል፣ ሂሳቦችዎም በራሳቸው ይከፈላሉ። በየወሩ መጨረሻ የቀረው ገንዘብ ነጥብዎ ይሆናል።", name: "ስምዎ", buddy: "የጓደኛዎ ስም", lang: "ቋንቋ", voice: "ድምፅ", style: "የድምፅ ዓይነት", natural: "ተፈጥሯዊ", deep: "ወፍራም", playful: "ተጫዋች", test: "▶ ድምፁን ይሞክሩ", income: "ከግብር በኋላ ወርሃዊ ገቢ (€)", payday: "የደመወዝ ቀን (የወሩ ቀን)", from: "መቁጠር የሚጀመርበት ቀን", cash: "አሁን ያለዎት ገንዘብ (€)", already: "ቀድሞ የተቆጠበ (€፣ አማራጭ)", goalL: "የቁጠባ ግብ (€፣ አማራጭ)", goalFor: "ግቡ ለምንድን ነው? (አማራጭ)", bills: "ወርሃዊ ሂሳቦች", addBill: "+ ሂሳብ ይጨምሩ", billsTotal: "ሂሳቦች፦ በወር {a}", privacy: "🔒 የገንዘብ መረጃዎ በመሣሪያዎ ላይ ብቻ ይቀራል። Stash የሚቆጥረው ስም-አልባ ጉብኝቶችን ብቻ ነው (ኩኪ፣ ስም፣ መጠን የለም)።", cancel: "ሰርዝ", save: "አስቀምጥ", close: "ዝጋ", iSaved: "＋ ቆጠብኩ", iSpent: "− አወጣሁ", shSpent: "ወጪ", shSaved: "ተጨማሪ ቁጠባ", shIncome: "ተጨማሪ ገቢ", shWithdraw: "ከቁጠባ ወሰድኩ", whatFor: "ለምን (አማራጭ)", date: "ቀን", gotExtra: "ተጨማሪ ገንዘብ ገባ?", tookOut: "ገንዘብ አወጡ?", back: "ተመለስ", add: "ጨምር", addScore: "ወደ ነጥቤ ጨምር", c_food: "ምግብ", c_out: "መዝናኛ", c_shop: "ግብይት", c_trans: "ትራንስፖርት", c_biz: "ሥራ", c_gift: "ስጦታ", c_other: "ሌላ", leftUntil: "የሚቀርዎት · እስከ {d}", leftAfter: "የሚቀርዎት · ከ{d} ደመወዝ በኋላ", leftPlain: "የሚቀርዎት", spentPeriod: "በዚህ ጊዜ የወጣ", billsSpend: "ሂሳቦች + ወጪዎች", score: "ነጥብ (ቁጠባ)", pendLeft: "በ{d} ይህ {a} ወደ ነጥብዎ ይገባል 🐷", pendOver: "በጀቱን በ{a} አልፈዋል። በ{d} ከነጥብዎ ይቀነሳል።", pendPay: "ደመወዝና ሂሳቦች በደመወዝ ቀን፣ {d}፣ ይገባሉ። ወጪዎን በ“አወጣሁ” ይመዝግቡ።", starts: "ጨዋታዎ በ{d} ይጀምራል", toNext: "ለ{lv} {a} ይቀራል", max: "ከፍተኛ ደረጃ", goalOf: "ከ{t} {a}", crushed: "ግቡ ተሳካ 👑", there: "{p}% ደርሷል", goal: "ግብ", period: "የደመወዝ ጊዜ", in: "ገቢ", spent: "ወጪ", saved: "ቁጠባ", left: "ቀሪ", empty: "እስካሁን ምንም የለም። ሲገዙ “አወጣሁ” ይጫኑ።", emptySetup: "ለመጀመር ከላይ Stashዎን ያዋቅሩ።", loading: "በመጫን ላይ…", r_salary: "ደመወዝ", r_extra: "ተጨማሪ ገቢ", r_start: "የመነሻ ገንዘብ", r_left: "ቀሪ → ነጥብ", r_over: "ከበጀት በላይ", r_saved: "ቁጠባ", r_took: "ከቁጠባ የተወሰደ", del: "ሰርዝ", keepIt: "ይቆይ", hist: "ነጥብ፣ ያለፉት 6 ጊዜያት", rewards: "ሽልማቶች", rewardsDesc: "የበለጠ ይቆጥቡ፣ ደረጃ ያሳድጉ፣ አዲስ መልክ ይክፈቱ፣ ባጆችም ይሰብስቡ።", allLv: "የ{b} ሁሉም ደረጃዎች · ለመሞከር ይጫኑ", outfits: "ልብሶች · በየደረጃው አዲስ", looks: "የጓደኛዎ መልክ", gear: "የሚያሸንፏቸው እቃዎች", badges: "ባጆች", unlocked: "ተከፍቷል ✓", wearing: "ለብሷል ✓", share: "Stashዬን አጋራ 📸", shareWin: "ስኬቴን አጋራ", go: "እንጀምር", goSound: "እንጀምር 🔊", welcome: "እንኳን ወደ Stash በደህና መጡ። ገንዘብ ይቆጥቡ፣ ደረጃ ያሳድጉ።", imBuddy: "እኔ {b} ነኝ፣ የቁጠባ ጓደኛዎ።", langTitle: "🌐 ቋንቋ", langPick: "ቋንቋ ይምረጡ። መተግበሪያውና {b} ወደዚያ ቋንቋ ይቀየራሉ።", auto: "ራስ-ሰር", savedToast: "ተቀምጧል። እንቆጥብ 💚", device: "Stashዎ በዚህ መሣሪያ ላይ ተቀምጧል።", f_that: "ይህ {x} ነው", f_first: "3.50 € ይቆጥቡ፣ የመጀመሪያ ቡናዎ ይሆናል ☕", f_track: "ወደ መስመር እንመለስ 💪", i_phone: "አዲስ iPhone 📱", i_trip: "የሳምንት መጨረሻ ጉዞ ✈️", i_sneak: "አዲስ ስኒከር 👟", i_dinner: "ጥሩ የእራት ግብዣ 🍝", i_netflix: "የአንድ ወር Netflix 📺", i_doner: "አንድ ሻዋርማ 🥙", i_coffee: "አንድ ቡና ☕", noVoice: "በዚህ መሣሪያ ላይ የዚህ ቋንቋ ድምፅ ገና የለም። {b} ቃላቱን ያሳያል።" }
   };
   UI["es-419"] = Object.assign({}, UI.es, UI["es-419"]);
+  Object.assign(UI["en"], { scan: "📷 Scan receipt", photo: "📷 Add photo", reading: "Reading your receipt…", found: "Found {a}. Check it and tap Add.", notFound: "Couldn't read the total. Type the amount.", webOnly: "Receipt scanning works in the Stash website version." });
+  Object.assign(UI["de"], { scan: "📷 Beleg scannen", photo: "📷 Foto hinzufügen", reading: "Ich lese deinen Beleg…", found: "{a} gefunden. Prüfen und auf Hinzufügen tippen.", notFound: "Summe nicht erkannt. Bitte Betrag eintippen.", webOnly: "Belege scannen geht in der Stash-Website-Version." });
+  Object.assign(UI["fr"], { scan: "📷 Scanner le ticket", photo: "📷 Ajouter une photo", reading: "Je lis ton ticket…", found: "{a} trouvé. Vérifie et touche Ajouter.", notFound: "Total illisible. Tape le montant.", webOnly: "Le scan de tickets marche sur le site Stash." });
+  Object.assign(UI["es"], { scan: "📷 Escanear recibo", photo: "📷 Añadir foto", reading: "Leyendo tu recibo…", found: "Encontré {a}. Revísalo y toca Añadir.", notFound: "No pude leer el total. Escribe el importe.", webOnly: "El escaneo de recibos funciona en la web de Stash." });
+  Object.assign(UI["pt-BR"], { scan: "📷 Escanear recibo", photo: "📷 Adicionar foto", reading: "Lendo seu recibo…", found: "Encontrei {a}. Confira e toque em Adicionar.", notFound: "Não consegui ler o total. Digite o valor.", webOnly: "A leitura de recibos funciona no site do Stash." });
+  Object.assign(UI["it"], { scan: "📷 Scansiona scontrino", photo: "📷 Aggiungi foto", reading: "Sto leggendo lo scontrino…", found: "Trovato {a}. Controlla e tocca Aggiungi.", notFound: "Totale non leggibile. Scrivi l'importo.", webOnly: "La scansione degli scontrini funziona sul sito di Stash." });
+  Object.assign(UI["nl"], { scan: "📷 Bon scannen", photo: "📷 Foto toevoegen", reading: "Ik lees je bon…", found: "{a} gevonden. Controleer en tik op Toevoegen.", notFound: "Totaal niet gelezen. Typ het bedrag.", webOnly: "Bonnen scannen werkt op de Stash-website." });
+  Object.assign(UI["pl"], { scan: "📷 Skanuj paragon", photo: "📷 Dodaj zdjęcie", reading: "Czytam paragon…", found: "Znaleziono {a}. Sprawdź i kliknij Dodaj.", notFound: "Nie udało się odczytać sumy. Wpisz kwotę.", webOnly: "Skanowanie paragonów działa na stronie Stash." });
+  Object.assign(UI["sv"], { scan: "📷 Skanna kvitto", photo: "📷 Lägg till foto", reading: "Läser ditt kvitto…", found: "Hittade {a}. Kolla och tryck på Lägg till.", notFound: "Kunde inte läsa summan. Skriv beloppet.", webOnly: "Kvittoskanning fungerar på Stash-webbplatsen." });
+  Object.assign(UI["tr"], { scan: "📷 Fişi tara", photo: "📷 Fotoğraf ekle", reading: "Fişini okuyorum…", found: "{a} bulundu. Kontrol et ve Ekle'ye dokun.", notFound: "Toplam okunamadı. Tutarı yaz.", webOnly: "Fiş tarama Stash web sitesinde çalışır." });
+  Object.assign(UI["ru"], { scan: "📷 Сканировать чек", photo: "📷 Добавить фото", reading: "Читаю чек…", found: "Сумма: {a}. Проверь и нажми «Добавить».", notFound: "Не удалось прочитать сумму. Введи её вручную.", webOnly: "Сканирование чеков работает на сайте Stash." });
+  Object.assign(UI["zh"], { scan: "📷 扫描小票", photo: "📷 添加照片", reading: "正在识别小票…", found: "识别到 {a}，请确认后点“添加”。", notFound: "没读出总额，请手动输入金额。", webOnly: "扫描小票功能请在 Stash 网站版使用。" });
+  Object.assign(UI["ja"], { scan: "📷 レシートを読み取る", photo: "📷 写真を追加", reading: "レシートを読み取り中…", found: "{a}を見つけました。確認して「追加」をタップ。", notFound: "合計を読み取れませんでした。金額を入力してね。", webOnly: "レシート読み取りはStashのウェブサイト版で使えます。" });
+  Object.assign(UI["ko"], { scan: "📷 영수증 스캔", photo: "📷 사진 추가", reading: "영수증 읽는 중…", found: "{a}를 찾았어요. 확인하고 '추가'를 누르세요.", notFound: "합계를 못 읽었어요. 금액을 입력하세요.", webOnly: "영수증 스캔은 Stash 웹사이트에서 쓸 수 있어요." });
+  Object.assign(UI["hi"], { scan: "📷 रसीद स्कैन करें", photo: "📷 फ़ोटो जोड़ें", reading: "रसीद पढ़ रहा हूँ…", found: "{a} मिला। जाँचें और “जोड़ें” दबाएँ।", notFound: "कुल रकम नहीं पढ़ पाया। रकम लिखें।", webOnly: "रसीद स्कैन Stash वेबसाइट पर काम करता है।" });
+  Object.assign(UI["ar"], { scan: "📷 مسح الإيصال", photo: "📷 إضافة صورة", reading: "أقرأ الإيصال…", found: "وجدت {a}. تحقّق واضغط «إضافة».", notFound: "لم أستطع قراءة المجموع. اكتب المبلغ.", webOnly: "مسح الإيصالات يعمل في موقع Stash." });
+  Object.assign(UI["am"], { scan: "📷 ደረሰኝ ስካን", photo: "📷 ፎቶ ጨምር", reading: "ደረሰኙን እያነበብኩ ነው…", found: "{a} ተገኝቷል። ያረጋግጡና “ጨምር” ይጫኑ።", notFound: "ጠቅላላውን ማንበብ አልቻልኩም። መጠኑን ይጻፉ።", webOnly: "ደረሰኝ ስካን በStash ድረ-ገጽ ላይ ይሰራል።" });
+  Object.assign(UI["es-419"], { scan: UI.es.scan, photo: "📷 Agregar foto", reading: UI.es.reading, found: "Encontré {a}. Revísalo y toca Agregar.", notFound: UI.es.notFound, webOnly: UI.es.webOnly });
+
   function U(key, vars) {
     var L = UI[langCode()] || UI.en, v = L[key] != null ? L[key] : UI.en[key];
     if (v == null) return key;
@@ -786,7 +821,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   $("btn-lang").addEventListener("click", openLangs);
   $("lang-close").addEventListener("click", function () { $("langsheet").hidden = true; });
   $("langsheet").addEventListener("click", function (e) { if (e.target === $("langsheet")) $("langsheet").hidden = true; });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("langsheet").hidden) $("langsheet").hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("langsheet").hidden = true; $("photoview").hidden = true; } });
   $("s-voice").addEventListener("change", testVoice);
   $("s-style").addEventListener("change", testVoice);
   function talking(on) { document.querySelectorAll("svg.pal:not(.mini)").forEach(function (s) { s.classList.toggle("talk", on); }); }
@@ -1027,6 +1062,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       r.appendChild(el("div", "t", title + (e.note && !e.rest && !e.start ? " · " + e.note : "")));
       var side = el("div", "side");
       if (e.auto) side.appendChild(el("span", "tag", "auto"));
+      if (e.photo) { var pv = el("button", "small ghost", "📷"); pv.type = "button"; pv.setAttribute("aria-label", "Photo"); pv.addEventListener("click", function () { showPhoto(e.id); }); side.appendChild(pv); }
       var neg = e.type === "expense" || e.type === "withdraw";
       side.appendChild(el("span", "amt num " + (e.type === "expense" ? "c-out" : e.type === "income" ? "c-in" : neg ? "c-out" : "c-save"), (neg ? "−" : "+") + fmt(Number(e.amount) || 0)));
       if (confirming === e.id) {
@@ -1037,7 +1073,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
           if (e.auto && store.settings && !e.start) {
             var sk = (store.settings.skipped || []).concat([e.id]);
             S.saveSettings(Object.assign({}, store.settings, { skipped: sk })).then(function () { return S.delEntry(e.id); }).catch(function () {});
-          } else S.delEntry(e.id).catch(function () {});
+          } else { S.delEntry(e.id).catch(function () {}); if (e.photo) idbDel(e.id); }
         });
         n.addEventListener("click", function () { confirming = null; render(); });
         side.appendChild(y); side.appendChild(n);
@@ -1232,6 +1268,79 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   }
   setTimeout(function () { if (!greeted) { greeted = true; $("hello-sub").textContent = U("welcome"); setTimeout(function () { $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; roam(); }, 520); }, 1500); } }, 6000);
 
+  // ---------- photos (kept on this device) ----------
+  function idb() { return new Promise(function (res, rej) { try { var r = indexedDB.open("stash-photos", 1); r.onupgradeneeded = function () { r.result.createObjectStore("p"); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); } }); }
+  function idbDo(mode, fn) { return idb().then(function (db) { return new Promise(function (res, rej) { var tx = db.transaction("p", mode), st = tx.objectStore("p"), q = fn(st); tx.oncomplete = function () { res(q && q.result); }; tx.onerror = function () { rej(tx.error); }; }); }); }
+  var idbPut = function (id, blob) { return idbDo("readwrite", function (s) { return s.put(blob, id); }); };
+  var idbGet = function (id) { return idbDo("readonly", function (s) { return s.get(id); }); };
+  var idbDel = function (id) { return idbDo("readwrite", function (s) { return s.delete(id); }).catch(function () {}); };
+  function shrink(file, max) {
+    return new Promise(function (res) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function (b) { res({ blob: b || file, canvas: c }); }, "image/jpeg", 0.72);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); res({ blob: file, canvas: null }); };
+      img.src = url;
+    });
+  }
+  function parseTotal(text) {
+    var kw = /(summe|gesamt|total|zu zahlen|zahlbetrag|betrag|amount|totale|totaal|suma|toplam|итого|合計|合计|총|bar\b|ec[- ]?karte|kartenzahlung|visa|mastercard)/i;
+    var bad = /(gegeben|rückgeld|ruckgeld|change|mwst|ust\b|tax|netto|steuer|rabatt|discount|tip)/i;
+    var re = /(\d{1,3}(?:[.\s]\d{3})+|\d+)[.,](\d{2})(?!\d)/g, keyed = [], all = [];
+    String(text).split(/\n/).forEach(function (line) {
+      var m, nums = [];
+      while ((m = re.exec(line))) { var v = parseFloat(m[1].replace(/[.\s]/g, "") + "." + m[2]); if (v > 0 && v < 10000) nums.push(v); }
+      re.lastIndex = 0;
+      if (!nums.length) return;
+      all = all.concat(nums);
+      if (kw.test(line) && !bad.test(line)) keyed.push(Math.max.apply(null, nums));
+    });
+    if (keyed.length) return Math.max.apply(null, keyed);
+    return all.length ? Math.max.apply(null, all) : null;
+  }
+  var tessLoading = null;
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (!tessLoading) tessLoading = new Promise(function (res, rej) {
+      var s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+      s.onload = function () { window.Tesseract ? res(window.Tesseract) : rej(new Error("no tesseract")); }; s.onerror = rej; document.head.appendChild(s);
+    });
+    return tessLoading;
+  }
+  var photoBlob = null, scanToken = 0;
+  $("a-photo").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    var token = ++scanToken;
+    shrink(f, 1400).then(function (r) {
+      if (token !== scanToken) return;
+      photoBlob = r.blob;
+      var th = $("a-thumb"); if (th.src) URL.revokeObjectURL(th.src); th.src = URL.createObjectURL(photoBlob); th.hidden = false;
+      if (sheetType !== "expense") { $("scan-status").textContent = ""; return; }
+      if (!/github\.io$/.test(location.hostname) && window.claude) { $("scan-status").textContent = U("webOnly"); return; }
+      $("scan-status").textContent = U("reading");
+      loadTesseract().then(function (T) { return T.recognize(r.canvas || photoBlob, "eng"); }).then(function (out) {
+        if (token !== scanToken) return;
+        var v = parseTotal(out && out.data ? out.data.text : "");
+        if (v) { $("a-amount").value = v.toFixed(2); $("scan-status").textContent = U("found", { a: fmt(v) }); say(U("found", { a: fmt(v) })); }
+        else { $("scan-status").textContent = U("notFound"); $("a-amount").focus(); }
+      }).catch(function () { if (token === scanToken) { $("scan-status").textContent = U("notFound"); $("a-amount").focus(); } });
+    });
+  });
+  function resetPhoto() { photoBlob = null; scanToken++; var th = $("a-thumb"); if (th.src) URL.revokeObjectURL(th.src); th.removeAttribute("src"); th.hidden = true; $("scan-status").textContent = ""; }
+  function showPhoto(id) {
+    idbGet(id).then(function (b) {
+      if (!b) { toast("📷 ✕"); return; }
+      var im = $("pv-img"); if (im.src) URL.revokeObjectURL(im.src); im.src = URL.createObjectURL(b); $("photoview").hidden = false; $("pv-close").focus();
+    }).catch(function () { toast("📷 ✕"); });
+  }
+  $("pv-close").addEventListener("click", function () { $("photoview").hidden = true; });
+  $("photoview").addEventListener("click", function (e) { if (e.target === $("photoview")) $("photoview").hidden = true; });
+
   // ---------- add sheet ----------
   var CATS = ["Food", "Going out", "Shopping", "Transport", "Business", "Gifts", "Other"];
   var CATKEY = { "Food": "c_food", "Going out": "c_out", "Shopping": "c_shop", "Transport": "c_trans", "Business": "c_biz", "Gifts": "c_gift", "Other": "c_other" };
@@ -1240,6 +1349,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("sheet").hidden = false;
     $("sheet-title").textContent = U(type === "expense" ? "shSpent" : type === "saving" ? "shSaved" : type === "income" ? "shIncome" : "shWithdraw");
     $("a-submit").textContent = U(type === "saving" ? "addScore" : "add");
+    resetPhoto(); $("cam-text").textContent = U(type === "expense" ? "scan" : "photo");
     var cats = $("cats"); cats.textContent = ""; cats.hidden = type !== "expense";
     CATS.forEach(function (c) {
       var b = el("button", null, U(CATKEY[c])); b.type = "button"; b.setAttribute("aria-pressed", c === sheetCat ? "true" : "false");
@@ -1260,7 +1370,9 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var body = { type: sheetType, amount: amt, note: $("a-note").value.trim(), date: $("a-date").value || todayStr(), created: Date.now(), auto: false };
     if (sheetType === "expense") body.category = sheetCat;
     $("a-submit").disabled = true;
-    S.addEntry(body).then(function () {
+    var newId = "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pic = photoBlob;
+    if (pic) body.photo = true;
+    S.setEntry(newId, body).then(function () { if (pic) idbPut(newId, pic).catch(function () {}); resetPhoto(); }).then(function () {
       $("a-amount").value = ""; $("a-note").value = ""; $("sheet").hidden = true;
       viewPeriod = periodOf(body.date);
       var box = $("pal").getBoundingClientRect();
