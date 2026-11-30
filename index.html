@@ -116,6 +116,9 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 @keyframes run { 0% { transform: translate(-12px, 0); } 8% { transform: translate(-8px, -8px); } 16% { transform: translate(-4px, 0); } 24% { transform: translate(0, -8px); } 32% { transform: translate(4px, 0); } 40% { transform: translate(8px, -8px); } 50% { transform: translate(12px, 0); } 58% { transform: translate(8px, -8px); } 66% { transform: translate(4px, 0); } 74% { transform: translate(0, -8px); } 82% { transform: translate(-4px, 0); } 90% { transform: translate(-8px, -8px); } 100% { transform: translate(-12px, 0); } }
 @keyframes sway { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
 .pal .eye { animation: blink 3.4s infinite; }
+.pal .mouth, .pal .tongue { transform-box: fill-box; transform-origin: 50% 30%; }
+.pal.talk .mouth, .pal.talk .tongue { animation: talk .16s ease-in-out infinite alternate; }
+@keyframes talk { from { transform: scaleY(.35); } to { transform: scaleY(1.1); } }
 .pal .tear { opacity: 0; }
 .pal.jump .body { animation: jump .7s cubic-bezier(.3,1.6,.5,1) 1; }
 .pal.sad .body { animation: droop 3s ease-in-out infinite; }
@@ -230,7 +233,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <svg viewBox="0 0 120 120" class="pal happy wave" id="pal-hello" aria-hidden="true"></svg>
     <h1 id="hello-title">Hey 👋</h1>
     <p id="hello-sub">Loading your stash…</p>
-    <button type="button" class="primary" id="hello-go">Let's go</button>
+    <button type="button" class="primary" id="hello-go">Let's go 🔊</button>
   </div>
 </div>
 <div class="hello party" id="party" hidden role="dialog" aria-modal="true" aria-labelledby="party-title">
@@ -250,7 +253,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 <main>
   <header class="top">
     <div class="brand"><i aria-hidden="true"></i>Stash</div>
-    <button type="button" class="small ghost" id="btn-settings" hidden>Settings</button>
+    <div class="top" style="gap:6px"><button type="button" class="small ghost" id="btn-sound" aria-label="Turn sound off">🔊</button><button type="button" class="small ghost" id="btn-settings" hidden>Settings</button></div>
   </header>
   <p class="note" id="status"></p>
   <div class="news" id="news" hidden></div>
@@ -469,6 +472,32 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     if (jump && !reduce) { void p.getBoundingClientRect(); p.classList.add("jump"); setTimeout(function () { p.classList.remove("jump"); }, 750); }
   }
   function say(t) { $("say").textContent = t; }
+  // ---------- voice ----------
+  var soundOn = (function () { try { return localStorage.getItem("stash-sound") !== "off"; } catch (e) { return true; } })(), voiceCache = null;
+  function pickVoice() {
+    if (voiceCache || !window.speechSynthesis) return voiceCache;
+    var vs = speechSynthesis.getVoices().filter(function (v) { return /^en(-|_|$)/i.test(v.lang); });
+    var pref = ["Samantha", "Google US English", "Karen", "Moira", "Tessa", "Microsoft Aria", "Microsoft Jenny", "Zira"];
+    for (var i = 0; i < pref.length && !voiceCache; i++) voiceCache = vs.filter(function (v) { return v.name.indexOf(pref[i]) >= 0; })[0] || null;
+    return voiceCache || vs[0] || null;
+  }
+  if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", function () { voiceCache = null; });
+  function talking(on) { document.querySelectorAll("svg.pal").forEach(function (s) { s.classList.toggle("talk", on); }); }
+  function speak(text) {
+    if (!soundOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    try {
+      var clean = String(text).replace(/[^A-Za-z0-9À-ÿ\s,.!?'’€-]/g, "").replace(/€\s?([\d,.]+)/g, "$1 euros").trim();
+      if (!clean) return;
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(clean); u.lang = "en-US"; u.pitch = 1.45; u.rate = 1.02;
+      var v = pickVoice(); if (v) u.voice = v;
+      u.onstart = function () { talking(true); }; u.onend = u.onerror = function () { talking(false); };
+      speechSynthesis.speak(u);
+    } catch (e) { talking(false); }
+  }
+  function soundBtn() { $("btn-sound").textContent = soundOn ? "🔊" : "🔇"; $("btn-sound").setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on"); }
+  soundBtn();
+  $("btn-sound").addEventListener("click", function () { soundOn = !soundOn; try { localStorage.setItem("stash-sound", soundOn ? "on" : "off"); } catch (e) {} soundBtn(); if (soundOn) speak("Sound on!"); else if (window.speechSynthesis) speechSynthesis.cancel(); });
   var hits = 0, healT = 0, OW = ["Ow! 😣", "Hey! 😠", "Ouch!", "Why?! 😭", "Stop it 😵", "That hurt 🥲", "Not the face!"];
   function hitBuddy(ev) {
     var p = $("pal");
@@ -477,7 +506,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     p.classList.remove("hit"); void p.getBoundingClientRect(); p.classList.add("hit");
     setTimeout(function () { p.classList.remove("hit"); }, 430);
     p.classList.toggle("b1", hits >= 2); p.classList.toggle("b2", hits >= 4); p.classList.toggle("b3", hits >= 6);
-    say(hits >= 6 ? "Okay I need a band-aid 🩹" : OW[(hits - 1) % OW.length]);
+    var line = hits >= 6 ? "Okay I need a band-aid 🩹" : OW[(hits - 1) % OW.length];
+    say(line); speak(line);
     burst(ev && ev.clientX ? ev.clientX : innerWidth / 2, ev && ev.clientY ? ev.clientY : 200, "star");
     healT = setTimeout(heal, hits >= 2 ? 3200 : 1400);
   }
@@ -485,12 +515,12 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var p = $("pal");
     if (hits < 2) { hits = 0; moodHold = false; render(); return; }
     var r = p.getBoundingClientRect();
-    p.classList.add("healing"); say("Healing… ✨");
+    p.classList.add("healing"); say("Healing… ✨"); speak("Healing!");
     burst(r.left + r.width / 2, r.top + r.height * .55, "heal");
     setTimeout(function () { p.classList.remove("b1", "b2", "b3"); }, 450);
     setTimeout(function () {
       p.classList.remove("healing"); hits = 0;
-      mood("happy", true); say("All better ✨ Be nice now 😅");
+      mood("happy", true); say("All better ✨ Be nice now 😅"); speak("All better! Be nice now.");
       setTimeout(function () { moodHold = false; render(); }, 2600);
     }, 1200);
   }
@@ -806,6 +836,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     partyOpen = true;
     $("party-emoji").textContent = emoji; $("party-title").textContent = title; $("party-text").textContent = text; $("party-unlock").textContent = unlock;
     $("party").hidden = false; $("party").classList.remove("out");
+    speak(title.replace("!", "") + "! " + text);
     $("party-share").onclick = function () { shareCard(shareText); };
     mood("happy", true);
     var n = 0; (function rain() { if (n++ < 5 && !$("party").hidden) { burst(innerWidth * (.2 + Math.random() * .6), innerHeight * .3, "save"); setTimeout(rain, 380); } })();
@@ -851,9 +882,15 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("hello-title").textContent = nm ? "Hey " + nm + " 👋" : "Hey 👋";
     if (isComplete(st)) { var t = total(), l = level(Math.max(0, t)); $("hello-sub").textContent = "Score " + fmt(t) + " · Level " + (l + 1) + " " + LV[l][1]; }
     else $("hello-sub").textContent = "Welcome to Stash. Save money, level up.";
-    var close = function () { $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; if (partyQueue) { var q = partyQueue; partyQueue = null; party.apply(null, q); } }, 520); };
+    var closed = false;
+    var close = function () {
+      if (closed) return; closed = true;
+      speak(nm ? "Hey " + nm + ", how are you?" : "Hey there, how are you?");
+      $("hello").classList.add("out");
+      setTimeout(function () { $("hello").hidden = true; if (partyQueue) { var q = partyQueue; partyQueue = null; party.apply(null, q); } }, 520);
+    };
     $("hello-go").onclick = close;
-    setTimeout(close, 2600);
+    $("hello").onclick = function (e) { if (e.target === $("hello")) close(); };
   }
   setTimeout(function () { if (!greeted) { greeted = true; $("hello-sub").textContent = "Welcome to Stash. Save money, level up."; setTimeout(function () { $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; }, 520); }, 1500); } }, 6000);
 
@@ -889,8 +926,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       viewPeriod = periodOf(body.date);
       var box = $("pal").getBoundingClientRect();
       moodHold = true; setTimeout(function () { moodHold = false; render(); }, 3500);
-      if (sheetType === "saving" || sheetType === "income") { mood("happy", true); say(sheetType === "saving" ? "Yes! +" + fmt(amt) + " to your score 🎉" : "Nice, +" + fmt(amt) + " came in 💸"); burst(box.left + box.width / 2, box.top + box.height / 2, "save"); }
-      else { mood("sad"); say((sheetType === "expense" ? "Ouch… −" : "Aww… −") + fmt(amt) + " 😢"); burst(box.left + box.width / 2, box.top + box.height * .6, "tear"); }
+      if (sheetType === "saving" || sheetType === "income") { mood("happy", true); say(sheetType === "saving" ? "Yes! +" + fmt(amt) + " to your score 🎉" : "Nice, +" + fmt(amt) + " came in 💸"); speak(sheetType === "saving" ? "Yes! Nice saving!" : "Nice! Money came in!"); burst(box.left + box.width / 2, box.top + box.height / 2, "save"); }
+      else { mood("sad"); say((sheetType === "expense" ? "Ouch… −" : "Aww… −") + fmt(amt) + " 😢"); speak(sheetType === "expense" ? "Ouch. You spent " + fmt(amt) : "Aww."); burst(box.left + box.width / 2, box.top + box.height * .6, "tear"); }
       render();
     }).catch(function () {}).then(function () { $("a-submit").disabled = false; });
   });
