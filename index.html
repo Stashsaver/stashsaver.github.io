@@ -1,0 +1,793 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stash">
+<meta name="description" content="Stash: a savings game. Save money, level up.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<title>Stash</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<style>
+/* Layout: a savings game on black. Mascot + score up top, the two big actions under it, then the month and its list. Single dark look by request. */
+:root {
+  --bg: #000000;
+  --panel: #0d0f12;
+  --panel-2: #15181d;
+  --line: #22262d;
+  --fg: #f2f4f7;
+  --muted: #8a93a3;
+  --save: #5eead4;
+  --save-2: #a7f3d0;
+  --save-ink: #032019;
+  --gold: #f5c86b;
+  --out: #ff8a8a;
+  --in: #8ab8ff;
+  --tear: #7cc4ff;
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { background: var(--bg); }
+body { color: var(--fg); font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+main { max-width: 640px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 90px; display: grid; gap: 16px; }
+h1, h2 { margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: 1.02rem; font-weight: 700; }
+p { margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.03em; }
+.brand i { width: 12px; height: 12px; border-radius: 50%; background: var(--save); box-shadow: 0 0 14px var(--save); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 14px; }
+
+/* hero */
+.hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #0b2722 0%, var(--panel) 55%); border-color: #173a33; padding: 22px 18px; }
+.hero-grid { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; align-items: center; }
+@media (max-width: 420px) { .hero-grid { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; } }
+.bubble { position: relative; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: 0.9rem; font-weight: 600; justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
+.score-wrap { display: grid; gap: 6px; min-width: 0; }
+.score { font-family: var(--mono); font-weight: 700; font-size: clamp(2.2rem, 10vw, 3.4rem); line-height: 1; letter-spacing: -0.04em; color: var(--save); text-shadow: 0 0 28px rgba(94,234,212,.35); }
+.lvl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge { font: 700 0.72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(245,200,107,.5); border-radius: 99px; padding: 3px 9px; }
+.xp { height: 8px; border-radius: 99px; background: #1a1e24; overflow: hidden; }
+.xp i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--save), var(--gold)); transition: width .8s cubic-bezier(.2,.8,.2,1); }
+.pending { font-size: 0.88rem; }
+
+/* mascot */
+.pal { width: 100%; height: auto; overflow: visible; }
+.pal .body { transform-box: fill-box; transform-origin: 50% 100%; }
+.pal .eye { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+.pal .tear { opacity: 0; }
+.pal.happy .body { animation: bob 2.4s ease-in-out infinite; }
+.pal.jump .body { animation: jump .7s cubic-bezier(.3,1.6,.5,1) 1; }
+.pal.sad .body { animation: droop 3s ease-in-out infinite; }
+.pal.sad .tear { animation: cry 1.4s ease-in infinite; }
+.pal.sad .t2 { animation-delay: .7s; }
+.pal.wave .body { animation: wave .45s ease-in-out 4; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes jump { 0% { transform: translateY(0) scale(1,1); } 30% { transform: translateY(0) scale(1.1,.88); } 60% { transform: translateY(-18px) scale(.95,1.06); } 100% { transform: translateY(0) scale(1,1); } }
+@keyframes droop { 0%, 100% { transform: translateY(2px) scale(1,.97); } 50% { transform: translateY(4px) scale(1.02,.95); } }
+@keyframes cry { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(26px); } }
+@keyframes wave { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+
+/* actions */
+.actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+button { font: 600 0.95rem var(--font); color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+button.small { padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
+button.primary { background: var(--save); border-color: var(--save); color: var(--save-ink); }
+button.ghost { background: transparent; }
+:focus-visible { outline: 2px solid var(--save); outline-offset: 2px; }
+.save-btn { position: relative; isolation: isolate; overflow: hidden; border: 0; padding: 16px; font-size: 1.05rem; font-weight: 800; color: var(--save-ink); background: transparent; border-radius: 14px; }
+.save-btn::before { content: ""; position: absolute; inset: -60%; z-index: -2; background: conic-gradient(from 0deg, var(--save), var(--gold), var(--save-2), var(--save)); animation: spin 3.2s linear infinite; }
+.save-btn::after { content: ""; position: absolute; inset: 2px; z-index: -1; border-radius: 12px; background: linear-gradient(180deg, #7ff3de, var(--save)); }
+.save-btn span { display: inline-block; animation: pulse 2.4s ease-in-out infinite; }
+.spend-btn { padding: 16px; font-size: 1.05rem; font-weight: 700; color: var(--out); border-color: rgba(255,138,138,.35); border-radius: 14px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+/* sheet */
+.sheet { border-color: #2a3038; }
+form { display: grid; gap: 12px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 460px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+label { display: grid; gap: 4px; font-size: 0.84rem; color: var(--muted); }
+input, select { font: inherit; color: var(--fg); background: #050608; border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; width: 100%; min-width: 0; }
+input:focus, select:focus { outline: none; border-color: var(--save); }
+.amount-in { font: 700 1.6rem var(--mono); text-align: center; padding: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { padding: 7px 11px; font-size: 0.82rem; border-radius: 99px; }
+.chips button[aria-pressed="true"] { border-color: var(--save); color: var(--save); }
+.bill { display: grid; grid-template-columns: minmax(0, 1fr) 104px auto; gap: 8px; align-items: center; }
+
+/* month */
+.nav { display: flex; gap: 8px; align-items: center; }
+.nav span { min-width: 112px; text-align: center; font-weight: 600; }
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.flow div { display: grid; gap: 2px; min-width: 0; }
+.flow b { font: 700 1.05rem var(--mono); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+@media (max-width: 500px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.c-in { color: var(--in); } .c-out { color: var(--out); } .c-save { color: var(--save); }
+.hist { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end; height: 108px; }
+.hist .col { display: grid; gap: 4px; justify-items: center; align-self: end; min-width: 0; }
+.hist .b { width: 100%; max-width: 40px; background: linear-gradient(180deg, var(--save), #138a75); border-radius: 6px 6px 2px 2px; min-height: 2px; }
+.hist .col.now .b { box-shadow: 0 0 14px rgba(94,234,212,.45); }
+.hist small { font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
+.list { display: grid; gap: 8px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 11px 13px; background: var(--panel-2); border-radius: 12px; }
+.row .t { font-weight: 600; overflow-wrap: anywhere; }
+.row .m { font-size: 0.78rem; color: var(--muted); }
+.row .side { display: flex; gap: 6px; align-items: center; justify-content: flex-end; grid-row: span 2; flex-wrap: wrap; }
+.row .amt { font: 700 0.95rem var(--mono); }
+.tag { font: 700 0.62rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 2px 7px; }
+.empty { text-align: center; padding: 18px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; }
+.note { font-size: 0.86rem; color: var(--gold); }
+.note:empty { display: none; }
+
+/* rewards */
+.skins { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.skin { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; font-size: 0.72rem; color: var(--muted); }
+.skin i { width: 30px; height: 30px; border-radius: 50%; display: block; }
+.skin[aria-pressed="true"] { border-color: var(--save); color: var(--fg); }
+.skin:disabled i { filter: grayscale(1) brightness(.5); }
+.badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bdg { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }
+.bdg b { font-size: 0.86rem; display: block; }
+.bdg small { font-size: 0.74rem; color: var(--muted); display: block; }
+.bdg .ic { font-size: 1.3rem; text-align: center; }
+.bdg.locked { opacity: .45; }
+.bdg.locked .ic { filter: grayscale(1); }
+.bdg.got { border-color: rgba(245,200,107,.45); }
+@media (max-width: 420px) { .badges { grid-template-columns: minmax(0, 1fr); } }
+.news { border: 1px solid rgba(245,200,107,.4); background: rgba(245,200,107,.07); color: var(--fg); border-radius: 14px; padding: 12px 14px; font-weight: 600; font-size: 0.92rem; overflow-wrap: anywhere; }
+
+/* greeting */
+.hello { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0,0,0,.92); padding: 24px; transition: opacity .5s ease; }
+.hello.out { opacity: 0; pointer-events: none; }
+.hello-inner { display: grid; justify-items: center; gap: 12px; text-align: center; max-width: 340px; }
+.hello-inner svg { width: 150px; }
+.hello h1 { font-size: 2rem; font-weight: 800; }
+.hello p { color: var(--muted); }
+canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: #000; font-weight: 600; padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; z-index: 35; max-width: calc(100% - 32px); }
+@media (prefers-reduced-motion: reduce) {
+  .pal .body, .pal .eye, .pal .tear, .save-btn::before, .save-btn span { animation: none !important; }
+  .pal.sad .tear { opacity: 1; }
+  .xp i { transition: none; }
+}
+</style>
+
+<div class="hello" id="hello" role="dialog" aria-label="Welcome">
+  <div class="hello-inner">
+    <svg viewBox="0 0 120 120" class="pal happy wave" id="pal-hello" aria-hidden="true"></svg>
+    <h1 id="hello-title">Hey 👋</h1>
+    <p id="hello-sub">Loading your stash…</p>
+    <button type="button" class="primary" id="hello-go">Let's go</button>
+  </div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main>
+  <header class="top">
+    <div class="brand"><i aria-hidden="true"></i>Stash</div>
+    <button type="button" class="small ghost" id="btn-settings" hidden>Settings</button>
+  </header>
+  <p class="note" id="status"></p>
+  <div class="news" id="news" hidden></div>
+
+  <!-- setup -->
+  <section class="card" id="setup" hidden>
+    <div style="display:grid;gap:4px">
+      <h2 id="setup-title">Set up your stash</h2>
+      <p class="muted">The game starts the day you choose, with the money you have right now. On payday your salary comes in and your bills go out by themselves. At the end of every month, whatever is left becomes your score.</p>
+    </div>
+    <form id="form-setup">
+      <div class="grid2">
+        <label>Your name<input id="s-name" maxlength="24" placeholder="e.g. Alex" autocomplete="given-name"></label>
+        <label>Monthly income after tax (€)<input id="s-income" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="e.g. 1800"></label>
+        <label>Payday (day of the month)<input id="s-payday" type="number" inputmode="numeric" min="1" max="31" step="1" required placeholder="e.g. 15"></label>
+        <label>Start counting from<input id="s-startdate" type="date" required></label>
+        <label>Money you have right now (€)<input id="s-cash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 300"></label>
+        <label>Already in savings (€, optional)<input id="s-start" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+        <label>Savings goal (€, optional)<input id="s-goal" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 5000"></label>
+      </div>
+      <div style="display:grid;gap:8px">
+        <span class="label">Monthly bills</span>
+        <div id="bills" style="display:grid;gap:8px"></div>
+        <div class="top"><button type="button" class="small" id="bill-add">+ Add bill</button><span class="muted num" id="bills-total"></span></div>
+      </div>
+      <div class="top" style="justify-content:flex-end">
+        <button type="button" id="setup-cancel" hidden>Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- hero -->
+  <section class="card hero" id="hero">
+    <div class="hero-grid">
+      <svg viewBox="0 0 120 120" class="pal happy" id="pal" aria-hidden="true"></svg>
+      <div class="score-wrap">
+        <div class="bubble" id="say" aria-live="polite">Hi!</div>
+        <span class="label">Score · total saved</span>
+        <div class="score num" id="score">€0</div>
+      </div>
+    </div>
+    <div style="display:grid;gap:6px">
+      <div class="top"><div class="lvl"><span class="badge" id="badge">Lv 1 · Starter</span></div><span class="muted num" id="to-next"></span></div>
+      <div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="xp"><i id="xp-fill"></i></div>
+    </div>
+    <p class="pending muted num" id="pending"></p>
+    <p class="muted num" id="goal-text" hidden></p>
+  </section>
+
+  <div class="actions">
+    <button type="button" class="save-btn" id="btn-save"><span>＋ I saved</span></button>
+    <button type="button" class="spend-btn" id="btn-spend">− I spent</button>
+  </div>
+
+  <!-- add sheet -->
+  <section class="card sheet" id="sheet" hidden>
+    <div class="top"><h2 id="sheet-title">I spent</h2><button type="button" class="small ghost" id="sheet-close">Close</button></div>
+    <form id="form-add">
+      <input id="a-amount" class="amount-in num" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="€0" aria-label="Amount in euro">
+      <div class="chips" id="cats" role="group" aria-label="Category"></div>
+      <div class="grid2">
+        <label>What for (optional)<input id="a-note" maxlength="80" placeholder="e.g. Lidl"></label>
+        <label>Date<input id="a-date" type="date" required></label>
+      </div>
+      <div class="top">
+        <button type="button" class="small ghost" id="a-other"></button>
+        <button type="submit" class="primary" id="a-submit">Add</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- month -->
+  <section class="card">
+    <div class="top">
+      <h2>Pay period</h2>
+      <div class="nav">
+        <button type="button" class="small" id="prev" aria-label="Previous pay period">‹</button>
+        <span id="month-name"></span>
+        <button type="button" class="small" id="next" aria-label="Next pay period">›</button>
+      </div>
+    </div>
+    <div class="flow">
+      <div><span class="label">In</span><b class="num c-in" id="f-in">€0</b></div>
+      <div><span class="label">Spent</span><b class="num c-out" id="f-out">€0</b></div>
+      <div><span class="label">Saved</span><b class="num c-save" id="f-save">€0</b></div>
+      <div><span class="label">Left</span><b class="num" id="f-left">€0</b></div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section class="card">
+    <span class="label">Score, last 6 pay periods</span>
+    <div class="hist" id="hist"></div>
+  </section>
+
+  <!-- rewards -->
+  <section class="card">
+    <div style="display:grid;gap:4px"><h2>Rewards</h2><p class="muted">Save more to level up, unlock new looks for your buddy and collect badges.</p></div>
+    <span class="label">Your buddy's look</span>
+    <div class="skins" id="skins"></div>
+    <span class="label">Badges</span>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <!-- owner tools -->
+  <section class="card" id="owner" hidden>
+    <div style="display:grid;gap:4px"><h2>Owner tools</h2><p class="muted">Only you see this. Post a message that everyone using Stash sees at the top.</p></div>
+    <form id="form-news">
+      <label>Message to all users<input id="n-text" maxlength="140" placeholder="e.g. New levels coming next week 🔥"></label>
+      <div class="top" style="justify-content:flex-end"><button type="button" id="n-clear">Remove message</button><button type="submit" class="primary">Post</button></div>
+    </form>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fmt = function (n) { return new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: Math.abs(n) % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n || 0); };
+  var pad = function (n) { return String(n).padStart(2, "0"); };
+  var monthKey = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1); };
+  var addMonths = function (key, n) { var p = key.split("-"); return monthKey(new Date(+p[0], +p[1] - 1 + n, 1)); };
+  var daysIn = function (key) { var p = key.split("-"); return new Date(+p[0], +p[1], 0).getDate(); };
+  var toDate = function (ds) { var p = String(ds).split("-"); return new Date(+p[0], +p[1] - 1, +p[2] || 1); };
+  var dstr = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+  var todayStr = function () { return dstr(new Date()); };
+  var payDate = function (key, pd) { return key + "-" + pad(Math.min(pd, daysIn(key))); };
+  var nice = function (ds, opt) { return toDate(ds).toLocaleDateString("en-GB", opt || { day: "numeric", month: "short" }); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // ---------- pay periods: from one payday to the day before the next ----------
+  var PD = function () { return store.settings && Number(store.settings.payday) >= 1 ? Number(store.settings.payday) : 1; };
+  function periodOf(ds) { var k = String(ds).slice(0, 7); return String(ds) >= payDate(k, PD()) ? k : addMonths(k, -1); }
+  function periodStart(k) { var st = store.settings, s = payDate(k, PD()); return st && st.startDate && periodOf(st.startDate) === k && st.startDate > s ? st.startDate : s; }
+  function periodEnd(k) { var d = toDate(payDate(addMonths(k, 1), PD())); d.setDate(d.getDate() - 1); return dstr(d); }
+  function periodName(k) { return nice(periodStart(k)) + " – " + nice(periodEnd(k)); }
+
+  // ---------- mascot ----------
+  var PAL = '<defs><radialGradient id="pg" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#b8fbe9"/><stop offset=".55" stop-color="#4fd8bf"/><stop offset="1" stop-color="#127a68"/></radialGradient></defs>' +
+    '<g class="body"><ellipse cx="60" cy="112" rx="30" ry="4" fill="#5eead4" opacity=".15"/>' +
+    '<circle cx="60" cy="62" r="44" fill="url(#pg)"/><circle cx="60" cy="62" r="36" fill="none" stroke="#032019" stroke-opacity=".18" stroke-width="2"/>' +
+    '<rect class="eye" x="41" y="47" width="10" height="16" rx="5" fill="#032019"/><rect class="eye" x="69" y="47" width="10" height="16" rx="5" fill="#032019"/>' +
+    '<path class="mouth" d="M46 76 Q60 89 74 76" stroke="#032019" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<path class="tear t1" d="M44 66 q-5 9 0 12 q5 -3 0 -12z" fill="#7cc4ff"/><path class="tear t2" d="M76 66 q-5 9 0 12 q5 -3 0 -12z" fill="#7cc4ff"/></g>';
+  $("pal").innerHTML = PAL; $("pal-hello").innerHTML = PAL.replace('id="pg"', 'id="pg2"').replace("url(#pg)", "url(#pg2)");
+  var MOUTH = { happy: "M46 76 Q60 89 74 76", ok: "M48 80 L72 80", sad: "M46 86 Q60 73 74 86" };
+  var SKINS = [
+    { id: "mint", name: "Mint", lv: 0, c: ["#b8fbe9", "#4fd8bf", "#127a68"] },
+    { id: "ocean", name: "Ocean", lv: 2, c: ["#cfe8ff", "#5aa9ff", "#1d4f9c"] },
+    { id: "gold", name: "Gold", lv: 4, c: ["#fff3c4", "#f5c86b", "#a8741a"] },
+    { id: "rose", name: "Rose", lv: 6, c: ["#ffd6e2", "#ff7fa3", "#9c2a4c"] },
+    { id: "onyx", name: "Onyx", lv: 8, c: ["#f3f4f6", "#6b7280", "#0b0f19"] }
+  ];
+  function applySkin(id) {
+    var s = SKINS.filter(function (x) { return x.id === id; })[0] || SKINS[0];
+    document.querySelectorAll("svg.pal radialGradient").forEach(function (g) {
+      var st = g.querySelectorAll("stop"); st[0].setAttribute("stop-color", s.c[0]); st[1].setAttribute("stop-color", s.c[1]); st[2].setAttribute("stop-color", s.c[2]);
+    });
+  }
+  function mood(m, jump) {
+    var p = $("pal");
+    p.classList.remove("happy", "sad", "jump");
+    p.querySelector(".mouth").setAttribute("d", MOUTH[m] || MOUTH.ok);
+    if (m === "happy") p.classList.add("happy");
+    if (m === "sad") p.classList.add("sad");
+    if (jump && !reduce) { void p.getBoundingClientRect(); p.classList.add("jump"); setTimeout(function () { p.classList.remove("jump"); }, 750); }
+  }
+  function say(t) { $("say").textContent = t; }
+
+  // ---------- effects ----------
+  var cv = $("fx"), cx = cv.getContext("2d"), parts = [], raf = 0;
+  function resize() { var r = window.devicePixelRatio || 1; cv.width = innerWidth * r; cv.height = innerHeight * r; cx.setTransform(r, 0, 0, r, 0, 0); }
+  resize(); addEventListener("resize", resize);
+  function burst(x, y, kind) {
+    if (reduce) return;
+    var cols = kind === "save" ? ["#5eead4", "#f5c86b", "#a7f3d0", "#ffffff"] : ["#7cc4ff", "#8ab8ff"];
+    var n = kind === "save" ? 46 : 14;
+    for (var i = 0; i < n; i++) {
+      var a = kind === "save" ? Math.random() * Math.PI * 2 : Math.PI / 2 + (Math.random() - .5) * .6;
+      var s = kind === "save" ? 3 + Math.random() * 6 : 1 + Math.random() * 2;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - (kind === "save" ? 3 : 0), r: kind === "save" ? 3 + Math.random() * 4 : 3 + Math.random() * 2, c: cols[i % cols.length], life: 60 + Math.random() * 30, coin: kind === "save" && i % 3 === 0 });
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function tick() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter(function (p) { return p.life > 0; });
+    parts.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += .18; p.vx *= .99; p.life--;
+      cx.globalAlpha = Math.max(0, Math.min(1, p.life / 40));
+      cx.fillStyle = p.c; cx.beginPath();
+      if (p.coin) cx.ellipse(p.x, p.y, p.r * 1.3, p.r * .7, p.life / 8, 0, Math.PI * 2); else cx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      cx.fill();
+    });
+    cx.globalAlpha = 1;
+    raf = parts.length ? requestAnimationFrame(tick) : 0;
+    if (!raf) cx.clearRect(0, 0, cv.width, cv.height);
+  }
+  var shown = 0, countRaf = 0;
+  function countTo(v) {
+    cancelAnimationFrame(countRaf);
+    if (reduce) { shown = v; $("score").textContent = fmt(Math.round(v)); return; }
+    var from = shown, t0 = performance.now(), dur = 900;
+    (function step(t) {
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      shown = from + (v - from) * e;
+      $("score").textContent = fmt(k < 1 ? Math.round(shown) : v);
+      if (k < 1) countRaf = requestAnimationFrame(step);
+    })(t0);
+  }
+
+  // ---------- levels ----------
+  var LV = [[0, "Starter"], [100, "Saver"], [250, "Stacker"], [500, "Builder"], [1000, "Grinder"], [2000, "Pro"], [3500, "Elite"], [5000, "Boss"], [7500, "Legend"], [10000, "Icon"], [15000, "Mythic"], [25000, "Unreal"]];
+  function level(v) { var i = 0; while (i + 1 < LV.length && v >= LV[i + 1][0]) i++; return i; }
+
+  // ---------- storage (cloud per person, or this device) ----------
+  var LS_MODE = "stash-mode", LS_DATA = "stash-data-v1";
+  var store = { mode: "loading", db: null, uid: null, settings: null, entries: [], settingsLoaded: false, entriesLoaded: false };
+  var lsGet = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var lsSet = function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+  function deviceLoad() {
+    var d = {}; try { d = JSON.parse(lsGet(LS_DATA) || "{}") || {}; } catch (e) { d = {}; }
+    store.settings = d.settings || null; store.entries = d.entries || []; store.settingsLoaded = store.entriesLoaded = true;
+  }
+  function deviceSave() { if (!lsSet(LS_DATA, JSON.stringify({ settings: store.settings, entries: store.entries }))) setNote("This browser won't let the app save. Try another browser, or turn off private mode."); }
+  function goDevice(why) {
+    store.mode = "device"; lsSet(LS_MODE, "device");
+    var keep = { settings: store.settings, entries: store.entries };
+    deviceLoad();
+    if (!store.settings && keep.settings) { store.settings = keep.settings; store.entries = keep.entries; deviceSave(); }
+    setNote(why || "");
+    render(); runAuto();
+  }
+  function cloudFail(e, retry) {
+    if (e && (e.code === "invalid_argument" || e.code === "not_granted")) { goDevice("Your stash is saved on this device."); if (retry) retry(); return; }
+    if (e && e.code === "quota_exceeded") { setNote("Storage is full. Delete some old entries to make room."); return; }
+    setNote("Couldn't save that. Check your connection and try again.");
+  }
+  var S = {
+    saveSettings: function (doc) {
+      if (store.mode === "device") { store.settings = doc; deviceSave(); render(); runAuto(); return Promise.resolve(); }
+      return store.db.doc("data/users/" + store.uid + "/money").set(doc).catch(function (e) { cloudFail(e, function () { S.saveSettings(doc); }); throw e; });
+    },
+    setEntry: function (id, body) {
+      if (store.mode === "device") { store.entries = store.entries.filter(function (x) { return x.id !== id; }).concat([Object.assign({ id: id }, body)]); deviceSave(); render(); return Promise.resolve(); }
+      return store.db.doc("data/users/" + store.uid + "/money").collection("entries").doc(id).set(body).catch(function (e) { cloudFail(e, function () { S.setEntry(id, body); }); throw e; });
+    },
+    addEntry: function (body) { return S.setEntry("e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), body); },
+    delEntry: function (id) {
+      if (store.mode === "device") { store.entries = store.entries.filter(function (x) { return x.id !== id; }); deviceSave(); render(); return Promise.resolve(); }
+      return store.db.doc("data/users/" + store.uid + "/money").collection("entries").doc(id).delete().catch(function (e) { cloudFail(e); throw e; });
+    }
+  };
+
+  // ---------- math ----------
+  function total(upTo) {
+    var s = store.settings ? Number(store.settings.startSaved) || 0 : 0;
+    store.entries.forEach(function (e) {
+      if (upTo && periodOf(e.date) > upTo) return;
+      if (e.type === "saving") s += Number(e.amount) || 0;
+      if (e.type === "withdraw") s -= Number(e.amount) || 0;
+    });
+    return Math.round(s * 100) / 100;
+  }
+  function flow(key) {
+    var f = { in: 0, out: 0, save: 0 };
+    store.entries.forEach(function (e) {
+      if (periodOf(e.date) !== key) return;
+      var a = Number(e.amount) || 0;
+      if (e.type === "income") f.in += a; if (e.type === "expense") f.out += a;
+      if (e.type === "saving") f.save += a; if (e.type === "withdraw") f.save -= a;
+    });
+    f.left = Math.round((f.in - f.out - f.save) * 100) / 100;
+    return f;
+  }
+  var isComplete = function (st) { return !!(st && Number(st.payday) >= 1 && st.startDate); };
+  var slug = function (s, i) { var x = String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); return x || "bill" + i; };
+  var curPeriod = function () { return periodOf(todayStr()); };
+
+  // ---------- ui state ----------
+  var viewPeriod = null, confirming = null, sheetType = "expense", sheetCat = "Food", greeted = false, moodHold = false, autoDone = false;
+  var toastT; function toast(m) { $("toast").textContent = m; $("toast").hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { $("toast").hidden = true; }, 2400); }
+  function setNote(m) { $("status").textContent = m || ""; }
+  $("a-date").value = todayStr();
+
+  function baseMood() {
+    var st = store.settings; if (!isComplete(st)) return ["ok", "Hi! Set me up and let's stack 💚"];
+    if (todayStr() < st.startDate) return ["happy", "Almost time. Let's stack 💚"];
+    var f = flow(curPeriod());
+    if (f.left < 0) return ["sad", "We're over budget this period 😢"];
+    if (Number(st.income) && f.left < Number(st.income) * 0.1) return ["ok", "Careful, money's getting tight 👀"];
+    return ["happy", ["You're stacking 💚", "Looking good ✨", "Keep it going 🔥"][new Date().getDate() % 3]];
+  }
+
+  // ---------- render ----------
+  function render() {
+    var st = store.settings, ready = isComplete(st);
+    if (!viewPeriod) viewPeriod = curPeriod();
+    $("btn-settings").hidden = !ready;
+    $("btn-save").disabled = $("btn-spend").disabled = !ready;
+    var t = total();
+    countTo(t);
+    var li = level(Math.max(0, t)), next = LV[li + 1];
+    $("badge").textContent = "Lv " + (li + 1) + " · " + LV[li][1];
+    var pct = next ? Math.max(0, Math.min(100, (t - LV[li][0]) / (next[0] - LV[li][0]) * 100)) : 100;
+    $("xp-fill").style.width = pct + "%"; $("xp").setAttribute("aria-valuenow", Math.round(pct));
+    $("to-next").textContent = next ? fmt(Math.max(0, next[0] - t)) + " to " + next[1] : "Max level";
+    var goal = ready ? Number(st.goal) || 0 : 0;
+    $("goal-text").hidden = !goal;
+    if (goal) $("goal-text").textContent = "Goal " + fmt(goal) + " · " + Math.min(100, Math.round(t / goal * 100)) + "% there";
+
+    if (ready) {
+      if (todayStr() >= st.startDate) {
+        var cp = curPeriod(), lf = flow(cp).left, end = nice(periodEnd(cp));
+        $("pending").textContent = lf >= 0 ? "+" + fmt(lf) + " left until payday · added to your score on " + end : fmt(-lf) + " over budget · comes off your score on " + end;
+      } else $("pending").textContent = "Your game starts on " + nice(st.startDate, { day: "numeric", month: "long" });
+    } else $("pending").textContent = "";
+
+    var bm = baseMood();
+    if (!$("pal").classList.contains("jump") && !moodHold) { mood(bm[0]); say(bm[1]); }
+
+    // period
+    $("month-name").textContent = ready ? periodName(viewPeriod) : "";
+    var f = flow(viewPeriod);
+    $("f-in").textContent = fmt(f.in); $("f-out").textContent = fmt(f.out); $("f-save").textContent = fmt(f.save); $("f-left").textContent = fmt(f.left);
+    $("f-left").style.color = f.left < 0 ? "var(--out)" : "var(--fg)";
+    var list = $("list"); list.textContent = "";
+    var rows = store.entries.filter(function (e) { return periodOf(e.date) === viewPeriod; })
+      .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0); });
+    if (!rows.length) list.appendChild(el("div", "empty", !store.entriesLoaded ? "Loading…" : ready ? "Nothing yet. Tap “I spent” when you buy something." : "Set up your stash above to start."));
+    rows.forEach(function (e) {
+      var r = el("div", "row");
+      var title = e.type === "expense" ? (e.category || "Spent") : e.type === "income" ? (e.start ? "Starting money" : e.auto ? "Salary" : "Extra income") : e.rest ? (e.type === "saving" ? "Left over → score" : "Over budget") : e.type === "saving" ? "Saved" : "Took from savings";
+      r.appendChild(el("div", "t", title + (e.note && !e.rest && !e.start ? " · " + e.note : "")));
+      var side = el("div", "side");
+      if (e.auto) side.appendChild(el("span", "tag", "auto"));
+      var neg = e.type === "expense" || e.type === "withdraw";
+      side.appendChild(el("span", "amt num " + (e.type === "expense" ? "c-out" : e.type === "income" ? "c-in" : neg ? "c-out" : "c-save"), (neg ? "−" : "+") + fmt(Number(e.amount) || 0)));
+      if (confirming === e.id) {
+        var y = el("button", "small", "Delete"); y.type = "button"; y.style.color = "var(--out)";
+        var n = el("button", "small", "Keep"); n.type = "button";
+        y.addEventListener("click", function () {
+          confirming = null;
+          if (e.auto && store.settings && !e.start) {
+            var sk = (store.settings.skipped || []).concat([e.id]);
+            S.saveSettings(Object.assign({}, store.settings, { skipped: sk })).then(function () { return S.delEntry(e.id); }).catch(function () {});
+          } else S.delEntry(e.id).catch(function () {});
+        });
+        n.addEventListener("click", function () { confirming = null; render(); });
+        side.appendChild(y); side.appendChild(n);
+      } else {
+        var d = el("button", "small ghost", "✕"); d.type = "button"; d.setAttribute("aria-label", "Delete " + title);
+        d.addEventListener("click", function () { confirming = e.id; render(); });
+        side.appendChild(d);
+      }
+      r.appendChild(side);
+      r.appendChild(el("div", "m", nice(e.date, { weekday: "short", day: "numeric", month: "short" })));
+      list.appendChild(r);
+    });
+
+    // history by pay period
+    var h = $("hist"); h.textContent = "";
+    var cm = curPeriod(), vals = [];
+    for (var i = 5; i >= 0; i--) { var k = addMonths(cm, -i); vals.push({ k: k, v: Math.max(0, total(k)) }); }
+    var mx = Math.max.apply(null, vals.map(function (x) { return x.v; }).concat([1]));
+    vals.forEach(function (x) {
+      var c = el("div", "col" + (x.k === cm ? " now" : "")); c.title = periodName(x.k) + ": " + fmt(x.v);
+      c.appendChild(el("small", "num", x.v ? fmt(Math.round(x.v)) : "–"));
+      var b = el("div", "b"); b.style.height = Math.round(x.v / mx * 72) + "px"; c.appendChild(b);
+      c.appendChild(el("small", null, nice(payDate(x.k, PD()), { month: "short" })));
+      h.appendChild(c);
+    });
+
+    renderRewards(t, li, ready);
+    if ((store.settingsLoaded || store.mode === "device") && !ready) openSetup(false);
+    if (!greeted && (store.settingsLoaded || store.mode === "device")) greet();
+  }
+
+  // ---------- rewards ----------
+  function renderRewards(t, li, ready) {
+    var st = store.settings || {};
+    var cur = SKINS.filter(function (s) { return s.id === st.skin && li >= s.lv; })[0] || SKINS[0];
+    applySkin(cur.id);
+    var box = $("skins"); box.textContent = "";
+    SKINS.forEach(function (s) {
+      var open = li >= s.lv;
+      var b = el("button", "skin"); b.type = "button"; b.disabled = !open || !ready;
+      b.setAttribute("aria-pressed", s.id === cur.id ? "true" : "false");
+      var dot = el("i"); dot.style.background = "radial-gradient(circle at 38% 30%, " + s.c[0] + ", " + s.c[1] + " 55%, " + s.c[2] + ")";
+      b.appendChild(dot); b.appendChild(el("span", null, open ? s.name : "🔒 Lv " + (s.lv + 1)));
+      b.setAttribute("aria-label", open ? s.name + " look" : s.name + " look, unlocks at level " + (s.lv + 1));
+      b.addEventListener("click", function () { if (!open) return; S.saveSettings(Object.assign({}, store.settings, { skin: s.id })).catch(function () {}); applySkin(s.id); mood("happy", true); say("New look! 😎"); });
+      box.appendChild(b);
+    });
+    var rests = store.entries.filter(function (e) { return e.rest && e.type === "saving" && Number(e.amount) > 0; }).map(function (e) { return periodOf(e.date); }).sort();
+    var streak = 0, best = 0, prev = null;
+    rests.forEach(function (k) { streak = prev && addMonths(prev, 1) === k ? streak + 1 : 1; best = Math.max(best, streak); prev = k; });
+    var extra = store.entries.some(function (e) { return e.type === "saving" && !e.auto; });
+    var goal = Number(st.goal) || 0;
+    var list = [
+      ["🚀", "First step", "Set up your stash", ready],
+      ["💯", "First €100", "Reach a score of €100", t >= 100],
+      ["🟢", "Under budget", "Finish a pay period with money left", rests.length >= 1],
+      ["💪", "Extra saver", "Add an extra saving", extra],
+      ["🔥", "On fire", "3 pay periods in a row under budget", best >= 3],
+      ["🏦", "€1,000 club", "Reach a score of €1,000", t >= 1000],
+      ["🎯", "Goal reached", goal ? "Reach your " + fmt(goal) + " goal" : "Set a goal in Settings", goal > 0 && t >= goal],
+      ["👑", "Legend", "Reach level 9", li >= 8]
+    ];
+    var bx = $("badges"); bx.textContent = "";
+    list.forEach(function (x) {
+      var d = el("div", "bdg " + (x[3] ? "got" : "locked"));
+      d.appendChild(el("span", "ic", x[0]));
+      var tx = el("div"); tx.appendChild(el("b", null, x[1])); tx.appendChild(el("small", null, x[3] ? "Unlocked ✓" : x[2]));
+      d.appendChild(tx); bx.appendChild(d);
+    });
+  }
+
+  // ---------- greeting ----------
+  function greet() {
+    greeted = true;
+    var st = store.settings, nm = st && st.name ? st.name : "";
+    $("hello-title").textContent = nm ? "Hey " + nm + " 👋" : "Hey 👋";
+    if (isComplete(st)) { var t = total(), l = level(Math.max(0, t)); $("hello-sub").textContent = "Score " + fmt(t) + " · Level " + (l + 1) + " " + LV[l][1]; }
+    else $("hello-sub").textContent = "Welcome to Stash. Save money, level up.";
+    var close = function () { $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; }, 520); };
+    $("hello-go").onclick = close;
+    setTimeout(close, 2600);
+  }
+  setTimeout(function () { if (!greeted) { greeted = true; $("hello-sub").textContent = "Welcome to Stash. Save money, level up."; setTimeout(function () { $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; }, 520); }, 1500); } }, 6000);
+
+  // ---------- add sheet ----------
+  var CATS = ["Food", "Going out", "Shopping", "Transport", "Business", "Gifts", "Other"];
+  function openSheet(type) {
+    sheetType = type;
+    $("sheet").hidden = false;
+    $("sheet-title").textContent = type === "expense" ? "I spent" : type === "saving" ? "I saved extra" : type === "income" ? "Extra money in" : "I took from savings";
+    $("a-submit").textContent = type === "saving" ? "Add to my score" : "Add";
+    var cats = $("cats"); cats.textContent = ""; cats.hidden = type !== "expense";
+    CATS.forEach(function (c) {
+      var b = el("button", null, c); b.type = "button"; b.setAttribute("aria-pressed", c === sheetCat ? "true" : "false");
+      b.addEventListener("click", function () { sheetCat = c; cats.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); });
+      cats.appendChild(b);
+    });
+    $("a-other").textContent = type === "expense" ? "Got extra money?" : type === "saving" ? "Took money out?" : "Back";
+    $("a-amount").focus();
+  }
+  $("btn-spend").addEventListener("click", function () { openSheet("expense"); });
+  $("btn-save").addEventListener("click", function (ev) { openSheet("saving"); burst(ev.clientX || innerWidth / 2, ev.clientY || 200, "save"); });
+  $("sheet-close").addEventListener("click", function () { $("sheet").hidden = true; });
+  $("a-other").addEventListener("click", function () { openSheet(sheetType === "expense" ? "income" : sheetType === "saving" ? "withdraw" : "expense"); });
+  $("form-add").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var amt = Math.round(Number($("a-amount").value) * 100) / 100;
+    if (!(amt > 0)) return;
+    var body = { type: sheetType, amount: amt, note: $("a-note").value.trim(), date: $("a-date").value || todayStr(), created: Date.now(), auto: false };
+    if (sheetType === "expense") body.category = sheetCat;
+    $("a-submit").disabled = true;
+    S.addEntry(body).then(function () {
+      $("a-amount").value = ""; $("a-note").value = ""; $("sheet").hidden = true;
+      viewPeriod = periodOf(body.date);
+      var box = $("pal").getBoundingClientRect();
+      moodHold = true; setTimeout(function () { moodHold = false; render(); }, 3500);
+      if (sheetType === "saving" || sheetType === "income") { mood("happy", true); say(sheetType === "saving" ? "Yes! +" + fmt(amt) + " to your score 🎉" : "Nice, +" + fmt(amt) + " came in 💸"); burst(box.left + box.width / 2, box.top + box.height / 2, "save"); }
+      else { mood("sad"); say((sheetType === "expense" ? "Ouch… −" : "Aww… −") + fmt(amt) + " 😢"); burst(box.left + box.width / 2, box.top + box.height * .6, "tear"); }
+      render();
+    }).catch(function () {}).then(function () { $("a-submit").disabled = false; });
+  });
+
+  // ---------- setup ----------
+  var billSeq = 0;
+  function billsTotal() { var t = 0; document.querySelectorAll("#bills .bill").forEach(function (r) { t += Number(r.querySelector(".b-amt").value) || 0; }); $("bills-total").textContent = t ? "Bills: " + fmt(Math.round(t * 100) / 100) + " a month" : ""; }
+  function billRow(b) {
+    var n = ++billSeq, r = el("div", "bill");
+    var nm = el("input"); nm.className = "b-name"; nm.id = "b-name-" + n; nm.placeholder = "e.g. Rent"; nm.maxLength = 40; nm.value = b && b.name ? b.name : ""; nm.setAttribute("aria-label", "Bill name");
+    var am = el("input"); am.className = "b-amt num"; am.id = "b-amt-" + n; am.type = "number"; am.inputMode = "decimal"; am.min = "0"; am.step = "0.01"; am.placeholder = "€"; am.value = b && b.amount != null ? b.amount : ""; am.setAttribute("aria-label", "Bill amount in euro");
+    am.addEventListener("input", billsTotal);
+    var rm = el("button", "small ghost", "✕"); rm.type = "button"; rm.setAttribute("aria-label", "Remove bill");
+    rm.addEventListener("click", function () { r.remove(); billsTotal(); });
+    r.appendChild(nm); r.appendChild(am); r.appendChild(rm); $("bills").appendChild(r); return r;
+  }
+  $("bill-add").addEventListener("click", function () { billRow(null).querySelector(".b-name").focus(); });
+  function openSetup(editing) {
+    var st = store.settings || {}, wasHidden = $("setup").hidden;
+    $("setup").hidden = false;
+    $("setup-title").textContent = editing ? "Settings" : "Set up your stash";
+    $("setup-cancel").hidden = !editing;
+    if (editing || wasHidden) {
+      $("s-name").value = st.name || ""; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
+      $("s-startdate").value = st.startDate || todayStr(); $("s-cash").value = st.startCash || "";
+      $("s-start").value = st.startSaved || ""; $("s-goal").value = st.goal || "";
+      $("bills").textContent = ""; (st.bills || []).forEach(billRow); if (!(st.bills || []).length) { billRow({ name: "Rent" }); billRow({ name: "Food" }); }
+      billsTotal();
+    }
+  }
+  $("btn-settings").addEventListener("click", function () { openSetup(true); $("s-name").focus(); });
+  $("setup-cancel").addEventListener("click", function () { $("setup").hidden = true; });
+  $("form-setup").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var old = store.settings || {}, pd = Math.min(31, Math.max(1, Math.round(Number($("s-payday").value) || 1)));
+    var sd = $("s-startdate").value || todayStr(), cash = Math.round((Number($("s-cash").value) || 0) * 100) / 100;
+    var doc = { name: $("s-name").value.trim(), income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
+    document.querySelectorAll("#bills .bill").forEach(function (r) { var n = r.querySelector(".b-name").value.trim(), a = Number(r.querySelector(".b-amt").value) || 0; if (n && a > 0) doc.bills.push({ name: n, amount: Math.round(a * 100) / 100 }); });
+    var hadStart = store.entries.some(function (e) { return e.id === "auto-start"; });
+    S.saveSettings(doc).then(function () {
+      if (cash > 0) return S.setEntry("auto-start", { type: "income", amount: cash, date: sd, auto: true, start: true, created: Date.now(), note: "" });
+      if (hadStart) return S.delEntry("auto-start");
+    }).then(function () { $("setup").hidden = true; viewPeriod = curPeriod(); toast("Saved. Let's stack 💚"); autoDone = false; runAuto(); }).catch(function () {});
+  });
+
+  $("prev").addEventListener("click", function () { viewPeriod = addMonths(viewPeriod || curPeriod(), -1); render(); });
+  $("next").addEventListener("click", function () { viewPeriod = addMonths(viewPeriod || curPeriod(), 1); render(); });
+
+  // ---------- automation: payday + end of each pay period ----------
+  function runAuto() {
+    var st = store.settings;
+    if (autoDone || !isComplete(st) || !store.entriesLoaded || store.mode === "loading") return;
+    autoDone = true;
+    var pd = PD(), today = todayStr(), cur = curPeriod(), first = periodOf(st.startDate);
+    var have = {}, byId = {}; store.entries.forEach(function (e) { have[e.id] = true; byId[e.id] = e; });
+    var skip = {}; (st.skipped || []).forEach(function (id) { skip[id] = true; });
+    var todo = [];
+    for (var k = first; k <= cur; k = addMonths(k, 1)) {
+      var d = payDate(k, pd);
+      if (d > today) break;
+      if (d < st.startDate) continue;
+      if (Number(st.income) > 0) todo.push({ id: "auto-pay-" + k, body: { type: "income", amount: Number(st.income), date: d, auto: true, created: Date.now(), note: "" } });
+      (st.bills || []).forEach(function (b, bi) { if (Number(b.amount) > 0) todo.push({ id: "auto-bill-" + slug(b.name, bi) + "-" + k, body: { type: "expense", category: String(b.name || "Bill"), amount: Number(b.amount), date: d, auto: true, created: Date.now() + 2 + bi, note: "" } }); });
+    }
+    todo = todo.filter(function (t) { return !have[t.id] && !skip[t.id]; });
+    for (var m = first; periodEnd(m) < today; m = addMonths(m, 1)) {
+      var rid = "auto-rest-" + m; if (skip[rid]) continue;
+      var left = 0;
+      store.entries.concat(todo.map(function (t) { return t.body; })).forEach(function (e) {
+        if (e === byId[rid] || periodOf(e.date) !== m) return;
+        var a = Number(e.amount) || 0;
+        if (e.type === "income" || e.type === "withdraw") left += a;
+        if (e.type === "expense" || e.type === "saving") left -= a;
+      });
+      left = Math.round(left * 100) / 100;
+      var end = periodEnd(m), ex = byId[rid];
+      var body = left >= 0 ? { type: "saving", amount: left, date: end, auto: true, rest: true, created: Date.now() + 100, note: "" } : { type: "withdraw", amount: -left, date: end, auto: true, rest: true, created: Date.now() + 100, note: "" };
+      if (left === 0 && !ex) continue;
+      if (ex && ex.type === body.type && Number(ex.amount) === body.amount) continue;
+      todo.push({ id: rid, body: body });
+    }
+    // clean up end-of-period entries from before the start date (e.g. after changing it)
+    store.entries.forEach(function (e) { if (e.auto && !e.start && String(e.date) < st.startDate) todo.push({ id: e.id, del: true }); });
+    if (!todo.length) return;
+    var gained = todo.some(function (t) { return t.body && t.body.rest && t.body.type === "saving"; });
+    (function next(i) {
+      if (i >= todo.length) { if (gained) { toast("Pay period closed. Your score went up 🎉"); var b = $("pal").getBoundingClientRect(); burst(b.left + b.width / 2, b.top + b.height / 2, "save"); mood("happy", true); } return; }
+      (todo[i].del ? S.delEntry(todo[i].id) : S.setEntry(todo[i].id, todo[i].body)).then(function () { next(i + 1); }).catch(function () {});
+    })(0);
+  }
+
+  // ---------- owner news ----------
+  var newsRef = null;
+  function showNews(text) { $("news").hidden = !text; $("news").textContent = text ? "📣 " + text : ""; }
+  $("form-news").addEventListener("submit", function (ev) {
+    ev.preventDefault(); if (!newsRef) return;
+    var tx = $("n-text").value.trim(); if (!tx) return;
+    newsRef.set({ text: tx, at: Date.now() }).then(function () { toast("Posted to everyone"); }).catch(function () { toast("Couldn't post. Try again."); });
+  });
+  $("n-clear").addEventListener("click", function () { if (!newsRef) return; newsRef.delete().then(function () { $("n-text").value = ""; toast("Message removed"); }).catch(function () { toast("Couldn't remove it. Try again."); }); });
+
+  render();
+
+  // ---------- boot ----------
+  function bootDevice(msg) { deviceLoad(); store.mode = "device"; setNote(msg || ""); render(); runAuto(); }
+  var forcedDevice = lsGet(LS_MODE) === "device";
+  if (forcedDevice) bootDevice("Your stash is saved on this device.");
+  if (!window.claude || !window.claude.use) { if (!forcedDevice) bootDevice("Your stash is saved on this device."); return; }
+  Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (r) {
+    var db = r[0], user = r[1];
+    if (db) {
+      newsRef = db.doc("app/news");
+      newsRef.onSnapshot(function (s) { var d = s.exists ? s.data() : null; showNews(d && d.text ? String(d.text) : ""); if (d && d.text && !$("n-text").value) $("n-text").value = String(d.text); }, function () {});
+    }
+    if (user) user.isOwner().then(function (o) { $("owner").hidden = !o; });
+    if (forcedDevice) return;
+    if (!db || !user) { bootDevice("Your stash is saved on this device."); return; }
+    user.id().then(function (uid) {
+      if (!uid) { bootDevice("Your stash is saved on this device."); return; }
+      store.db = db; store.uid = uid; store.mode = "cloud";
+      var root = db.doc("data/users/" + uid + "/money");
+      var timer = setTimeout(function () { if (store.mode === "cloud") setNote("Still loading… check your connection."); }, 10000);
+      var clear = function (snap) { if (!snap.metadata.fromCache) { clearTimeout(timer); if ($("status").textContent.indexOf("Still loading") === 0) setNote(""); } };
+      root.onSnapshot(function (snap) {
+        if (store.mode !== "cloud") return;
+        store.settings = snap.exists ? snap.data() : null; if (!snap.metadata.fromCache) store.settingsLoaded = true;
+        clear(snap); render(); if (store.settingsLoaded) runAuto();
+      }, function (e) { clearTimeout(timer); if (store.mode === "cloud") cloudFail(e); });
+      root.collection("entries").onSnapshot(function (snap) {
+        if (store.mode !== "cloud") return;
+        store.entries = snap.docs.map(function (d) { var o = Object.assign({}, d.data()); o.id = d.id; return o; });
+        if (!snap.metadata.fromCache) store.entriesLoaded = true;
+        clear(snap); render(); if (store.settingsLoaded) runAuto();
+      }, function (e) { clearTimeout(timer); if (store.mode === "cloud") cloudFail(e); });
+    });
+  });
+})();
+</script>
+
+</body></html>
