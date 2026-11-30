@@ -154,6 +154,13 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 @media (max-width: 420px) { .badges { grid-template-columns: minmax(0, 1fr); } }
 .news { border: 1px solid rgba(245,200,107,.4); background: rgba(245,200,107,.07); color: var(--fg); border-radius: 14px; padding: 12px 14px; font-weight: 600; font-size: 0.92rem; overflow-wrap: anywhere; }
 
+.fun { font-size: 0.86rem; color: var(--gold); font-weight: 600; min-height: 1.3em; }
+.party { background: radial-gradient(80% 60% at 50% 40%, rgba(245,200,107,.18), rgba(0,0,0,.94) 70%); z-index: 45; }
+.party-emoji { font-size: 4.5rem; line-height: 1; animation: pop .7s cubic-bezier(.3,1.6,.5,1) 1; }
+.party-unlock { color: var(--gold); font-weight: 700; }
+.party-unlock:empty { display: none; }
+@keyframes pop { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+
 /* greeting */
 .hello { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0,0,0,.92); padding: 24px; transition: opacity .5s ease; }
 .hello.out { opacity: 0; pointer-events: none; }
@@ -164,7 +171,7 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: #000; font-weight: 600; padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; z-index: 35; max-width: calc(100% - 32px); }
 @media (prefers-reduced-motion: reduce) {
-  .pal .body, .pal .eye, .pal .tear, .save-btn::before, .save-btn span { animation: none !important; }
+  .pal .body, .pal .eye, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
   .pal.sad .tear { opacity: 1; }
   .xp i { transition: none; }
 }
@@ -176,6 +183,18 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <h1 id="hello-title">Hey 👋</h1>
     <p id="hello-sub">Loading your stash…</p>
     <button type="button" class="primary" id="hello-go">Let's go</button>
+  </div>
+</div>
+<div class="hello party" id="party" hidden role="dialog" aria-modal="true" aria-labelledby="party-title">
+  <div class="hello-inner">
+    <div class="party-emoji" id="party-emoji">🏆</div>
+    <h1 id="party-title">Level up!</h1>
+    <p id="party-text"></p>
+    <p class="party-unlock" id="party-unlock"></p>
+    <div class="top" style="justify-content:center">
+      <button type="button" id="party-share">Share my win</button>
+      <button type="button" class="primary" id="party-ok">Let's go</button>
+    </div>
   </div>
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -202,7 +221,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
         <label>Start counting from<input id="s-startdate" type="date" required></label>
         <label>Money you have right now (€)<input id="s-cash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 300"></label>
         <label>Already in savings (€, optional)<input id="s-start" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
-        <label>Savings goal (€, optional)<input id="s-goal" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 5000"></label>
+        <label>Savings goal (€, optional)<input id="s-goal" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 1000"></label>
+        <label>What's the goal for? (optional)<input id="s-goalname" maxlength="40" placeholder="e.g. Trip to Ethiopia ✈️"></label>
       </div>
       <div style="display:grid;gap:8px">
         <span class="label">Monthly bills</span>
@@ -224,6 +244,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
         <div class="bubble" id="say" aria-live="polite">Hi!</div>
         <span class="label">Score · total saved</span>
         <div class="score num" id="score">€0</div>
+        <p class="fun" id="fun"></p>
       </div>
     </div>
     <div style="display:grid;gap:6px">
@@ -285,8 +306,11 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <div style="display:grid;gap:4px"><h2>Rewards</h2><p class="muted">Save more to level up, unlock new looks for your buddy and collect badges.</p></div>
     <span class="label">Your buddy's look</span>
     <div class="skins" id="skins"></div>
+    <span class="label">Gear your buddy wins</span>
+    <div class="badges" id="gear"></div>
     <span class="label">Badges</span>
     <div class="badges" id="badges"></div>
+    <button type="button" id="btn-share" style="justify-self:start">Share my stash 📸</button>
   </section>
 
   <!-- owner tools -->
@@ -329,7 +353,10 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     '<circle cx="60" cy="62" r="44" fill="url(#pg)"/><circle cx="60" cy="62" r="36" fill="none" stroke="#032019" stroke-opacity=".18" stroke-width="2"/>' +
     '<rect class="eye" x="41" y="47" width="10" height="16" rx="5" fill="#032019"/><rect class="eye" x="69" y="47" width="10" height="16" rx="5" fill="#032019"/>' +
     '<path class="mouth" d="M46 76 Q60 89 74 76" stroke="#032019" stroke-width="5" fill="none" stroke-linecap="round"/>' +
-    '<path class="tear t1" d="M44 66 q-5 9 0 12 q5 -3 0 -12z" fill="#7cc4ff"/><path class="tear t2" d="M76 66 q-5 9 0 12 q5 -3 0 -12z" fill="#7cc4ff"/></g>';
+    '<path class="tear t1" d="M44 66 q-5 9 0 12 q5 -3 0 -12z" fill="#7cc4ff"/><path class="tear t2" d="M76 66 q-5 9 0 12 q5 -3 0 -12z" fill="#7cc4ff"/>' +
+    '<g class="acc acc-glasses" style="display:none"><rect x="35" y="48" width="22" height="14" rx="5" fill="#0b0f19"/><rect x="63" y="48" width="22" height="14" rx="5" fill="#0b0f19"/><path d="M57 54 h6" stroke="#0b0f19" stroke-width="3"/><path d="M39 51 l6 -1 M67 51 l6 -1" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g>' +
+    '<g class="acc acc-chain" style="display:none"><path d="M38 90 Q60 110 82 90" stroke="#f5c86b" stroke-width="4" fill="none" stroke-dasharray="2 3" stroke-linecap="round"/><circle cx="60" cy="101" r="7" fill="#f5c86b" stroke="#a8741a" stroke-width="1.5"/><text x="60" y="104.5" font-size="9" text-anchor="middle" font-weight="800" font-family="sans-serif" fill="#7a5410">€</text></g>' +
+    '<g class="acc acc-crown" style="display:none"><path d="M40 27 L45 8 L55 19 L60 3 L65 19 L75 8 L80 27 Z" fill="#f5c86b" stroke="#a8741a" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="17" r="2.6" fill="#ff7fa3"/><circle cx="47" cy="22" r="1.8" fill="#5eead4"/><circle cx="73" cy="22" r="1.8" fill="#5eead4"/></g></g>';
   $("pal").innerHTML = PAL; $("pal-hello").innerHTML = PAL.replace('id="pg"', 'id="pg2"').replace("url(#pg)", "url(#pg2)");
   var MOUTH = { happy: "M46 76 Q60 89 74 76", ok: "M48 80 L72 80", sad: "M46 86 Q60 73 74 86" };
   var SKINS = [
@@ -344,6 +371,21 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     document.querySelectorAll("svg.pal radialGradient").forEach(function (g) {
       var st = g.querySelectorAll("stop"); st[0].setAttribute("stop-color", s.c[0]); st[1].setAttribute("stop-color", s.c[1]); st[2].setAttribute("stop-color", s.c[2]);
     });
+  }
+  var GEAR = [
+    { id: "glasses", name: "Sunglasses 😎", how: "Reach level 4 (€500 saved)", has: function (li) { return li >= 3; } },
+    { id: "chain", name: "Gold chain 💰", how: "Reach level 7 (€3,500 saved)", has: function (li) { return li >= 6; } },
+    { id: "crown", name: "Crown 👑", how: "Reach your savings goal", has: function (li, g) { return g > 0 || li >= 8; } }
+  ];
+  function applyGear(li, goals) {
+    GEAR.forEach(function (x) { var on = x.has(li, goals); document.querySelectorAll("svg.pal .acc-" + x.id).forEach(function (g) { g.style.display = on ? "" : "none"; }); });
+  }
+  var FUN = [[1000, "a new iPhone 📱"], [400, "a weekend trip ✈️"], [150, "new sneakers 👟"], [60, "a nice dinner out 🍝"], [14, "a month of Netflix 📺"], [7, "a döner 🥙"], [3.5, "a coffee ☕"]];
+  function funLine(t) {
+    var ok = FUN.filter(function (f) { return t >= f[0]; });
+    if (!ok.length) return "Save €3.50 and that's your first coffee ☕";
+    var f = ok[new Date().getDate() % Math.min(ok.length, 3)], n = Math.floor(t / f[0]);
+    return "That's " + (n > 1 ? n + " × " : "") + f[1];
   }
   function mood(m, jump) {
     var p = $("pal");
@@ -495,7 +537,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("to-next").textContent = next ? fmt(Math.max(0, next[0] - t)) + " to " + next[1] : "Max level";
     var goal = ready ? Number(st.goal) || 0 : 0;
     $("goal-text").hidden = !goal;
-    if (goal) $("goal-text").textContent = "Goal " + fmt(goal) + " · " + Math.min(100, Math.round(t / goal * 100)) + "% there";
+    if (goal) $("goal-text").textContent = (st.goalName ? st.goalName + " · " : "Goal · ") + fmt(Math.max(0, t)) + " of " + fmt(goal) + (t >= goal ? " · crushed it 👑" : " · " + Math.round(Math.max(0, t) / goal * 100) + "% there");
+    $("fun").textContent = ready ? funLine(Math.max(0, t)) : "";
 
     if (ready) {
       if (todayStr() >= st.startDate) {
@@ -580,6 +623,16 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       b.addEventListener("click", function () { if (!open) return; S.saveSettings(Object.assign({}, store.settings, { skin: s.id })).catch(function () {}); applySkin(s.id); mood("happy", true); say("New look! 😎"); });
       box.appendChild(b);
     });
+    var goalsDone = (st.goalsDone || []).length;
+    applyGear(li, goalsDone);
+    var gx = $("gear"); gx.textContent = "";
+    GEAR.forEach(function (x) {
+      var on = x.has(li, goalsDone), d = el("div", "bdg " + (on ? "got" : "locked"));
+      d.appendChild(el("span", "ic", x.name.split(" ").pop()));
+      var tx = el("div"); tx.appendChild(el("b", null, x.name.replace(/ \S+$/, ""))); tx.appendChild(el("small", null, on ? "Wearing it ✓" : x.how));
+      d.appendChild(tx); gx.appendChild(d);
+    });
+    checkParties(t, li, ready);
     var rests = store.entries.filter(function (e) { return e.rest && e.type === "saving" && Number(e.amount) > 0; }).map(function (e) { return periodOf(e.date); }).sort();
     var streak = 0, best = 0, prev = null;
     rests.forEach(function (k) { streak = prev && addMonths(prev, 1) === k ? streak + 1 : 1; best = Math.max(best, streak); prev = k; });
@@ -592,7 +645,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       ["💪", "Extra saver", "Add an extra saving", extra],
       ["🔥", "On fire", "3 pay periods in a row under budget", best >= 3],
       ["🏦", "€1,000 club", "Reach a score of €1,000", t >= 1000],
-      ["🎯", "Goal reached", goal ? "Reach your " + fmt(goal) + " goal" : "Set a goal in Settings", goal > 0 && t >= goal],
+      ["🎯", "Goal crushed", goal ? "Reach your " + fmt(goal) + " goal" : "Set a goal in Settings", goalsDone > 0 || (goal > 0 && t >= goal)],
+      ["🏆", "Double goal", "Crush 2 savings goals", goalsDone >= 2],
       ["👑", "Legend", "Reach level 9", li >= 8]
     ];
     var bx = $("badges"); bx.textContent = "";
@@ -604,6 +658,74 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     });
   }
 
+  // ---------- parties: level up + goal reached ----------
+  var LS_SEEN = "stash-seen", partyOpen = false, partyQueue = null;
+  function checkParties(t, li, ready) {
+    if (!ready || !store.entriesLoaded || store.mode === "loading") return;
+    var st = store.settings, goal = Number(st.goal) || 0, gkey = goal ? goal + "|" + (st.goalName || "") : "";
+    var seen = null; try { seen = JSON.parse(lsGet(LS_SEEN) || "null"); } catch (e) { seen = null; }
+    var hit = goal > 0 && t >= goal;
+    if (!seen) { lsSet(LS_SEEN, JSON.stringify({ lv: li, goal: hit ? gkey : "" })); return; }
+    var done = st.goalsDone || [];
+    if (hit && seen.goal !== gkey) {
+      seen.goal = gkey; seen.lv = Math.max(seen.lv, li); lsSet(LS_SEEN, JSON.stringify(seen));
+      if (!done.some(function (g) { return g.key === gkey; })) S.saveSettings(Object.assign({}, st, { goalsDone: done.concat([{ key: gkey, name: st.goalName || "", amount: goal, date: todayStr() }]) })).catch(function () {});
+      party("👑", "Goal crushed!", "You saved " + fmt(goal) + (st.goalName ? " for " + st.goalName : "") + ". Your buddy earned a crown.", "Unlocked: Crown 👑 + Goal crushed badge. Set a new goal in Settings to keep playing.", "I crushed my savings goal" + (st.goalName ? ": " + st.goalName : "") + "! 👑");
+      return;
+    }
+    if (li > seen.lv) {
+      seen.lv = li; lsSet(LS_SEEN, JSON.stringify(seen));
+      var un = SKINS.filter(function (s) { return s.lv === li; }).map(function (s) { return s.name + " look"; })
+        .concat(GEAR.filter(function (g) { return g.id !== "crown" && g.has(li, 0) && !g.has(li - 1, 0); }).map(function (g) { return g.name; }));
+      party("🚀", "Level " + (li + 1) + "!", "You're now a " + LV[li][1] + ". Score: " + fmt(t), un.length ? "Unlocked: " + un.join(" + ") : "", "I just hit Level " + (li + 1) + " (" + LV[li][1] + ") on Stash 🚀");
+      return;
+    }
+    if (li < seen.lv || (!hit && seen.goal)) { seen.lv = li; if (!hit) seen.goal = ""; lsSet(LS_SEEN, JSON.stringify(seen)); }
+  }
+  function party(emoji, title, text, unlock, shareText) {
+    if (partyOpen) return;
+    if (!$("hello").hidden) { partyQueue = [emoji, title, text, unlock, shareText]; return; }
+    partyOpen = true;
+    $("party-emoji").textContent = emoji; $("party-title").textContent = title; $("party-text").textContent = text; $("party-unlock").textContent = unlock;
+    $("party").hidden = false; $("party").classList.remove("out");
+    $("party-share").onclick = function () { shareCard(shareText); };
+    mood("happy", true);
+    var n = 0; (function rain() { if (n++ < 5 && !$("party").hidden) { burst(innerWidth * (.2 + Math.random() * .6), innerHeight * .3, "save"); setTimeout(rain, 380); } })();
+    $("party-ok").focus();
+  }
+  $("party-ok").addEventListener("click", function () { $("party").classList.add("out"); setTimeout(function () { $("party").hidden = true; partyOpen = false; }, 500); });
+
+  // ---------- share card ----------
+  function shareCard(headline) {
+    var t = total(), li = level(Math.max(0, t)), st = store.settings || {};
+    var c = document.createElement("canvas"); c.width = 1080; c.height = 1350; var g = c.getContext("2d");
+    var bg = g.createRadialGradient(540, 420, 40, 540, 420, 900); bg.addColorStop(0, "#0b2722"); bg.addColorStop(1, "#000"); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350);
+    var sk = SKINS.filter(function (s) { return s.id === st.skin; })[0] || SKINS[0];
+    var bd = g.createRadialGradient(480, 330, 20, 540, 420, 230); bd.addColorStop(0, sk.c[0]); bd.addColorStop(.55, sk.c[1]); bd.addColorStop(1, sk.c[2]);
+    g.fillStyle = bd; g.beginPath(); g.arc(540, 420, 220, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#032019"; g.beginPath(); g.roundRect ? g.roundRect(445, 345, 50, 80, 25) : g.rect(445, 345, 50, 80); g.fill(); g.beginPath(); g.roundRect ? g.roundRect(585, 345, 50, 80, 25) : g.rect(585, 345, 50, 80); g.fill();
+    g.strokeStyle = "#032019"; g.lineWidth = 24; g.lineCap = "round"; g.beginPath(); g.moveTo(470, 490); g.quadraticCurveTo(540, 555, 610, 490); g.stroke();
+    if ((st.goalsDone || []).length || li >= 8) { g.fillStyle = "#f5c86b"; g.beginPath(); g.moveTo(440, 235); g.lineTo(465, 140); g.lineTo(515, 195); g.lineTo(540, 115); g.lineTo(565, 195); g.lineTo(615, 140); g.lineTo(640, 235); g.closePath(); g.fill(); }
+    g.textAlign = "center"; g.fillStyle = "#f2f4f7"; g.font = "700 54px 'Plus Jakarta Sans', sans-serif";
+    var words = String(headline || "My savings score").split(" "), lines = [], ln = "";
+    words.forEach(function (w) { var tt = ln ? ln + " " + w : w; if (g.measureText(tt).width > 900) { lines.push(ln); ln = w; } else ln = tt; }); lines.push(ln);
+    lines.slice(0, 3).forEach(function (l, i) { g.fillText(l, 540, 790 + i * 68); });
+    g.fillStyle = "#5eead4"; g.font = "700 150px 'JetBrains Mono', monospace"; g.fillText(fmt(Math.round(Math.max(0, t))), 540, 1050);
+    g.fillStyle = "#f5c86b"; g.font = "700 44px 'JetBrains Mono', monospace"; g.fillText("LV " + (li + 1) + " · " + LV[li][1].toUpperCase(), 540, 1130);
+    g.fillStyle = "#8a93a3"; g.font = "600 36px 'Plus Jakarta Sans', sans-serif"; g.fillText("Stash · save money, level up", 540, 1270);
+    c.toBlob(function (blob) {
+      if (!blob) { toast("Couldn't make the picture. Try again."); return; }
+      var file = new File([blob], "my-stash.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "My Stash", text: headline }).catch(function () {});
+      } else {
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-stash.png"; document.body.appendChild(a); a.click(); a.remove();
+        toast("Picture saved. Post it anywhere 📸");
+      }
+    }, "image/png");
+  }
+  $("btn-share").addEventListener("click", function () { var t = total(), li = level(Math.max(0, t)); shareCard("I'm Level " + (li + 1) + " (" + LV[li][1] + ") on Stash 💚"); });
+
   // ---------- greeting ----------
   function greet() {
     greeted = true;
@@ -611,7 +733,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("hello-title").textContent = nm ? "Hey " + nm + " 👋" : "Hey 👋";
     if (isComplete(st)) { var t = total(), l = level(Math.max(0, t)); $("hello-sub").textContent = "Score " + fmt(t) + " · Level " + (l + 1) + " " + LV[l][1]; }
     else $("hello-sub").textContent = "Welcome to Stash. Save money, level up.";
-    var close = function () { $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; }, 520); };
+    var close = function () { $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; if (partyQueue) { var q = partyQueue; partyQueue = null; party.apply(null, q); } }, 520); };
     $("hello-go").onclick = close;
     setTimeout(close, 2600);
   }
@@ -676,7 +798,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     if (editing || wasHidden) {
       $("s-name").value = st.name || ""; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
       $("s-startdate").value = st.startDate || todayStr(); $("s-cash").value = st.startCash || "";
-      $("s-start").value = st.startSaved || ""; $("s-goal").value = st.goal || "";
+      $("s-start").value = st.startSaved || ""; $("s-goal").value = st.goal || ""; $("s-goalname").value = st.goalName || "";
       $("bills").textContent = ""; (st.bills || []).forEach(billRow); if (!(st.bills || []).length) { billRow({ name: "Rent" }); billRow({ name: "Food" }); }
       billsTotal();
     }
@@ -687,7 +809,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     ev.preventDefault();
     var old = store.settings || {}, pd = Math.min(31, Math.max(1, Math.round(Number($("s-payday").value) || 1)));
     var sd = $("s-startdate").value || todayStr(), cash = Math.round((Number($("s-cash").value) || 0) * 100) / 100;
-    var doc = { name: $("s-name").value.trim(), income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
+    var doc = { name: $("s-name").value.trim(), income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
     document.querySelectorAll("#bills .bill").forEach(function (r) { var n = r.querySelector(".b-name").value.trim(), a = Number(r.querySelector(".b-amt").value) || 0; if (n && a > 0) doc.bills.push({ name: n, amount: Math.round(a * 100) / 100 }); });
     var hadStart = store.entries.some(function (e) { return e.id === "auto-start"; });
     S.saveSettings(doc).then(function () {
