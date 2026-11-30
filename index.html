@@ -54,8 +54,8 @@ p { margin: 0; }
 
 /* hero */
 .hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #0b2722 0%, var(--panel) 55%); border-color: #173a33; padding: 22px 18px; }
-.hero-grid { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; align-items: center; }
-@media (max-width: 420px) { .hero-grid { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; } }
+.hero-grid { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 18px; align-items: center; }
+@media (max-width: 420px) { .hero-grid { grid-template-columns: 108px minmax(0, 1fr); gap: 14px; } }
 .bubble { position: relative; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: 0.9rem; font-weight: 600; justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
 .score-wrap { display: grid; gap: 6px; min-width: 0; }
 .score { font-family: var(--mono); font-weight: 700; font-size: clamp(2.2rem, 10vw, 3.4rem); line-height: 1; letter-spacing: -0.04em; color: var(--save); text-shadow: 0 0 28px rgba(94,234,212,.35); }
@@ -68,15 +68,29 @@ p { margin: 0; }
 /* mascot */
 .pal { width: 100%; height: auto; overflow: visible; }
 .pal .body { transform-box: fill-box; transform-origin: 50% 100%; }
-.pal .eye { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+.pal .eye { transform-box: fill-box; transform-origin: center; }
+.pal .pupil { animation: look 7s ease-in-out infinite; }
+.pal .cheek { opacity: 0; transition: opacity .3s; }
+.pal.happy .cheek { opacity: .6; }
+.pal .brows, .pal .joy, .pal .tongue { opacity: 0; }
+.pal.sad .brows { opacity: 1; }
+.pal.happy .tongue { opacity: 1; }
+.pal.jump .joy { opacity: 1; }
+.pal.jump .eye { opacity: 0; }
+.pal.happy .run { animation: run 6s ease-in-out infinite; }
+.pal.ok .run { animation: sway 4s ease-in-out infinite; }
+.pal.sad .pupil { animation: none; transform: translateY(3px); }
+@keyframes look { 0%, 16% { transform: translate(0, 0); } 22%, 38% { transform: translate(3.5px, -1px); } 44%, 60% { transform: translate(-3.5px, 0); } 66%, 84% { transform: translate(0, 2.5px); } 100% { transform: translate(0, 0); } }
+@keyframes run { 0% { transform: translate(-12px, 0); } 8% { transform: translate(-8px, -8px); } 16% { transform: translate(-4px, 0); } 24% { transform: translate(0, -8px); } 32% { transform: translate(4px, 0); } 40% { transform: translate(8px, -8px); } 50% { transform: translate(12px, 0); } 58% { transform: translate(8px, -8px); } 66% { transform: translate(4px, 0); } 74% { transform: translate(0, -8px); } 82% { transform: translate(-4px, 0); } 90% { transform: translate(-8px, -8px); } 100% { transform: translate(-12px, 0); } }
+@keyframes sway { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+.pal .eye { animation: blink 3.4s infinite; }
 .pal .tear { opacity: 0; }
-.pal.happy .body { animation: bob 2.4s ease-in-out infinite; }
 .pal.jump .body { animation: jump .7s cubic-bezier(.3,1.6,.5,1) 1; }
 .pal.sad .body { animation: droop 3s ease-in-out infinite; }
 .pal.sad .tear { animation: cry 1.4s ease-in infinite; }
 .pal.sad .t2 { animation-delay: .7s; }
 .pal.wave .body { animation: wave .45s ease-in-out 4; }
-@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @keyframes jump { 0% { transform: translateY(0) scale(1,1); } 30% { transform: translateY(0) scale(1.1,.88); } 60% { transform: translateY(-18px) scale(.95,1.06); } 100% { transform: translateY(0) scale(1,1); } }
 @keyframes droop { 0%, 100% { transform: translateY(2px) scale(1,.97); } 50% { transform: translateY(4px) scale(1.02,.95); } }
@@ -165,7 +179,7 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 @keyframes pop { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
 
 /* greeting */
-.hello { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0,0,0,.92); padding: 24px; transition: opacity .5s ease; }
+.hello { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: radial-gradient(70% 50% at 50% 42%, #0b2722, #000 70%); padding: 24px; transition: opacity .5s ease; }
 .hello.out { opacity: 0; pointer-events: none; }
 .hello-inner { display: grid; justify-items: center; gap: 12px; text-align: center; max-width: 340px; }
 .hello-inner svg { width: 150px; }
@@ -174,7 +188,7 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: #000; font-weight: 600; padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; z-index: 35; max-width: calc(100% - 32px); }
 @media (prefers-reduced-motion: reduce) {
-  .pal .body, .pal .eye, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
+  .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
   .pal.sad .tear { opacity: 1; }
   .xp i { transition: none; }
 }
@@ -245,7 +259,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       <svg viewBox="0 0 120 120" class="pal happy" id="pal" aria-hidden="true"></svg>
       <div class="score-wrap">
         <div class="bubble" id="say" aria-live="polite">Hi!</div>
-        <span class="label">Score · total saved</span>
+        <span class="label" id="big-label">You'll have left</span>
         <div class="score num" id="score">€0</div>
         <p class="fun" id="fun"></p>
       </div>
@@ -255,8 +269,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       <div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="xp"><i id="xp-fill"></i></div>
     </div>
     <div class="strip" id="strip" hidden>
-      <div><span class="label">Spent this period</span><b class="num c-out" id="h-out">€0</b></div>
-      <div><span class="label">Left (saving)</span><b class="num c-save" id="h-left">€0</b></div>
+      <div><span class="label" id="h-out-label">Spent</span><b class="num c-out" id="h-out">€0</b></div>
+      <div><span class="label">Score (saved)</span><b class="num c-save" id="h-left">€0</b></div>
     </div>
     <p class="pending muted num" id="pending"></p>
     <p class="muted num" id="goal-text" hidden></p>
@@ -356,16 +370,23 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 
   // ---------- mascot ----------
   var PAL = '<defs><radialGradient id="pg" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#b8fbe9"/><stop offset=".55" stop-color="#4fd8bf"/><stop offset="1" stop-color="#127a68"/></radialGradient></defs>' +
-    '<g class="body"><ellipse cx="60" cy="112" rx="30" ry="4" fill="#5eead4" opacity=".15"/>' +
-    '<circle cx="60" cy="62" r="44" fill="url(#pg)"/><circle cx="60" cy="62" r="36" fill="none" stroke="#032019" stroke-opacity=".18" stroke-width="2"/>' +
-    '<rect class="eye" x="41" y="47" width="10" height="16" rx="5" fill="#032019"/><rect class="eye" x="69" y="47" width="10" height="16" rx="5" fill="#032019"/>' +
-    '<path class="mouth" d="M46 76 Q60 89 74 76" stroke="#032019" stroke-width="5" fill="none" stroke-linecap="round"/>' +
-    '<path class="tear t1" d="M44 66 q-5 9 0 12 q5 -3 0 -12z" fill="#7cc4ff"/><path class="tear t2" d="M76 66 q-5 9 0 12 q5 -3 0 -12z" fill="#7cc4ff"/>' +
-    '<g class="acc acc-glasses" style="display:none"><rect x="35" y="48" width="22" height="14" rx="5" fill="#0b0f19"/><rect x="63" y="48" width="22" height="14" rx="5" fill="#0b0f19"/><path d="M57 54 h6" stroke="#0b0f19" stroke-width="3"/><path d="M39 51 l6 -1 M67 51 l6 -1" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g>' +
-    '<g class="acc acc-chain" style="display:none"><path d="M38 90 Q60 110 82 90" stroke="#f5c86b" stroke-width="4" fill="none" stroke-dasharray="2 3" stroke-linecap="round"/><circle cx="60" cy="101" r="7" fill="#f5c86b" stroke="#a8741a" stroke-width="1.5"/><text x="60" y="104.5" font-size="9" text-anchor="middle" font-weight="800" font-family="sans-serif" fill="#7a5410">€</text></g>' +
-    '<g class="acc acc-crown" style="display:none"><path d="M40 27 L45 8 L55 19 L60 3 L65 19 L75 8 L80 27 Z" fill="#f5c86b" stroke="#a8741a" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="17" r="2.6" fill="#ff7fa3"/><circle cx="47" cy="22" r="1.8" fill="#5eead4"/><circle cx="73" cy="22" r="1.8" fill="#5eead4"/></g></g>';
+    '<ellipse class="shadow" cx="60" cy="113" rx="28" ry="4" fill="#5eead4" opacity=".18"/>' +
+    '<g class="run"><g class="body">' +
+    '<circle cx="60" cy="62" r="44" fill="url(#pg)"/><circle cx="60" cy="62" r="36" fill="none" stroke="#032019" stroke-opacity=".12" stroke-width="2"/>' +
+    '<ellipse class="cheek" cx="33" cy="74" rx="7" ry="4.5" fill="#ff7fa3"/><ellipse class="cheek" cx="87" cy="74" rx="7" ry="4.5" fill="#ff7fa3"/>' +
+    '<g class="brows"><path d="M35 46 Q44 44 53 39" stroke="#032019" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M85 46 Q76 44 67 39" stroke="#032019" stroke-width="4" fill="none" stroke-linecap="round"/></g>' +
+    '<g class="eye"><ellipse cx="45" cy="57" rx="9.5" ry="11.5" fill="#fff"/><g class="pupil"><circle cx="46" cy="59" r="5.5" fill="#032019"/><circle cx="48.2" cy="56.5" r="1.8" fill="#fff"/></g></g>' +
+    '<g class="eye"><ellipse cx="75" cy="57" rx="9.5" ry="11.5" fill="#fff"/><g class="pupil"><circle cx="76" cy="59" r="5.5" fill="#032019"/><circle cx="78.2" cy="56.5" r="1.8" fill="#fff"/></g></g>' +
+    '<g class="joy"><path d="M36 60 Q45 48 54 60" stroke="#032019" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M66 60 Q75 48 84 60" stroke="#032019" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+    '<path class="mouth" d="M46 76 Q60 89 74 76" stroke="#032019" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path class="tongue" d="M53 84 Q60 90 67 84 Q60 81 53 84 Z" fill="#ff7fa3"/>' +
+    '<path class="tear t1" d="M40 68 q-5 9 0 12 q5 -3 0 -12z" fill="#7cc4ff"/><path class="tear t2" d="M80 68 q-5 9 0 12 q5 -3 0 -12z" fill="#7cc4ff"/>' +
+    '<g class="acc acc-glasses" style="display:none"><rect x="33" y="47" width="25" height="17" rx="6" fill="#0b0f19"/><rect x="62" y="47" width="25" height="17" rx="6" fill="#0b0f19"/><path d="M58 54 h4" stroke="#0b0f19" stroke-width="3"/><path d="M37 51 l7 -1.5 M66 51 l7 -1.5" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g>' +
+    '<g class="acc acc-chain" style="display:none"><path d="M38 92 Q60 112 82 92" stroke="#f5c86b" stroke-width="4" fill="none" stroke-dasharray="2 3" stroke-linecap="round"/><circle cx="60" cy="102" r="7" fill="#f5c86b" stroke="#a8741a" stroke-width="1.5"/><text x="60" y="105.5" font-size="9" text-anchor="middle" font-weight="800" font-family="sans-serif" fill="#7a5410">€</text></g>' +
+    '<g class="acc acc-crown" style="display:none"><path d="M40 27 L45 8 L55 19 L60 3 L65 19 L75 8 L80 27 Z" fill="#f5c86b" stroke="#a8741a" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="17" r="2.6" fill="#ff7fa3"/><circle cx="47" cy="22" r="1.8" fill="#5eead4"/><circle cx="73" cy="22" r="1.8" fill="#5eead4"/></g></g></g>';
   $("pal").innerHTML = PAL; $("pal-hello").innerHTML = PAL.replace('id="pg"', 'id="pg2"').replace("url(#pg)", "url(#pg2)");
-  var MOUTH = { happy: "M46 76 Q60 89 74 76", ok: "M48 80 L72 80", sad: "M46 86 Q60 73 74 86" };
+  (function () { var hm = $("pal-hello").querySelector(".mouth"); hm.setAttribute("d", "M44 74 Q60 95 76 74 Z"); hm.setAttribute("fill", "#032019"); })();
+  var MOUTH = { happy: "M44 74 Q60 95 76 74 Z", ok: "M48 80 Q60 84 72 80", sad: "M46 88 Q60 74 74 88" };
   var SKINS = [
     { id: "mint", name: "Mint", lv: 0, c: ["#b8fbe9", "#4fd8bf", "#127a68"] },
     { id: "ocean", name: "Ocean", lv: 2, c: ["#cfe8ff", "#5aa9ff", "#1d4f9c"] },
@@ -396,10 +417,11 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   }
   function mood(m, jump) {
     var p = $("pal");
-    p.classList.remove("happy", "sad", "jump");
-    p.querySelector(".mouth").setAttribute("d", MOUTH[m] || MOUTH.ok);
-    if (m === "happy") p.classList.add("happy");
-    if (m === "sad") p.classList.add("sad");
+    p.classList.remove("happy", "sad", "ok", "jump");
+    var mo = p.querySelector(".mouth");
+    mo.setAttribute("d", MOUTH[m] || MOUTH.ok);
+    mo.setAttribute("fill", m === "happy" ? "#032019" : "none");
+    p.classList.add(m === "happy" || m === "sad" ? m : "ok");
     if (jump && !reduce) { void p.getBoundingClientRect(); p.classList.add("jump"); setTimeout(function () { p.classList.remove("jump"); }, 750); }
   }
   function say(t) { $("say").textContent = t; }
@@ -523,9 +545,10 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   function baseMood() {
     var st = store.settings; if (!isComplete(st)) return ["ok", "Hi! Set me up and let's stack 💚"];
     if (todayStr() < st.startDate) return ["happy", "Almost time. Let's stack 💚"];
-    var f = flow(curPeriod());
-    if (f.left < 0) return ["sad", "We're over budget this period 😢"];
-    if (Number(st.income) && f.left < Number(st.income) * 0.1) return ["ok", "Careful, money's getting tight 👀"];
+    var f = flow(curPeriod()), left = f.left;
+    if (!(f.in > 0)) left = (Number(st.income) || 0) - (st.bills || []).reduce(function (s, b) { return s + (Number(b.amount) || 0); }, 0) - f.out;
+    if (left < 0) return ["sad", "We're over budget this period 😢"];
+    if (Number(st.income) && left < Number(st.income) * 0.1) return ["ok", "Careful, money's getting tight 👀"];
     return ["happy", ["You're stacking 💚", "Looking good ✨", "Keep it going 🔥"][new Date().getDate() % 3]];
   }
 
@@ -536,7 +559,6 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("btn-settings").hidden = !ready;
     $("btn-save").disabled = $("btn-spend").disabled = !ready;
     var t = total();
-    countTo(t);
     var li = level(Math.max(0, t)), next = LV[li + 1];
     $("badge").textContent = "Lv " + (li + 1) + " · " + LV[li][1];
     var pct = next ? Math.max(0, Math.min(100, (t - LV[li][0]) / (next[0] - LV[li][0]) * 100)) : 100;
@@ -549,13 +571,19 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 
     if (ready) {
       if (todayStr() >= st.startDate) {
-        var cp = curPeriod(), cf = flow(cp), lf = cf.left, end = nice(periodEnd(cp));
+        var cp = curPeriod(), cf = flow(cp), end = nice(periodEnd(cp));
+        var bills = (st.bills || []).reduce(function (s, b) { return s + (Number(b.amount) || 0); }, 0);
+        var proj, spent, nextPay = nice(payDate(addMonths(cp, 1), PD()), { day: "numeric", month: "short" });
+        if (cf.in > 0) { proj = cf.left; spent = cf.out; $("big-label").textContent = "You'll have left · until " + end; $("h-out-label").textContent = "Spent this period"; }
+        else { proj = Math.round(((Number(st.income) || 0) - bills - cf.out) * 100) / 100; spent = Math.round((bills + cf.out) * 100) / 100; $("big-label").textContent = "You'll have left · after payday " + nextPay; $("h-out-label").textContent = "Bills + spending"; }
+        countTo(proj); $("score").style.color = proj < 0 ? "var(--out)" : "";
+        $("fun").textContent = proj > 0 ? funLine(proj) : "Let's get back on track 💪";
         $("strip").hidden = false;
-        $("h-out").textContent = fmt(cf.out);
-        $("h-left").textContent = fmt(lf); $("h-left").className = "num " + (lf < 0 ? "c-out" : "c-save");
-        $("pending").textContent = lf >= 0 ? "On " + end + " your " + fmt(lf) + " left moves into your score 🐷" : "You're " + fmt(-lf) + " over budget. It comes off your score on " + end + ".";
-      } else { $("strip").hidden = true; $("pending").textContent = "Your game starts on " + nice(st.startDate, { day: "numeric", month: "long" }); }
-    } else { $("strip").hidden = true; $("pending").textContent = ""; }
+        $("h-out").textContent = fmt(spent);
+        $("h-left").textContent = fmt(t);
+        $("pending").textContent = cf.in > 0 ? (proj >= 0 ? "On " + end + " this " + fmt(proj) + " moves into your score 🐷" : "You're " + fmt(-proj) + " over budget. It comes off your score on " + end + ".") : "Your salary and bills come in on payday, " + nextPay + ". Add anything you spend with “I spent”.";
+      } else { countTo(0); $("strip").hidden = true; $("big-label").textContent = "You'll have left"; $("pending").textContent = "Your game starts on " + nice(st.startDate, { day: "numeric", month: "long" }); }
+    } else { countTo(0); $("strip").hidden = true; $("pending").textContent = ""; }
 
     var bm = baseMood();
     if (!$("pal").classList.contains("jump") && !moodHold) { mood(bm[0]); say(bm[1]); }
