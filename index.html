@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261130220616">
+<meta name="stash-version" content="20261130221014">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -136,6 +136,16 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 @keyframes run { 0% { transform: translate(-12px, 0); } 8% { transform: translate(-8px, -8px); } 16% { transform: translate(-4px, 0); } 24% { transform: translate(0, -8px); } 32% { transform: translate(4px, 0); } 40% { transform: translate(8px, -8px); } 50% { transform: translate(12px, 0); } 58% { transform: translate(8px, -8px); } 66% { transform: translate(4px, 0); } 74% { transform: translate(0, -8px); } 82% { transform: translate(-4px, 0); } 90% { transform: translate(-8px, -8px); } 100% { transform: translate(-12px, 0); } }
 @keyframes sway { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
 .pal .eye { animation: blink 3.4s infinite; }
+.pal .fit { display: none; }
+.pal .fit-aura { transform-box: fill-box; transform-origin: center; animation: aura 2.8s ease-in-out infinite; }
+.pal .fit-halo { animation: halo 2.4s ease-in-out infinite; }
+@keyframes aura { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.05); opacity: .55; } }
+@keyframes halo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.outfits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.outfit { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; font-size: 0.72rem; color: var(--muted); }
+.outfit .em { font-size: 1.35rem; line-height: 1.2; }
+.outfit[aria-pressed="true"] { border-color: var(--save); color: var(--fg); }
+.outfit:disabled .em { filter: grayscale(1); opacity: .45; }
 .pal .mouth, .pal .tongue { transform-box: fill-box; transform-origin: 50% 30%; }
 .pal.talk .mouth, .pal.talk .tongue { animation: talk .16s ease-in-out infinite alternate; }
 @keyframes talk { from { transform: scaleY(.35); } to { transform: scaleY(1.1); } }
@@ -242,7 +252,7 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: #000; font-weight: 600; padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; z-index: 35; max-width: calc(100% - 32px); }
 @media (prefers-reduced-motion: reduce) {
-  .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
+  .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
   .pal.sad .tear { opacity: 1; }
   .xp i { transition: none; }
 }
@@ -384,6 +394,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <div style="display:grid;gap:4px"><h2>Rewards</h2><p class="muted">Save more to level up, unlock new looks for your buddy and collect badges.</p></div>
     <span class="label">Your buddy's look</span>
     <div class="skins" id="skins"></div>
+    <span class="label">Outfits · a new one every level</span>
+    <div class="outfits" id="outfits"></div>
     <span class="label">Gear your buddy wins</span>
     <div class="badges" id="gear"></div>
     <span class="label">Badges</span>
@@ -429,6 +441,9 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   var PAL = '<defs><radialGradient id="pg" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#b8fbe9"/><stop offset=".55" stop-color="#4fd8bf"/><stop offset="1" stop-color="#127a68"/></radialGradient></defs>' +
     '<ellipse class="shadow" cx="60" cy="117" rx="30" ry="3.5" fill="#5eead4" opacity=".18"/>' +
     '<g class="run">' +
+    '<g class="fit fit-aura"><circle cx="60" cy="62" r="53" fill="none" stroke="#a78bfa" stroke-width="3" opacity=".75"/><circle cx="60" cy="62" r="59" fill="none" stroke="#5eead4" stroke-width="2" opacity=".45"/></g>' +
+    '<g class="fit fit-cape"><path d="M22 50 Q8 102 26 116 L94 116 Q112 102 98 50 Z" fill="#b91c1c"/><path d="M26 54 Q16 100 30 112" stroke="#7f1d1d" stroke-width="2" fill="none" opacity=".6"/></g>' +
+    '<g class="fit fit-gold"><path d="M22 50 Q8 102 26 116 L94 116 Q112 102 98 50 Z" fill="#d4a017"/><path d="M26 54 Q16 100 30 112" stroke="#a16207" stroke-width="2" fill="none" opacity=".6"/></g>' +
     '<g class="leg legL"><path class="limb" d="M47 100 L45 111" stroke="#127a68" stroke-width="7" stroke-linecap="round"/><ellipse class="foot" cx="42" cy="113" rx="8" ry="4.5" fill="#0f5f51"/></g>' +
     '<g class="leg legR"><path class="limb" d="M73 100 L75 111" stroke="#127a68" stroke-width="7" stroke-linecap="round"/><ellipse class="foot" cx="78" cy="113" rx="8" ry="4.5" fill="#0f5f51"/></g>' +
     '<g class="arm armL"><path class="limb" d="M19 70 Q8 78 9 90" stroke="#127a68" stroke-width="7" fill="none" stroke-linecap="round"/><circle class="hand" cx="9" cy="91" r="5.5" fill="#4fd8bf"/></g>' +
@@ -448,6 +463,15 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     '<g class="bruise br2"><ellipse cx="90" cy="70" rx="7.5" ry="6" fill="#6d28d9" opacity=".55"/><ellipse cx="90" cy="70" rx="3.5" ry="2.8" fill="#c084fc" opacity=".65"/></g>' +
     '<g class="bruise br3"><g transform="rotate(-18 60 30)"><rect x="46" y="25" width="28" height="10" rx="5" fill="#f3d2ae"/><rect x="56" y="25" width="8" height="10" fill="#dfb488"/><circle cx="50" cy="30" r=".9" fill="#c99a6b"/><circle cx="70" cy="30" r=".9" fill="#c99a6b"/></g></g>' +
     '<g class="puffs"><circle class="puff" cx="34" cy="44" r="16" fill="#fff"/><circle class="puff" cx="86" cy="50" r="14" fill="#fff"/><circle class="puff" cx="60" cy="30" r="15" fill="#fff"/><circle class="puff" cx="62" cy="80" r="17" fill="#fff"/></g>' +
+    '<g class="fit fit-scarf"><path d="M20 84 Q60 104 100 84 L98 95 Q60 115 22 95 Z" fill="#7c3aed"/><path d="M78 98 L86 116 L74 115 Z" fill="#6d28d9"/></g>' +
+    '<g class="fit fit-boss"><path d="M38 90 Q60 110 82 90" stroke="#f5c86b" stroke-width="4" fill="none" stroke-dasharray="2 3" stroke-linecap="round"/><circle cx="60" cy="100" r="7" fill="#f5c86b" stroke="#a8741a" stroke-width="1.5"/><text x="60" y="103.5" font-size="9" text-anchor="middle" font-weight="800" font-family="sans-serif" fill="#7a5410">€</text></g>' +
+    '<g class="fit fit-beanie hatpart"><path d="M27 36 Q60 -10 93 36 Z" fill="#be123c"/><rect x="25" y="31" width="70" height="9" rx="4.5" fill="#9f1239"/><circle cx="60" cy="8" r="5.5" fill="#fda4af"/></g>' +
+    '<g class="fit fit-cap hatpart"><path d="M27 36 Q60 -8 93 36 Z" fill="#1d4ed8"/><path d="M86 33 Q108 30 112 39 Q94 42 84 38 Z" fill="#1e40af"/><circle cx="60" cy="12" r="2.6" fill="#172554"/></g>' +
+    '<g class="fit fit-hardhat hatpart"><path d="M27 35 Q60 -10 93 35 Z" fill="#facc15"/><rect x="20" y="31" width="80" height="7" rx="3.5" fill="#eab308"/><rect x="56" y="9" width="8" height="23" rx="3" fill="#fde047"/></g>' +
+    '<g class="fit fit-headband hatpart"><rect x="25" y="29" width="70" height="9" rx="4.5" fill="#f8fafc"/><rect x="25" y="32" width="70" height="3" fill="#ef4444"/></g>' +
+    '<g class="fit fit-phones hatpart"><path d="M20 58 Q18 10 60 10 Q102 10 100 58" stroke="#0b0f19" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="11" y="48" width="14" height="24" rx="6" fill="#0b0f19"/><rect x="95" y="48" width="14" height="24" rx="6" fill="#0b0f19"/><rect x="14" y="52" width="4" height="16" rx="2" fill="#5eead4"/><rect x="102" y="52" width="4" height="16" rx="2" fill="#5eead4"/></g>' +
+    '<g class="fit fit-boss hatpart"><rect x="38" y="-2" width="44" height="26" rx="3" fill="#0b0f19"/><rect x="38" y="16" width="44" height="5" fill="#b91c1c"/><rect x="28" y="22" width="64" height="7" rx="3.5" fill="#0b0f19"/></g>' +
+    '<g class="fit fit-halo hatpart"><ellipse cx="60" cy="4" rx="22" ry="6" fill="none" stroke="#fde68a" stroke-width="4"/></g>' +
     '<g class="acc acc-glasses" style="display:none"><rect x="33" y="47" width="25" height="17" rx="6" fill="#0b0f19"/><rect x="62" y="47" width="25" height="17" rx="6" fill="#0b0f19"/><path d="M58 54 h4" stroke="#0b0f19" stroke-width="3"/><path d="M37 51 l7 -1.5 M66 51 l7 -1.5" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g>' +
     '<g class="acc acc-chain" style="display:none"><path d="M38 92 Q60 112 82 92" stroke="#f5c86b" stroke-width="4" fill="none" stroke-dasharray="2 3" stroke-linecap="round"/><circle cx="60" cy="102" r="7" fill="#f5c86b" stroke="#a8741a" stroke-width="1.5"/><text x="60" y="105.5" font-size="9" text-anchor="middle" font-weight="800" font-family="sans-serif" fill="#7a5410">€</text></g>' +
     '<g class="acc acc-crown" style="display:none"><path d="M40 27 L45 8 L55 19 L60 3 L65 19 L75 8 L80 27 Z" fill="#f5c86b" stroke="#a8741a" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="17" r="2.6" fill="#ff7fa3"/><circle cx="47" cy="22" r="1.8" fill="#5eead4"/><circle cx="73" cy="22" r="1.8" fill="#5eead4"/></g></g></g>';
@@ -470,9 +494,33 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     document.querySelectorAll("svg.pal .hand").forEach(function (h) { h.setAttribute("fill", s.c[1]); });
     document.querySelectorAll("svg.pal .foot").forEach(function (f) { f.setAttribute("fill", s.c[2]); });
   }
+  var OUTFITS = [
+    { id: "none", name: "Classic", em: "✨", lv: 0 },
+    { id: "beanie", name: "Beanie", em: "🧶", lv: 1 },
+    { id: "cap", name: "Cap", em: "🧢", lv: 2 },
+    { id: "hardhat", name: "Hard hat", em: "👷", lv: 3 },
+    { id: "headband", name: "Headband", em: "💪", lv: 4 },
+    { id: "phones", name: "Headphones", em: "🎧", lv: 5 },
+    { id: "scarf", name: "Scarf", em: "🧣", lv: 6 },
+    { id: "boss", name: "Top hat", em: "🎩", lv: 7 },
+    { id: "cape", name: "Hero cape", em: "🦸", lv: 8 },
+    { id: "gold", name: "Gold cape", em: "🌟", lv: 9 },
+    { id: "halo", name: "Halo", em: "😇", lv: 10 },
+    { id: "aura", name: "Aura", em: "🔮", lv: 11 }
+  ];
+  function currentOutfit(li) {
+    var st = store.settings || {}, pick = OUTFITS.filter(function (o) { return o.id === st.outfit && li >= o.lv; })[0];
+    if (pick) return pick;
+    var best = OUTFITS[0]; OUTFITS.forEach(function (o) { if (li >= o.lv) best = o; }); return best;
+  }
+  function applyOutfit(o, crowned) {
+    document.querySelectorAll("svg.pal .fit").forEach(function (g) {
+      var on = g.classList.contains("fit-" + o.id) && !(crowned && g.classList.contains("hatpart"));
+      g.style.display = on ? "inline" : "none";
+    });
+  }
   var GEAR = [
     { id: "glasses", name: "Sunglasses 😎", how: "Reach level 4 (€500 saved)", has: function (li) { return li >= 3; } },
-    { id: "chain", name: "Gold chain 💰", how: "Reach level 7 (€3,500 saved)", has: function (li) { return li >= 6; } },
     { id: "crown", name: "Crown 👑", how: "Reach your savings goal", has: function (li, g) { return g > 0 || li >= 8; } }
   ];
   function applyGear(li, goals) {
@@ -825,6 +873,21 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     });
     var goalsDone = (st.goalsDone || []).length;
     applyGear(li, goalsDone);
+    var crowned = goalsDone > 0 || li >= 8, wearing = currentOutfit(li);
+    applyOutfit(wearing, crowned);
+    var ox = $("outfits"); ox.textContent = "";
+    OUTFITS.forEach(function (o) {
+      var open = li >= o.lv, b = el("button", "outfit"); b.type = "button"; b.disabled = !open || !ready;
+      b.setAttribute("aria-pressed", o.id === wearing.id ? "true" : "false");
+      b.setAttribute("aria-label", open ? o.name + " outfit" : o.name + " outfit, unlocks at level " + (o.lv + 1));
+      b.appendChild(el("span", "em", o.em)); b.appendChild(el("span", null, open ? o.name : "🔒 Lv " + (o.lv + 1)));
+      b.addEventListener("click", function () {
+        if (!open) return;
+        applyOutfit(o, crowned); dance(2200); say("Looking fresh in my " + o.name.toLowerCase() + " " + o.em); speak("Looking fresh!");
+        S.saveSettings(Object.assign({}, store.settings, { outfit: o.id })).catch(function () {});
+      });
+      ox.appendChild(b);
+    });
     var gx = $("gear"); gx.textContent = "";
     GEAR.forEach(function (x) {
       var on = x.has(li, goalsDone), d = el("div", "bdg " + (on ? "got" : "locked"));
@@ -875,8 +938,11 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     }
     if (li > seen.lv) {
       seen.lv = li; lsSet(LS_SEEN, JSON.stringify(seen));
-      var un = SKINS.filter(function (s) { return s.lv === li; }).map(function (s) { return s.name + " look"; })
+      var un = OUTFITS.filter(function (o) { return o.lv === li; }).map(function (o) { return o.name + " outfit " + o.em; })
+        .concat(SKINS.filter(function (s) { return s.lv === li; }).map(function (s) { return s.name + " look"; }))
         .concat(GEAR.filter(function (g) { return g.id !== "crown" && g.has(li, 0) && !g.has(li - 1, 0); }).map(function (g) { return g.name; }));
+      var newFit = OUTFITS.filter(function (o) { return o.lv === li; })[0];
+      if (newFit) S.saveSettings(Object.assign({}, st, { outfit: newFit.id })).catch(function () {});
       party("🚀", "Level " + (li + 1) + "!", "You're now a " + LV[li][1] + ". Score: " + fmt(t), un.length ? "Unlocked: " + un.join(" + ") : "", "I just hit Level " + (li + 1) + " (" + LV[li][1] + ") on Stash 🚀");
       return;
     }
