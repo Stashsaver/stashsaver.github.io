@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261130221014">
+<meta name="stash-version" content="20261130221615">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -141,6 +141,15 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 .pal .fit-halo { animation: halo 2.4s ease-in-out infinite; }
 @keyframes aura { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.05); opacity: .55; } }
 @keyframes halo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 560px) { .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.lvcard { display: grid; justify-items: center; gap: 2px; padding: 10px 6px 12px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); font-size: 0.74rem; color: var(--muted); text-align: center; }
+.lvcard svg { width: 76px; height: auto; overflow: visible; margin-top: 6px; }
+.lvcard b { color: var(--fg); font-size: 0.8rem; }
+.lvcard .lv { font: 700 0.66rem var(--mono); color: var(--gold); letter-spacing: .08em; }
+.lvcard.locked svg { opacity: .38; filter: grayscale(.6); }
+.lvcard.now { border-color: var(--save); box-shadow: 0 0 0 1px var(--save) inset; }
+.pal.mini, .pal.mini * { animation: none !important; transition: none !important; }
 .outfits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .outfit { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; font-size: 0.72rem; color: var(--muted); }
 .outfit .em { font-size: 1.35rem; line-height: 1.2; }
@@ -297,7 +306,11 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <form id="form-setup">
       <div class="grid2">
         <label>Your name<input id="s-name" maxlength="24" placeholder="e.g. Alex" autocomplete="given-name"></label>
-        <label>Your buddy's name<input id="s-buddy" maxlength="16" placeholder="Benji"></label>
+        <label>Your buddy's name<input id="s-buddy" maxlength="16" placeholder="V"></label>
+        <label>V's language<select id="s-lang"></select><small class="muted" id="lang-note"></small></label>
+        <label>V's voice<select id="s-voice"></select></label>
+        <label>Voice style<select id="s-style"><option value="natural">Natural</option><option value="deep">Deep</option><option value="playful">Playful</option></select></label>
+        <div style="display:grid;align-content:end"><button type="button" id="voice-test">▶ Test voice</button></div>
         <label>Monthly income after tax (€)<input id="s-income" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="e.g. 1800"></label>
         <label>Payday (day of the month)<input id="s-payday" type="number" inputmode="numeric" min="1" max="31" step="1" required placeholder="e.g. 15"></label>
         <label>Start counting from<input id="s-startdate" type="date" required></label>
@@ -321,11 +334,11 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   <!-- hero -->
   <section class="card hero" id="hero">
     <div class="stage" id="stage">
-      <div class="roamer" id="roamer"><svg viewBox="0 0 120 120" class="pal happy" id="pal" aria-hidden="true"></svg><span class="pal-name" id="pal-name">Benji</span></div>
+      <div class="roamer" id="roamer"><svg viewBox="0 0 120 120" class="pal happy" id="pal" aria-hidden="true"></svg><span class="pal-name" id="pal-name">V</span></div>
     </div>
     <div class="hero-grid">
       <div class="score-wrap">
-        <div class="bubble" id="say" aria-live="polite">Hi!</div>
+        <div class="bubble" id="say" dir="auto" aria-live="polite">Hi!</div>
         <span class="label" id="big-label">You'll have left</span>
         <div class="score num" id="score">€0</div>
         <p class="fun" id="fun"></p>
@@ -394,6 +407,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <div style="display:grid;gap:4px"><h2>Rewards</h2><p class="muted">Save more to level up, unlock new looks for your buddy and collect badges.</p></div>
     <span class="label">Your buddy's look</span>
     <div class="skins" id="skins"></div>
+    <span class="label">All of V's levels · tap one to try it on</span>
+    <div class="gallery" id="gallery"></div>
     <span class="label">Outfits · a new one every level</span>
     <div class="outfits" id="outfits"></div>
     <span class="label">Gear your buddy wins</span>
@@ -471,7 +486,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     '<g class="fit fit-headband hatpart"><rect x="25" y="29" width="70" height="9" rx="4.5" fill="#f8fafc"/><rect x="25" y="32" width="70" height="3" fill="#ef4444"/></g>' +
     '<g class="fit fit-phones hatpart"><path d="M20 58 Q18 10 60 10 Q102 10 100 58" stroke="#0b0f19" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="11" y="48" width="14" height="24" rx="6" fill="#0b0f19"/><rect x="95" y="48" width="14" height="24" rx="6" fill="#0b0f19"/><rect x="14" y="52" width="4" height="16" rx="2" fill="#5eead4"/><rect x="102" y="52" width="4" height="16" rx="2" fill="#5eead4"/></g>' +
     '<g class="fit fit-boss hatpart"><rect x="38" y="-2" width="44" height="26" rx="3" fill="#0b0f19"/><rect x="38" y="16" width="44" height="5" fill="#b91c1c"/><rect x="28" y="22" width="64" height="7" rx="3.5" fill="#0b0f19"/></g>' +
-    '<g class="fit fit-halo hatpart"><ellipse cx="60" cy="4" rx="22" ry="6" fill="none" stroke="#fde68a" stroke-width="4"/></g>' +
+    '<g class="fit fit-halo"><ellipse cx="60" cy="-6" rx="22" ry="6" fill="none" stroke="#fde68a" stroke-width="4"/></g>' +
     '<g class="acc acc-glasses" style="display:none"><rect x="33" y="47" width="25" height="17" rx="6" fill="#0b0f19"/><rect x="62" y="47" width="25" height="17" rx="6" fill="#0b0f19"/><path d="M58 54 h4" stroke="#0b0f19" stroke-width="3"/><path d="M37 51 l7 -1.5 M66 51 l7 -1.5" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g>' +
     '<g class="acc acc-chain" style="display:none"><path d="M38 92 Q60 112 82 92" stroke="#f5c86b" stroke-width="4" fill="none" stroke-dasharray="2 3" stroke-linecap="round"/><circle cx="60" cy="102" r="7" fill="#f5c86b" stroke="#a8741a" stroke-width="1.5"/><text x="60" y="105.5" font-size="9" text-anchor="middle" font-weight="800" font-family="sans-serif" fill="#7a5410">€</text></g>' +
     '<g class="acc acc-crown" style="display:none"><path d="M40 27 L45 8 L55 19 L60 3 L65 19 L75 8 L80 27 Z" fill="#f5c86b" stroke="#a8741a" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="17" r="2.6" fill="#ff7fa3"/><circle cx="47" cy="22" r="1.8" fill="#5eead4"/><circle cx="73" cy="22" r="1.8" fill="#5eead4"/></g></g></g>';
@@ -514,17 +529,57 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var best = OUTFITS[0]; OUTFITS.forEach(function (o) { if (li >= o.lv) best = o; }); return best;
   }
   function applyOutfit(o, crowned) {
-    document.querySelectorAll("svg.pal .fit").forEach(function (g) {
+    document.querySelectorAll("svg.pal:not(.mini) .fit").forEach(function (g) {
       var on = g.classList.contains("fit-" + o.id) && !(crowned && g.classList.contains("hatpart"));
       g.style.display = on ? "inline" : "none";
     });
+  }
+  function miniV(i) {
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 -10 120 132"); s.setAttribute("class", "pal mini happy"); s.setAttribute("aria-hidden", "true");
+    s.innerHTML = PAL.replace('id="pg"', 'id="pgm' + i + '"').replace("url(#pg)", "url(#pgm" + i + ")");
+    var mo = s.querySelector(".mouth"); mo.setAttribute("d", "M44 74 Q60 95 76 74 Z"); mo.setAttribute("fill", "#032019");
+    var o = OUTFITS.filter(function (x) { return x.lv === i; })[0] || OUTFITS[0], crown = i >= 8;
+    s.querySelectorAll(".fit").forEach(function (g) { g.style.display = g.classList.contains("fit-" + o.id) && !(crown && g.classList.contains("hatpart")) ? "inline" : "none"; });
+    s.querySelector(".acc-glasses").style.display = i >= 3 ? "inline" : "none";
+    s.querySelector(".acc-crown").style.display = crown ? "inline" : "none";
+    return s;
+  }
+  var galleryLi = -1, tryT = 0, tryUntil = 0;
+  function renderGallery(li) {
+    if (galleryLi === li && $("gallery").childNodes.length) return;
+    galleryLi = li;
+    var g = $("gallery"); g.textContent = "";
+    LV.forEach(function (lv, i) {
+      var o = OUTFITS.filter(function (x) { return x.lv === i; })[0] || OUTFITS[0], open = li >= i;
+      var c = el("button", "lvcard" + (open ? "" : " locked") + (i === li ? " now" : "")); c.type = "button";
+      c.setAttribute("aria-label", "Level " + (i + 1) + ", " + lv[1] + ", " + o.name + (open ? "" : ", locked") + ". Try it on.");
+      c.appendChild(miniV(i));
+      c.appendChild(el("span", "lv", "LV " + (i + 1)));
+      c.appendChild(el("b", null, lv[1]));
+      c.appendChild(el("span", null, (open ? "" : "🔒 ") + o.em + " " + o.name));
+      c.appendChild(el("span", "num", lv[0] ? fmt(lv[0]) : "Start"));
+      c.addEventListener("click", function () { tryOn(i); });
+      g.appendChild(c);
+    });
+  }
+  function tryOn(i) {
+    var o = OUTFITS.filter(function (x) { return x.lv === i; })[0] || OUTFITS[0], crown = i >= 8, t = total();
+    var p = $("pal");
+    p.querySelectorAll(".fit").forEach(function (g) { g.style.display = g.classList.contains("fit-" + o.id) && !(crown && g.classList.contains("hatpart")) ? "inline" : "none"; });
+    p.querySelector(".acc-glasses").style.display = i >= 3 ? "inline" : "none";
+    p.querySelector(".acc-crown").style.display = crown ? "inline" : "none";
+    tryUntil = Date.now() + 5000; moodHold = true; mood("happy", true); dance(2400);
+    say(t >= LV[i][0] ? o.em + " " + o.name + " · Lv " + (i + 1) + " " + LV[i][1] : "🔒 " + o.em + " " + o.name + " · " + fmt(LV[i][0] - Math.max(0, t)) + " to go");
+    document.getElementById("hero").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    clearTimeout(tryT); tryT = setTimeout(function () { tryUntil = 0; moodHold = false; render(); }, 5100);
   }
   var GEAR = [
     { id: "glasses", name: "Sunglasses 😎", how: "Reach level 4 (€500 saved)", has: function (li) { return li >= 3; } },
     { id: "crown", name: "Crown 👑", how: "Reach your savings goal", has: function (li, g) { return g > 0 || li >= 8; } }
   ];
   function applyGear(li, goals) {
-    GEAR.forEach(function (x) { var on = x.has(li, goals); document.querySelectorAll("svg.pal .acc-" + x.id).forEach(function (g) { g.style.display = on ? "" : "none"; }); });
+    GEAR.forEach(function (x) { var on = x.has(li, goals); document.querySelectorAll("svg.pal:not(.mini) .acc-" + x.id).forEach(function (g) { g.style.display = on ? "" : "none"; }); });
   }
   var FUN = [[1000, "a new iPhone 📱"], [400, "a weekend trip ✈️"], [150, "new sneakers 👟"], [60, "a nice dinner out 🍝"], [14, "a month of Netflix 📺"], [7, "a döner 🥙"], [3.5, "a coffee ☕"]];
   function funLine(t) {
@@ -543,7 +598,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     if (jump && !reduce) { void p.getBoundingClientRect(); p.classList.add("jump"); setTimeout(function () { p.classList.remove("jump"); }, 750); }
   }
   function say(t) { $("say").textContent = t; }
-  var buddyName = function () { return store.settings && store.settings.buddy ? store.settings.buddy : "Benji"; };
+  var buddyName = function () { return store.settings && store.settings.buddy ? store.settings.buddy : "V"; };
   var danceT = 0;
   function dance(ms) {
     var p = $("pal"); if (reduce) return;
@@ -571,33 +626,108 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     roamT = setTimeout(roam, 2200 + Math.random() * 2600);
   }
   addEventListener("resize", function () { var r = $("roamer"), stg = $("stage"); if (!r || !stg) return; var max = Math.max(0, stg.clientWidth - r.offsetWidth); if (roamX > max) { roamX = max; r.style.transitionDuration = "0s"; r.style.transform = "translateX(" + max + "px)"; } });
-  // ---------- voice ----------
-  var soundOn = (function () { try { return localStorage.getItem("stash-sound") !== "off"; } catch (e) { return true; } })(), voiceCache = null;
-  function pickVoice() {
-    if (voiceCache || !window.speechSynthesis) return voiceCache;
-    var vs = speechSynthesis.getVoices().filter(function (v) { return /^en(-|_|$)/i.test(v.lang); });
-    var pref = ["Samantha", "Google US English", "Karen", "Moira", "Tessa", "Microsoft Aria", "Microsoft Jenny", "Zira"];
-    for (var i = 0; i < pref.length && !voiceCache; i++) voiceCache = vs.filter(function (v) { return v.name.indexOf(pref[i]) >= 0; })[0] || null;
-    return voiceCache || vs[0] || null;
+  // ---------- V's languages ----------
+  var LANGS = {
+    en: { label: "English", voice: "en-US", hello: "Hey {n}, how are you? I'm {b}.", helloAnon: "Hey there, how are you? I'm {b}.", ow: ["Ow!", "Hey!", "Ouch!", "That hurt!", "Not the face!"], bandaid: "Okay, I need a band-aid!", healing: "Healing…", healed: "All better! Be nice now.", saved: "Yes! Nice saving!", income: "Nice! Money came in!", spent: "Ouch… money spent.", outfit: "Looking fresh!", level: "Level up!", goal: "Goal crushed!", sound: "Sound on!", stack: "You're stacking 💚", good: "Looking good ✨", keep: "Keep it going 🔥", over: "We're over budget 😢", tight: "Careful, money's getting tight 👀", almost: "Almost time. Let's stack 💚", setup: "Hi! Set me up and let's stack 💚" },
+    de: { label: "Deutsch", voice: "de-DE", hello: "Hey {n}, wie geht's dir? Ich bin {b}.", helloAnon: "Hey, wie geht's dir? Ich bin {b}.", ow: ["Au!", "Hey!", "Autsch!", "Das tat weh!", "Nicht ins Gesicht!"], bandaid: "Okay, ich brauche ein Pflaster!", healing: "Ich heile…", healed: "Alles wieder gut! Sei jetzt lieb.", saved: "Ja! Super gespart!", income: "Nice! Geld ist reingekommen!", spent: "Autsch… Geld ausgegeben.", outfit: "Sieht frisch aus!", level: "Level up!", goal: "Ziel geschafft!", sound: "Ton an!", stack: "Du sparst fleißig 💚", good: "Sieht gut aus ✨", keep: "Weiter so 🔥", over: "Wir sind über dem Budget 😢", tight: "Vorsicht, das Geld wird knapp 👀", almost: "Gleich geht's los. Lass uns sparen 💚", setup: "Hi! Richte mich ein und lass uns sparen 💚" },
+    fr: { label: "Français", voice: "fr-FR", hello: "Salut {n}, comment ça va ? Moi, c'est {b}.", helloAnon: "Salut, comment ça va ? Moi, c'est {b}.", ow: ["Aïe !", "Hé !", "Ouille !", "Ça fait mal !", "Pas le visage !"], bandaid: "Bon, il me faut un pansement !", healing: "Je guéris…", healed: "Tout va mieux ! Sois gentil maintenant.", saved: "Oui ! Belle économie !", income: "Super ! De l'argent est arrivé !", spent: "Aïe… de l'argent dépensé.", outfit: "Trop stylé !", level: "Niveau supérieur !", goal: "Objectif atteint !", sound: "Son activé !", stack: "Tu économises bien 💚", good: "Ça a l'air bien ✨", keep: "Continue comme ça 🔥", over: "On dépasse le budget 😢", tight: "Attention, l'argent se fait rare 👀", almost: "C'est bientôt. On économise 💚", setup: "Salut ! Configure-moi et économisons 💚" },
+    es: { label: "Español", voice: "es-ES", hello: "¡Hola, {n}! ¿Qué tal? Soy {b}.", helloAnon: "¡Hola! ¿Qué tal? Soy {b}.", ow: ["¡Ay!", "¡Oye!", "¡Auch!", "¡Eso dolió!", "¡En la cara no!"], bandaid: "Vale, necesito una tirita.", healing: "Curándome…", healed: "¡Ya estoy bien! Pórtate bien.", saved: "¡Sí! ¡Buen ahorro!", income: "¡Genial! ¡Ha entrado dinero!", spent: "Ay… dinero gastado.", outfit: "¡Qué estilo!", level: "¡Subiste de nivel!", goal: "¡Meta cumplida!", sound: "¡Sonido activado!", stack: "Vas ahorrando 💚", good: "Pinta bien ✨", keep: "Sigue así 🔥", over: "Nos pasamos del presupuesto 😢", tight: "Cuidado, el dinero va justo 👀", almost: "Ya casi. A ahorrar 💚", setup: "¡Hola! Configúrame y a ahorrar 💚" },
+    "es-419": { label: "Español (Latinoamérica)", voice: "es-MX", hello: "¡Hola, {n}! ¿Cómo estás? Soy {b}.", helloAnon: "¡Hola! ¿Cómo estás? Soy {b}.", bandaid: "Bueno, necesito una curita.", income: "¡Genial! ¡Entró dinero!", good: "Va muy bien ✨", almost: "Ya casi. A ahorrar 💚" },
+    "pt-BR": { label: "Português (Brasil)", voice: "pt-BR", hello: "Oi, {n}! Tudo bem? Eu sou o {b}.", helloAnon: "Oi! Tudo bem? Eu sou o {b}.", ow: ["Ai!", "Ei!", "Ui!", "Isso doeu!", "Na cara não!"], bandaid: "Tá, preciso de um band-aid!", healing: "Me curando…", healed: "Tudo certo! Agora seja legal.", saved: "Isso! Ótima economia!", income: "Boa! Entrou dinheiro!", spent: "Ai… dinheiro gasto.", outfit: "Que estilo!", level: "Subiu de nível!", goal: "Meta batida!", sound: "Som ligado!", stack: "Você está economizando 💚", good: "Tá indo bem ✨", keep: "Continue assim 🔥", over: "Estouramos o orçamento 😢", tight: "Cuidado, o dinheiro está apertado 👀", almost: "Quase lá. Vamos economizar 💚", setup: "Oi! Me configure e vamos economizar 💚" },
+    it: { label: "Italiano", voice: "it-IT", hello: "Ciao {n}, come stai? Io sono {b}.", helloAnon: "Ciao, come stai? Io sono {b}.", ow: ["Ahi!", "Ehi!", "Ahia!", "Mi hai fatto male!", "Non in faccia!"], bandaid: "Ok, mi serve un cerotto!", healing: "Sto guarendo…", healed: "Tutto a posto! Ora fai il bravo.", saved: "Sì! Bel risparmio!", income: "Grande! Sono arrivati soldi!", spent: "Ahi… soldi spesi.", outfit: "Che stile!", level: "Livello superiore!", goal: "Obiettivo raggiunto!", sound: "Audio attivo!", stack: "Stai risparmiando 💚", good: "Va alla grande ✨", keep: "Continua così 🔥", over: "Siamo fuori budget 😢", tight: "Attenzione, i soldi scarseggiano 👀", almost: "Ci siamo quasi. Risparmiamo 💚", setup: "Ciao! Configurami e risparmiamo 💚" },
+    nl: { label: "Nederlands", voice: "nl-NL", hello: "Hoi {n}, hoe gaat het? Ik ben {b}.", helloAnon: "Hoi, hoe gaat het? Ik ben {b}.", ow: ["Au!", "Hé!", "Auw!", "Dat deed pijn!", "Niet in mijn gezicht!"], bandaid: "Oké, ik heb een pleister nodig!", healing: "Aan het genezen…", healed: "Alles weer goed! Doe nu lief.", saved: "Ja! Goed gespaard!", income: "Top! Er is geld binnengekomen!", spent: "Au… geld uitgegeven.", outfit: "Ziet er fris uit!", level: "Level omhoog!", goal: "Doel gehaald!", sound: "Geluid aan!", stack: "Je spaart lekker 💚", good: "Ziet er goed uit ✨", keep: "Ga zo door 🔥", over: "We zitten boven budget 😢", tight: "Let op, het geld wordt krap 👀", almost: "Bijna zover. Laten we sparen 💚", setup: "Hoi! Stel me in en laten we sparen 💚" },
+    pl: { label: "Polski", voice: "pl-PL", hello: "Hej {n}, jak się masz? Jestem {b}.", helloAnon: "Hej, jak się masz? Jestem {b}.", ow: ["Au!", "Hej!", "Ała!", "To bolało!", "Nie w twarz!"], bandaid: "Dobra, potrzebuję plastra!", healing: "Leczę się…", healed: "Już dobrze! Bądź teraz miły.", saved: "Tak! Świetnie zaoszczędzone!", income: "Super! Wpłynęły pieniądze!", spent: "Ała… wydane pieniądze.", outfit: "Wyglądam świetnie!", level: "Nowy poziom!", goal: "Cel osiągnięty!", sound: "Dźwięk włączony!", stack: "Dobrze oszczędzasz 💚", good: "Wygląda dobrze ✨", keep: "Tak trzymaj 🔥", over: "Przekroczyliśmy budżet 😢", tight: "Uwaga, pieniędzy robi się mało 👀", almost: "Już prawie. Oszczędzajmy 💚", setup: "Cześć! Ustaw mnie i oszczędzajmy 💚" },
+    sv: { label: "Svenska", voice: "sv-SE", hello: "Hej {n}, hur mår du? Jag är {b}.", helloAnon: "Hej, hur mår du? Jag är {b}.", ow: ["Aj!", "Hallå!", "Aj aj!", "Det gjorde ont!", "Inte i ansiktet!"], bandaid: "Okej, jag behöver ett plåster!", healing: "Läker…", healed: "Allt bra igen! Var snäll nu.", saved: "Ja! Snyggt sparat!", income: "Toppen! Pengar kom in!", spent: "Aj… pengar spenderade.", outfit: "Ser fräsch ut!", level: "Ny nivå!", goal: "Målet nått!", sound: "Ljud på!", stack: "Du sparar på 💚", good: "Ser bra ut ✨", keep: "Fortsätt så 🔥", over: "Vi är över budget 😢", tight: "Akta, pengarna börjar ta slut 👀", almost: "Snart dags. Nu sparar vi 💚", setup: "Hej! Ställ in mig så sparar vi 💚" },
+    tr: { label: "Türkçe", voice: "tr-TR", hello: "Selam {n}, nasılsın? Ben {b}.", helloAnon: "Selam, nasılsın? Ben {b}.", ow: ["Ay!", "Hey!", "Of!", "Bu acıttı!", "Yüzüme değil!"], bandaid: "Tamam, bir yara bandına ihtiyacım var!", healing: "İyileşiyorum…", healed: "Her şey yolunda! Şimdi uslu ol.", saved: "Evet! Harika birikim!", income: "Süper! Para geldi!", spent: "Ay… para harcandı.", outfit: "Çok havalı!", level: "Seviye atladın!", goal: "Hedef tamam!", sound: "Ses açık!", stack: "Güzel biriktiriyorsun 💚", good: "İyi gidiyor ✨", keep: "Böyle devam 🔥", over: "Bütçeyi aştık 😢", tight: "Dikkat, para azalıyor 👀", almost: "Az kaldı. Hadi biriktirelim 💚", setup: "Selam! Beni ayarla, birlikte biriktirelim 💚" },
+    ru: { label: "Русский", voice: "ru-RU", hello: "Привет, {n}! Как дела? Я {b}.", helloAnon: "Привет! Как дела? Я {b}.", ow: ["Ай!", "Эй!", "Ой!", "Больно же!", "Только не по лицу!"], bandaid: "Ладно, мне нужен пластырь!", healing: "Лечусь…", healed: "Всё прошло! Будь добрее.", saved: "Да! Отличная экономия!", income: "Класс! Пришли деньги!", spent: "Ой… деньги потрачены.", outfit: "Стильно!", level: "Новый уровень!", goal: "Цель достигнута!", sound: "Звук включён!", stack: "Ты отлично копишь 💚", good: "Всё идёт хорошо ✨", keep: "Так держать 🔥", over: "Мы вышли за бюджет 😢", tight: "Осторожно, денег становится мало 👀", almost: "Почти пора. Давай копить 💚", setup: "Привет! Настрой меня, и давай копить 💚" },
+    zh: { label: "中文", voice: "zh-CN", hello: "嗨，{n}，你好吗？我是{b}。", helloAnon: "嗨，你好吗？我是{b}。", ow: ["哎哟！", "喂！", "好痛！", "疼死了！", "别打脸！"], bandaid: "好吧，我需要一个创可贴！", healing: "正在恢复……", healed: "好了！以后对我温柔点。", saved: "太棒了！存得好！", income: "不错！钱到账了！", spent: "哎……花钱了。", outfit: "看起来真帅！", level: "升级了！", goal: "目标达成！", sound: "声音已开启！", stack: "你在不断存钱 💚", good: "看起来不错 ✨", keep: "继续加油 🔥", over: "我们超预算了 😢", tight: "小心，钱快不够了 👀", almost: "快开始了，一起存钱吧 💚", setup: "嗨！设置一下，我们一起存钱 💚" },
+    ja: { label: "日本語", voice: "ja-JP", hello: "やあ、{n}！元気？ぼくは{b}だよ。", helloAnon: "やあ、元気？ぼくは{b}だよ。", ow: ["いたっ！", "ちょっと！", "いたい！", "痛かった！", "顔はやめて！"], bandaid: "よし、ばんそうこうが必要だ！", healing: "回復中…", healed: "もう大丈夫！やさしくしてね。", saved: "やった！いい貯金！", income: "いいね！お金が入ったよ！", spent: "うっ…お金を使った。", outfit: "いい感じ！", level: "レベルアップ！", goal: "目標達成！", sound: "サウンドオン！", stack: "順調に貯めてるね 💚", good: "いい調子 ✨", keep: "その調子 🔥", over: "予算オーバーだよ 😢", tight: "気をつけて、お金が少なくなってきた 👀", almost: "もうすぐだね。貯めよう 💚", setup: "やあ！設定して一緒に貯めよう 💚" },
+    ko: { label: "한국어", voice: "ko-KR", hello: "안녕, {n}! 잘 지내? 나는 {b}야.", helloAnon: "안녕! 잘 지내? 나는 {b}야.", ow: ["아야!", "야!", "아파!", "아팠어!", "얼굴은 안 돼!"], bandaid: "좋아, 반창고가 필요해!", healing: "회복 중…", healed: "다 나았어! 이제 잘해 줘.", saved: "좋아! 저축 잘했어!", income: "좋아! 돈이 들어왔어!", spent: "아… 돈을 썼네.", outfit: "멋진데!", level: "레벨 업!", goal: "목표 달성!", sound: "소리 켜짐!", stack: "차곡차곡 모으는 중 💚", good: "좋아 보여 ✨", keep: "계속 가자 🔥", over: "예산을 넘었어 😢", tight: "조심해, 돈이 빠듯해지고 있어 👀", almost: "곧 시작이야. 모아 보자 💚", setup: "안녕! 나를 설정하고 같이 모아 보자 💚" },
+    hi: { label: "हिन्दी", voice: "hi-IN", hello: "हाय {n}, कैसे हो? मैं {b} हूँ।", helloAnon: "हाय, कैसे हो? मैं {b} हूँ।", ow: ["आउच!", "अरे!", "आह!", "दर्द हुआ!", "चेहरे पर नहीं!"], bandaid: "ठीक है, मुझे पट्टी चाहिए!", healing: "ठीक हो रहा हूँ…", healed: "सब ठीक है! अब अच्छे से रहना।", saved: "हाँ! बढ़िया बचत!", income: "बढ़िया! पैसे आ गए!", spent: "उफ़… पैसे खर्च हो गए।", outfit: "शानदार लग रहा हूँ!", level: "लेवल अप!", goal: "लक्ष्य पूरा!", sound: "आवाज़ चालू!", stack: "तुम बचत कर रहे हो 💚", good: "अच्छा चल रहा है ✨", keep: "ऐसे ही चलते रहो 🔥", over: "हम बजट से ऊपर हैं 😢", tight: "ध्यान दो, पैसे कम हो रहे हैं 👀", almost: "बस थोड़ी देर। चलो बचत करें 💚", setup: "हाय! मुझे सेट करो और चलो बचत करें 💚" },
+    ar: { label: "العربية", voice: "ar-SA", hello: "مرحبًا {n}، كيف حالك؟ أنا {b}.", helloAnon: "مرحبًا، كيف حالك؟ أنا {b}.", ow: ["آه!", "هيه!", "أوه!", "هذا مؤلم!", "ليس على الوجه!"], bandaid: "حسنًا، أحتاج إلى لاصقة جروح!", healing: "أتعافى…", healed: "أصبحت بخير! كن لطيفًا الآن.", saved: "نعم! ادخار رائع!", income: "رائع! وصلت أموال!", spent: "آه… صُرفت أموال.", outfit: "أبدو أنيقًا!", level: "مستوى جديد!", goal: "تحقق الهدف!", sound: "الصوت يعمل!", stack: "أنت تدّخر جيدًا 💚", good: "الأمور جيدة ✨", keep: "استمر هكذا 🔥", over: "تجاوزنا الميزانية 😢", tight: "انتبه، المال بدأ ينفد 👀", almost: "اقترب الوقت. لنبدأ الادخار 💚", setup: "مرحبًا! جهّزني ولنبدأ الادخار 💚" },
+    am: { label: "አማርኛ", voice: "am-ET", hello: "ሰላም {n}፣ እንዴት ነዎት? እኔ {b} ነኝ።", helloAnon: "ሰላም፣ እንዴት ነዎት? እኔ {b} ነኝ።", ow: ["ኡፍ!", "ኧረ!", "አይ!", "አመመኝ!", "ፊቴን አይደለም!"], bandaid: "እሺ፣ ፕላስተር ያስፈልገኛል!", healing: "እየዳንኩ ነው…", healed: "ደህና ሆንኩ! ✨", saved: "አዎ! ጥሩ ቁጠባ!", income: "ጎበዝ! ገንዘብ ገባ!", spent: "ውይ… ገንዘብ ወጣ።", outfit: "ቆንጆ ሆንኩ!", level: "ደረጃ ከፍ አለ!", goal: "ግቡ ተሳካ!", sound: "ድምፅ በርቷል!", stack: "በደንብ እየቆጠቡ ነው 💚", good: "ጥሩ እየሄደ ነው ✨", keep: "በዚሁ ይቀጥሉ 🔥", over: "ከበጀት አልፈናል 😢", tight: "ይጠንቀቁ፣ ገንዘብ እያነሰ ነው 👀", almost: "ሊጀመር ነው። እንቆጥብ 💚", setup: "ሰላም! ያዋቅሩኝና እንቆጥብ 💚" }
+  };
+  LANGS["es-419"] = Object.assign({}, LANGS.es, LANGS["es-419"]);
+  function autoLang() {
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+    if (LANGS[nav]) return nav;
+    var base = nav.split("-")[0].toLowerCase();
+    if (base === "es") return /-ES$/i.test(nav) ? "es" : "es-419";
+    if (base === "pt") return "pt-BR";
+    return LANGS[base] ? base : "en";
   }
-  if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", function () { voiceCache = null; });
-  function talking(on) { document.querySelectorAll("svg.pal").forEach(function (s) { s.classList.toggle("talk", on); }); }
-  function speak(text) {
+  function langCode() { var s = store && store.settings && store.settings.lang; return s && LANGS[s] ? s : autoLang(); }
+  function T(key, vars) {
+    var L = LANGS[langCode()] || LANGS.en, v = L[key] != null ? L[key] : LANGS.en[key];
+    if (typeof v === "string" && vars) v = v.replace("{n}", vars.n || "").replace("{b}", vars.b || "");
+    return v;
+  }
+  function hasVoiceFor(code) {
+    if (!window.speechSynthesis) return false;
+    var pre = (LANGS[code] || LANGS.en).voice.split("-")[0].toLowerCase();
+    return speechSynthesis.getVoices().some(function (v) { return String(v.lang).toLowerCase().replace("_", "-").indexOf(pre) === 0; });
+  }
+
+  // ---------- voice ----------
+  var soundOn = (function () { try { return localStorage.getItem("stash-sound") !== "off"; } catch (e) { return true; } })(), voiceCache = {};
+  function pickVoice(code) {
+    if (!window.speechSynthesis) return null;
+    if (voiceCache[code] !== undefined) return voiceCache[code];
+    var want = (LANGS[code] || LANGS.en).voice.toLowerCase(), pre = want.split("-")[0];
+    var all = speechSynthesis.getVoices(), norm = function (v) { return String(v.lang).toLowerCase().replace("_", "-"); };
+    var exact = all.filter(function (v) { return norm(v) === want; }), near = all.filter(function (v) { return norm(v).indexOf(pre) === 0; });
+    var pool = exact.length ? exact : near, best = null;
+    if (pre === "en") { var pref = ["Samantha", "Google US English", "Karen", "Moira", "Tessa", "Microsoft Aria", "Microsoft Jenny", "Zira"]; for (var i = 0; i < pref.length && !best; i++) best = pool.filter(function (v) { return v.name.indexOf(pref[i]) >= 0; })[0] || null; }
+    best = best || pool.filter(function (v) { return v.localService; })[0] || pool[0] || null;
+    if (all.length) voiceCache[code] = best;
+    return best;
+  }
+  if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", function () { voiceCache = {}; });
+  var voicePreview = {};
+  function fillVoices(sel) {
+    var s = $("s-voice"); if (!s) return;
+    var lv = $("s-lang") ? $("s-lang").value : "auto", code = lv === "auto" || !lv ? autoLang() : lv;
+    var pre = (LANGS[code] || LANGS.en).voice.split("-")[0].toLowerCase();
+    var vs = window.speechSynthesis ? speechSynthesis.getVoices().filter(function (v) { return String(v.lang).toLowerCase().indexOf(pre) === 0; }) : [];
+    vs.sort(function (a, b) { var q = function (v) { return /premium|enhanced|neural|natural/i.test(v.name) ? 0 : 1; }; return q(a) - q(b) || a.name.localeCompare(b.name); });
+    s.textContent = "";
+    var a = el("option", null, "Best available"); a.value = ""; s.appendChild(a);
+    vs.forEach(function (v) { var o = el("option", null, v.name + (/premium|enhanced/i.test(v.name) ? " ⭐" : "") + " (" + v.lang + ")"); o.value = v.name; s.appendChild(o); });
+    s.value = sel && vs.some(function (v) { return v.name === sel; }) ? sel : "";
+  }
+  if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", function () { if (!$("setup").hidden) fillVoices($("s-voice").value || (store.settings || {}).voiceName); });
+  function testVoice() {
+    var lv = $("s-lang").value, code = lv === "auto" ? autoLang() : lv;
+    voicePreview = { name: $("s-voice").value, style: $("s-style").value };
+    var hi = (LANGS[code].helloAnon || LANGS.en.helloAnon).replace("{b}", $("s-buddy").value.trim() || "V");
+    say(hi + " 👋"); speak(hi, code); voicePreview = {};
+  }
+  $("voice-test").addEventListener("click", testVoice);
+  $("s-voice").addEventListener("change", testVoice);
+  $("s-style").addEventListener("change", testVoice);
+  function talking(on) { document.querySelectorAll("svg.pal:not(.mini)").forEach(function (s) { s.classList.toggle("talk", on); }); }
+  function speak(text, force) {
     if (!soundOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
     try {
-      var clean = String(text).replace(/[^A-Za-z0-9À-ÿ\s,.!?'’€-]/g, "").replace(/€\s?([\d,.]+)/g, "$1 euros").trim();
+      var clean = String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, "").trim();
       if (!clean) return;
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(clean); u.lang = "en-US"; u.pitch = 1.45; u.rate = 1.02;
-      var v = pickVoice(); if (v) u.voice = v;
+      var u = new SpeechSynthesisUtterance(clean); var code = force && LANGS[force] ? force : langCode(); u.lang = (LANGS[code] || LANGS.en).voice;
+      var st = (store && store.settings) || {}, style = voicePreview.style || st.voiceStyle || "natural";
+      var STY = { natural: [1, 1], deep: [.72, .95], playful: [1.35, 1.05] }[style] || [1, 1];
+      u.pitch = STY[0]; u.rate = STY[1];
+      var want = voicePreview.name != null ? voicePreview.name : st.voiceName, v = null;
+      if (want) v = speechSynthesis.getVoices().filter(function (x) { return x.name === want; })[0] || null;
+      if (v && String(v.lang).toLowerCase().indexOf(u.lang.split("-")[0].toLowerCase()) !== 0) v = null;
+      v = v || pickVoice(code); if (v) u.voice = v;
       u.onstart = function () { talking(true); }; u.onend = u.onerror = function () { talking(false); };
       speechSynthesis.speak(u);
     } catch (e) { talking(false); }
   }
   function soundBtn() { $("btn-sound").textContent = soundOn ? "🔊" : "🔇"; $("btn-sound").setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on"); }
   soundBtn();
-  $("btn-sound").addEventListener("click", function () { soundOn = !soundOn; try { localStorage.setItem("stash-sound", soundOn ? "on" : "off"); } catch (e) {} soundBtn(); if (soundOn) speak("Sound on!"); else if (window.speechSynthesis) speechSynthesis.cancel(); });
-  var hits = 0, healT = 0, OW = ["Ow! 😣", "Hey! 😠", "Ouch!", "Why?! 😭", "Stop it 😵", "That hurt 🥲", "Not the face!"];
+  $("btn-sound").addEventListener("click", function () { soundOn = !soundOn; try { localStorage.setItem("stash-sound", soundOn ? "on" : "off"); } catch (e) {} soundBtn(); if (soundOn) speak(T("sound")); else if (window.speechSynthesis) speechSynthesis.cancel(); });
+  var hits = 0, healT = 0;
   function hitBuddy(ev) {
     var p = $("pal");
     hits++; moodHold = true; clearTimeout(healT);
@@ -605,7 +735,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     p.classList.remove("hit"); void p.getBoundingClientRect(); p.classList.add("hit");
     setTimeout(function () { p.classList.remove("hit"); }, 430);
     p.classList.toggle("b1", hits >= 2); p.classList.toggle("b2", hits >= 4); p.classList.toggle("b3", hits >= 6);
-    var line = hits >= 6 ? "Okay I need a band-aid 🩹" : OW[(hits - 1) % OW.length];
+    var ow = T("ow"), line = hits >= 6 ? T("bandaid") + " 🩹" : ow[(hits - 1) % ow.length];
     say(line); speak(line);
     burst(ev && ev.clientX ? ev.clientX : innerWidth / 2, ev && ev.clientY ? ev.clientY : 200, "star");
     healT = setTimeout(heal, hits >= 2 ? 3200 : 1400);
@@ -614,12 +744,12 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var p = $("pal");
     if (hits < 2) { hits = 0; moodHold = false; render(); return; }
     var r = p.getBoundingClientRect();
-    p.classList.add("healing"); say("Healing… ✨"); speak("Healing!");
+    p.classList.add("healing"); say(T("healing") + " ✨"); speak(T("healing"));
     burst(r.left + r.width / 2, r.top + r.height * .55, "heal");
     setTimeout(function () { p.classList.remove("b1", "b2", "b3"); }, 450);
     setTimeout(function () {
       p.classList.remove("healing"); hits = 0;
-      mood("happy", true); say("All better ✨ Be nice now 😅"); speak("All better! Be nice now.");
+      mood("happy", true); say(T("healed") + " 😅"); speak(T("healed"));
       setTimeout(function () { moodHold = false; render(); }, 2600);
     }, 1200);
   }
@@ -752,13 +882,13 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   $("a-date").value = todayStr();
 
   function baseMood() {
-    var st = store.settings; if (!isComplete(st)) return ["ok", "Hi! Set me up and let's stack 💚"];
-    if (todayStr() < st.startDate) return ["happy", "Almost time. Let's stack 💚"];
+    var st = store.settings; if (!isComplete(st)) return ["ok", T("setup")];
+    if (todayStr() < st.startDate) return ["happy", T("almost")];
     var f = flow(curPeriod()), left = f.left;
     if (!(f.in > 0)) left = (Number(st.income) || 0) - (st.bills || []).reduce(function (s, b) { return s + (Number(b.amount) || 0); }, 0) - f.out;
-    if (left < 0) return ["sad", "We're over budget this period 😢"];
-    if (Number(st.income) && left < Number(st.income) * 0.1) return ["ok", "Careful, money's getting tight 👀"];
-    return ["happy", ["You're stacking 💚", "Looking good ✨", "Keep it going 🔥"][new Date().getDate() % 3]];
+    if (left < 0) return ["sad", T("over")];
+    if (Number(st.income) && left < Number(st.income) * 0.1) return ["ok", T("tight")];
+    return ["happy", T(["stack", "good", "keep"][new Date().getDate() % 3])];
   }
 
   // ---------- render ----------
@@ -796,7 +926,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 
     $("pal-name").textContent = buddyName();
     var bm = baseMood();
-    if (!$("pal").classList.contains("jump") && !moodHold) { mood(bm[0]); say(bm[1]); }
+    if (!$("pal").classList.contains("jump") && !moodHold && Date.now() >= tryUntil) { mood(bm[0]); say(bm[1]); }
 
     // period
     $("month-name").textContent = ready ? periodName(viewPeriod) : "";
@@ -872,9 +1002,10 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       box.appendChild(b);
     });
     var goalsDone = (st.goalsDone || []).length;
-    applyGear(li, goalsDone);
-    var crowned = goalsDone > 0 || li >= 8, wearing = currentOutfit(li);
-    applyOutfit(wearing, crowned);
+    if (Date.now() >= tryUntil) applyGear(li, goalsDone);
+    renderGallery(li);
+    var crowned = goalsDone > 0 || li >= 8, wearing = currentOutfit(li), trying = Date.now() < tryUntil;
+    if (!trying) applyOutfit(wearing, crowned);
     var ox = $("outfits"); ox.textContent = "";
     OUTFITS.forEach(function (o) {
       var open = li >= o.lv, b = el("button", "outfit"); b.type = "button"; b.disabled = !open || !ready;
@@ -883,7 +1014,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       b.appendChild(el("span", "em", o.em)); b.appendChild(el("span", null, open ? o.name : "🔒 Lv " + (o.lv + 1)));
       b.addEventListener("click", function () {
         if (!open) return;
-        applyOutfit(o, crowned); dance(2200); say("Looking fresh in my " + o.name.toLowerCase() + " " + o.em); speak("Looking fresh!");
+        applyOutfit(o, crowned); dance(2200); say(T("outfit") + " " + o.em); speak(T("outfit"));
         S.saveSettings(Object.assign({}, store.settings, { outfit: o.id })).catch(function () {});
       });
       ox.appendChild(b);
@@ -954,7 +1085,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     partyOpen = true;
     $("party-emoji").textContent = emoji; $("party-title").textContent = title; $("party-text").textContent = text; $("party-unlock").textContent = unlock;
     $("party").hidden = false; $("party").classList.remove("out");
-    speak(title.replace("!", "") + "! " + text);
+    speak(/crushed/i.test(title) ? T("goal") : T("level"));
     $("party-share").onclick = function () { shareCard(shareText); };
     mood("happy", true); dance(4000);
     var n = 0; (function rain() { if (n++ < 5 && !$("party").hidden) { burst(innerWidth * (.2 + Math.random() * .6), innerHeight * .3, "save"); setTimeout(rain, 380); } })();
@@ -1004,8 +1135,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var closed = false;
     var close = function () {
       if (closed) return; closed = true;
-      speak((nm ? "Hey " + nm + ", how are you?" : "Hey there, how are you?") + " I'm " + buddyName() + ".");
-      say("Hey" + (nm ? " " + nm : "") + "! I'm " + buddyName() + " 👋"); moodHold = true; setTimeout(function () { moodHold = false; render(); }, 3500);
+      var hi = nm ? T("hello", { n: nm, b: buddyName() }) : T("helloAnon", { b: buddyName() });
+      speak(hi); say(hi + " 👋"); moodHold = true; setTimeout(function () { moodHold = false; render(); }, 3500);
       setTimeout(roam, 1500);
       $("hello").classList.add("out");
       setTimeout(function () { $("hello").hidden = true; if (partyQueue) { var q = partyQueue; partyQueue = null; party.apply(null, q); } }, 520);
@@ -1047,8 +1178,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       viewPeriod = periodOf(body.date);
       var box = $("pal").getBoundingClientRect();
       moodHold = true; setTimeout(function () { moodHold = false; render(); }, 3500);
-      if (sheetType === "saving" || sheetType === "income") { mood("happy", true); dance(3200); say(sheetType === "saving" ? "Yes! +" + fmt(amt) + " to your score 🎉" : "Nice, +" + fmt(amt) + " came in 💸"); speak(sheetType === "saving" ? "Yes! Nice saving!" : "Nice! Money came in!"); burst(box.left + box.width / 2, box.top + box.height / 2, "save"); }
-      else { mood("sad"); say((sheetType === "expense" ? "Ouch… −" : "Aww… −") + fmt(amt) + " 😢"); speak(sheetType === "expense" ? "Ouch. You spent " + fmt(amt) : "Aww."); burst(box.left + box.width / 2, box.top + box.height * .6, "tear"); }
+      if (sheetType === "saving" || sheetType === "income") { mood("happy", true); dance(3200); say((sheetType === "saving" ? T("saved") : T("income")) + " +" + fmt(amt) + (sheetType === "saving" ? " 🎉" : " 💸")); speak(sheetType === "saving" ? T("saved") : T("income")); burst(box.left + box.width / 2, box.top + box.height / 2, "save"); }
+      else { mood("sad"); say(T("spent") + " −" + fmt(amt) + " 😢"); speak(T("spent")); burst(box.left + box.width / 2, box.top + box.height * .6, "tear"); }
       render();
     }).catch(function () {}).then(function () { $("a-submit").disabled = false; });
   });
@@ -1072,20 +1203,31 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("setup-title").textContent = editing ? "Settings" : "Set up your stash";
     $("setup-cancel").hidden = !editing;
     if (editing || wasHidden) {
-      $("s-name").value = st.name || ""; $("s-buddy").value = st.buddy || ""; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
+      $("s-name").value = st.name || ""; $("s-buddy").value = st.buddy || ""; fillLangs(st.lang || "auto"); fillVoices(st.voiceName || ""); $("s-style").value = st.voiceStyle || "natural"; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
       $("s-startdate").value = st.startDate || todayStr(); $("s-cash").value = st.startCash || "";
       $("s-start").value = st.startSaved || ""; $("s-goal").value = st.goal || ""; $("s-goalname").value = st.goalName || "";
       $("bills").textContent = ""; (st.bills || []).forEach(billRow); if (!(st.bills || []).length) { billRow({ name: "Rent" }); billRow({ name: "Food" }); }
       billsTotal();
     }
   }
+  function fillLangs(sel) {
+    var s = $("s-lang"); s.textContent = "";
+    var a = el("option", null, "Automatic (" + LANGS[autoLang()].label + ")"); a.value = "auto"; s.appendChild(a);
+    Object.keys(LANGS).forEach(function (k) { var o = el("option", null, LANGS[k].label); o.value = k; s.appendChild(o); });
+    s.value = sel && (sel === "auto" || LANGS[sel]) ? sel : "auto"; langNote();
+  }
+  function langNote() {
+    var v = $("s-lang").value, code = v === "auto" ? autoLang() : v;
+    $("lang-note").textContent = window.speechSynthesis && speechSynthesis.getVoices().length && !hasVoiceFor(code) ? "Your phone has no voice for this language yet, so V will show the words instead." : "";
+  }
+  $("s-lang").addEventListener("change", function () { langNote(); fillVoices(""); testVoice(); });
   $("btn-settings").addEventListener("click", function () { openSetup(true); $("s-name").focus(); });
   $("setup-cancel").addEventListener("click", function () { $("setup").hidden = true; });
   $("form-setup").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var old = store.settings || {}, pd = Math.min(31, Math.max(1, Math.round(Number($("s-payday").value) || 1)));
     var sd = $("s-startdate").value || todayStr(), cash = Math.round((Number($("s-cash").value) || 0) * 100) / 100;
-    var doc = { name: $("s-name").value.trim(), buddy: $("s-buddy").value.trim(), income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
+    var doc = { name: $("s-name").value.trim(), buddy: $("s-buddy").value.trim(), lang: $("s-lang").value === "auto" ? "" : $("s-lang").value, voiceName: $("s-voice").value, voiceStyle: $("s-style").value, income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
     document.querySelectorAll("#bills .bill").forEach(function (r) { var n = r.querySelector(".b-name").value.trim(), a = Number(r.querySelector(".b-amt").value) || 0; if (n && a > 0) doc.bills.push({ name: n, amount: Math.round(a * 100) / 100 }); });
     var hadStart = store.entries.some(function (e) { return e.id === "auto-start"; });
     S.saveSettings(doc).then(function () {
