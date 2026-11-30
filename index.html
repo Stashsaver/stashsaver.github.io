@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261130222800">
+<meta name="stash-version" content="20261130223028">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -151,6 +151,12 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 .lvcard.locked svg { opacity: .38; filter: grayscale(.6); }
 .lvcard.now { border-color: var(--save); box-shadow: 0 0 0 1px var(--save) inset; }
 .pal.mini, .pal.mini * { animation: none !important; transition: none !important; }
+.langsheet { position: fixed; inset: 0; z-index: 50; display: grid; place-items: end center; background: rgba(0,0,0,.78); padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.langsheet-inner { width: 100%; max-width: 520px; max-height: 82vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 12px; }
+.langgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.langgrid button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 12px; font-size: 0.95rem; min-width: 0; overflow-wrap: anywhere; }
+.langgrid button .fl { font-size: 1.3rem; flex: none; }
+.langgrid button[aria-pressed="true"] { border-color: var(--save); color: var(--save); }
 .outfits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .outfit { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; font-size: 0.72rem; color: var(--muted); }
 .outfit .em { font-size: 1.35rem; line-height: 1.2; }
@@ -288,12 +294,19 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     </div>
   </div>
 </div>
+<div class="langsheet" id="langsheet" hidden role="dialog" aria-modal="true" aria-labelledby="lang-title">
+  <div class="langsheet-inner">
+    <div class="top"><h2 id="lang-title">🌐 V's language</h2><button type="button" class="small ghost" id="lang-close">Close</button></div>
+    <p class="muted" style="font-size:0.86rem">Pick a language. V will talk to you in it.</p>
+    <div class="langgrid" id="langgrid"></div>
+  </div>
+</div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <main>
   <header class="top">
     <div class="brand"><i aria-hidden="true"></i>Stash</div>
-    <div class="top" style="gap:6px"><button type="button" class="small ghost" id="btn-sound" aria-label="Turn sound off">🔊</button><button type="button" class="small ghost" id="btn-settings" hidden>Settings</button></div>
+    <div class="top" style="gap:6px"><button type="button" class="small ghost" id="btn-lang" aria-haspopup="dialog" aria-label="Change V's language">🌐 EN</button><button type="button" class="small ghost" id="btn-sound" aria-label="Turn sound off">🔊</button><button type="button" class="small ghost" id="btn-settings" hidden>Settings</button></div>
   </header>
   <p class="note" id="status"></p>
   <div class="news" id="news" hidden></div>
@@ -659,7 +672,9 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     if (base === "pt") return "pt-BR";
     return LANGS[base] ? base : "en";
   }
-  function langCode() { var s = store && store.settings && store.settings.lang; return s && LANGS[s] ? s : autoLang(); }
+  var FLAGS = { en: "🇺🇸", de: "🇩🇪", fr: "🇫🇷", es: "🇪🇸", "es-419": "🇲🇽", "pt-BR": "🇧🇷", it: "🇮🇹", nl: "🇳🇱", pl: "🇵🇱", sv: "🇸🇪", tr: "🇹🇷", ru: "🇷🇺", zh: "🇨🇳", ja: "🇯🇵", ko: "🇰🇷", hi: "🇮🇳", ar: "🌍", am: "🇪🇹" };
+  function savedLang() { try { return localStorage.getItem("stash-lang") || ""; } catch (e) { return ""; } }
+  function langCode() { var s = (store && store.settings && store.settings.lang) || savedLang(); return s && LANGS[s] ? s : autoLang(); }
   function T(key, vars) {
     var L = LANGS[langCode()] || LANGS.en, v = L[key] != null ? L[key] : LANGS.en[key];
     if (typeof v === "string" && vars) v = v.replace("{n}", vars.n || "").replace("{b}", vars.b || "");
@@ -706,6 +721,35 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     say(hi + " 👋"); speak(hi, code); voicePreview = {};
   }
   $("voice-test").addEventListener("click", testVoice);
+  function langBtn() { var c = langCode(); $("btn-lang").textContent = (FLAGS[c] || "🌐") + " " + c.split("-")[0].toUpperCase(); }
+  function openLangs() {
+    var g = $("langgrid"), cur = langCode(), chosen = (store.settings && store.settings.lang) || savedLang();
+    g.textContent = "";
+    var auto = el("button"); auto.type = "button"; auto.setAttribute("aria-pressed", chosen ? "false" : "true");
+    auto.appendChild(el("span", "fl", "📱")); auto.appendChild(el("span", null, "Automatic · " + LANGS[autoLang()].label));
+    auto.addEventListener("click", function () { pickLang(""); }); g.appendChild(auto);
+    Object.keys(LANGS).forEach(function (k) {
+      var b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", chosen && k === cur ? "true" : "false");
+      b.appendChild(el("span", "fl", FLAGS[k] || "🌐")); b.appendChild(el("span", null, LANGS[k].label));
+      b.addEventListener("click", function () { pickLang(k); }); g.appendChild(b);
+    });
+    $("langsheet").hidden = false; $("lang-close").focus();
+  }
+  function pickLang(k) {
+    try { if (k) localStorage.setItem("stash-lang", k); else localStorage.removeItem("stash-lang"); } catch (e) {}
+    if (isComplete(store.settings)) S.saveSettings(Object.assign({}, store.settings, { lang: k })).catch(function () {});
+    else if (store.settings) store.settings = Object.assign({}, store.settings, { lang: k });
+    $("langsheet").hidden = true; langBtn();
+    var code = k || autoLang(), hi = (LANGS[code].helloAnon || LANGS.en.helloAnon).replace("{b}", buddyName());
+    moodHold = true; mood("happy", true); dance(2000); say(hi + " 👋"); speak(hi, code);
+    setTimeout(function () { moodHold = false; render(); }, 3500);
+    if (window.speechSynthesis && speechSynthesis.getVoices().length && !hasVoiceFor(code)) toast("No " + LANGS[code].label + " voice on this device yet. V will show the words.");
+    if ($("s-lang")) { fillLangs(k || "auto"); fillVoices(""); }
+  }
+  $("btn-lang").addEventListener("click", openLangs);
+  $("lang-close").addEventListener("click", function () { $("langsheet").hidden = true; });
+  $("langsheet").addEventListener("click", function (e) { if (e.target === $("langsheet")) $("langsheet").hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("langsheet").hidden) $("langsheet").hidden = true; });
   $("s-voice").addEventListener("change", testVoice);
   $("s-style").addEventListener("change", testVoice);
   function talking(on) { document.querySelectorAll("svg.pal:not(.mini)").forEach(function (s) { s.classList.toggle("talk", on); }); }
@@ -927,7 +971,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       } else { countTo(0); $("strip").hidden = true; $("big-label").textContent = "You'll have left"; $("pending").textContent = "Your game starts on " + nice(st.startDate, { day: "numeric", month: "long" }); }
     } else { countTo(0); $("strip").hidden = true; $("pending").textContent = ""; }
 
-    $("pal-name").textContent = buddyName();
+    $("pal-name").textContent = buddyName(); langBtn();
     var bm = baseMood();
     if (!$("pal").classList.contains("jump") && !moodHold && Date.now() >= tryUntil) { mood(bm[0]); say(bm[1]); }
 
@@ -1208,7 +1252,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("setup-title").textContent = editing ? "Settings" : "Set up your stash";
     $("setup-cancel").hidden = !editing;
     if (editing || wasHidden) {
-      $("s-name").value = st.name || ""; $("s-buddy").value = st.buddy || ""; fillLangs(st.lang || "auto"); fillVoices(st.voiceName || ""); $("s-style").value = st.voiceStyle || "natural"; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
+      $("s-name").value = st.name || ""; $("s-buddy").value = st.buddy || ""; fillLangs(st.lang || savedLang() || "auto"); fillVoices(st.voiceName || ""); $("s-style").value = st.voiceStyle || "natural"; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
       $("s-startdate").value = st.startDate || todayStr(); $("s-cash").value = st.startCash || "";
       $("s-start").value = st.startSaved || ""; $("s-goal").value = st.goal || ""; $("s-goalname").value = st.goalName || "";
       $("bills").textContent = ""; (st.bills || []).forEach(billRow); if (!(st.bills || []).length) { billRow({ name: "Rent" }); billRow({ name: "Food" }); }
@@ -1234,6 +1278,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var sd = $("s-startdate").value || todayStr(), cash = Math.round((Number($("s-cash").value) || 0) * 100) / 100;
     var doc = { name: $("s-name").value.trim(), buddy: $("s-buddy").value.trim(), lang: $("s-lang").value === "auto" ? "" : $("s-lang").value, voiceName: $("s-voice").value, voiceStyle: $("s-style").value, income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
     document.querySelectorAll("#bills .bill").forEach(function (r) { var n = r.querySelector(".b-name").value.trim(), a = Number(r.querySelector(".b-amt").value) || 0; if (n && a > 0) doc.bills.push({ name: n, amount: Math.round(a * 100) / 100 }); });
+    try { if (doc.lang) localStorage.setItem("stash-lang", doc.lang); else localStorage.removeItem("stash-lang"); } catch (e) {}
     var hadStart = store.entries.some(function (e) { return e.id === "auto-start"; });
     if (!isComplete(old)) track("new-user", "Finished setup (" + (doc.lang || autoLang()) + ")");
     S.saveSettings(doc).then(function () {
