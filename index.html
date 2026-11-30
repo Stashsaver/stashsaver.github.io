@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261130223028">
+<meta name="stash-version" content="20261130224854">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,9 +22,9 @@
 /* Layout: a savings game on black. Mascot + score up top, the two big actions under it, then the month and its list. Single dark look by request. */
 :root {
   --bg: #000000;
-  --panel: #0d0f12;
-  --panel-2: #15181d;
-  --line: #22262d;
+  --panel: #07080a;
+  --panel-2: #0e1013;
+  --line: #1a1d22;
   --fg: #f2f4f7;
   --muted: #8a93a3;
   --save: #5eead4;
@@ -51,11 +51,13 @@ p { margin: 0; }
 .label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.03em; }
-.brand i { width: 12px; height: 12px; border-radius: 50%; background: var(--save); box-shadow: 0 0 14px var(--save); }
+.brand .logo { width: 34px; height: 34px; overflow: visible; filter: drop-shadow(0 0 10px rgba(94,234,212,.25)); }
+.brand .logo .coin { animation: coin 3.2s ease-in-out infinite; }
+@keyframes coin { 0%, 55% { transform: translateY(0); opacity: 1; } 75% { transform: translateY(9px); opacity: 0; } 76% { transform: translateY(-6px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 14px; }
 
 /* hero */
-.hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #0b2722 0%, var(--panel) 55%); border-color: #173a33; padding: 22px 18px; }
+.hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #061914 0%, var(--panel) 55%); border-color: #0f2a24; padding: 22px 18px; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .stage { position: relative; height: 138px; margin: -6px -4px 0; border-bottom: 1px dashed rgba(94,234,212,.14); }
 .roamer { position: absolute; left: 0; bottom: 0; width: 118px; transform: translateX(0); transition: transform 1.4s ease-in-out; will-change: transform; }
@@ -268,7 +270,7 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: #000; font-weight: 600; padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; z-index: 35; max-width: calc(100% - 32px); }
 @media (prefers-reduced-motion: reduce) {
-  .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
+  .brand .logo .coin, .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
   .pal.sad .tear { opacity: 1; }
   .xp i { transition: none; }
 }
@@ -279,7 +281,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <svg viewBox="0 0 120 120" class="pal happy wave" id="pal-hello" aria-hidden="true"></svg>
     <h1 id="hello-title">Hey 👋</h1>
     <p id="hello-sub">Loading your stash…</p>
-    <button type="button" class="primary" id="hello-go">Let's go 🔊</button>
+    <button type="button" class="primary" id="hello-go" data-i18n="goSound">Let's go 🔊</button>
   </div>
 </div>
 <div class="hello party" id="party" hidden role="dialog" aria-modal="true" aria-labelledby="party-title">
@@ -289,15 +291,15 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <p id="party-text"></p>
     <p class="party-unlock" id="party-unlock"></p>
     <div class="top" style="justify-content:center">
-      <button type="button" id="party-share">Share my win</button>
-      <button type="button" class="primary" id="party-ok">Let's go</button>
+      <button type="button" id="party-share" data-i18n="shareWin">Share my win</button>
+      <button type="button" class="primary" id="party-ok" data-i18n="go">Let's go</button>
     </div>
   </div>
 </div>
 <div class="langsheet" id="langsheet" hidden role="dialog" aria-modal="true" aria-labelledby="lang-title">
   <div class="langsheet-inner">
-    <div class="top"><h2 id="lang-title">🌐 V's language</h2><button type="button" class="small ghost" id="lang-close">Close</button></div>
-    <p class="muted" style="font-size:0.86rem">Pick a language. V will talk to you in it.</p>
+    <div class="top"><h2 id="lang-title" data-i18n="langTitle">🌐 Language</h2><button type="button" class="small ghost" id="lang-close" data-i18n="close">Close</button></div>
+    <p class="muted" style="font-size:0.86rem" data-i18n="langPick">Pick a language.</p>
     <div class="langgrid" id="langgrid"></div>
   </div>
 </div>
@@ -305,8 +307,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 
 <main>
   <header class="top">
-    <div class="brand"><i aria-hidden="true"></i>Stash</div>
-    <div class="top" style="gap:6px"><button type="button" class="small ghost" id="btn-lang" aria-haspopup="dialog" aria-label="Change V's language">🌐 EN</button><button type="button" class="small ghost" id="btn-sound" aria-label="Turn sound off">🔊</button><button type="button" class="small ghost" id="btn-settings" hidden>Settings</button></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="pigg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ff5df"/><stop offset="1" stop-color="#2fbfa0"/></linearGradient><linearGradient id="coing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset="1" stop-color="#e0a93b"/></linearGradient></defs><g class="coin"><circle cx="33" cy="11" r="7" fill="url(#coing)" stroke="#b7832a" stroke-width="1.2"/><path d="M35.6 8.4a3.6 3.6 0 1 0 0 5.2M29.6 10.2h4.6M29.6 12.2h4.6" stroke="#8a5a12" stroke-width="1.3" fill="none" stroke-linecap="round"/></g><path d="M9 36c-4 0-5-4-2-5" stroke="#2fbfa0" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="17" y="47" width="7" height="10" rx="3" fill="#24a88c"/><rect x="38" y="47" width="7" height="10" rx="3" fill="#24a88c"/><path d="M19 25 L22 14 L29 22 Z" fill="#2fbfa0"/><ellipse cx="31" cy="37" rx="22" ry="17" fill="url(#pigg)"/><path d="M21 24 L23 17 L27 22 Z" fill="#ff9fb8"/><rect x="27" y="21.5" width="11" height="3" rx="1.5" fill="#0b3a31"/><ellipse cx="52" cy="38" rx="6.5" ry="5.5" fill="#7ff0d6" stroke="#24a88c" stroke-width="1.2"/><circle cx="50.2" cy="38" r="1.2" fill="#0b3a31"/><circle cx="53.8" cy="38" r="1.2" fill="#0b3a31"/><circle cx="42" cy="31" r="2.6" fill="#0b3a31"/><circle cx="42.9" cy="30.1" r=".9" fill="#fff"/><ellipse cx="43" cy="40" rx="3.4" ry="2" fill="#ff9fb8" opacity=".7"/></svg>Stash</div>
+    <div class="top" style="gap:6px"><button type="button" class="small ghost" id="btn-lang" aria-haspopup="dialog" aria-label="Change V's language">🌐 EN</button><button type="button" class="small ghost" id="btn-sound" aria-label="Turn sound off">🔊</button><button type="button" class="small ghost" id="btn-settings" hidden data-i18n="settings">Settings</button></div>
   </header>
   <p class="note" id="status"></p>
   <div class="news" id="news" hidden></div>
@@ -315,33 +317,33 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   <section class="card" id="setup" hidden>
     <div style="display:grid;gap:4px">
       <h2 id="setup-title">Set up your stash</h2>
-      <p class="muted">The game starts the day you choose, with the money you have right now. On payday your salary comes in and your bills go out by themselves. At the end of every month, whatever is left becomes your score.</p>
+      <p class="muted" data-i18n="intro">The game starts the day you choose, with the money you have right now. On payday your salary comes in and your bills go out by themselves. At the end of every month, whatever is left becomes your score.</p>
     </div>
     <form id="form-setup">
       <div class="grid2">
-        <label>Your name<input id="s-name" maxlength="24" placeholder="e.g. Alex" autocomplete="given-name"></label>
-        <label>Your buddy's name<input id="s-buddy" maxlength="16" placeholder="V"></label>
-        <label>V's language<select id="s-lang"></select><small class="muted" id="lang-note"></small></label>
-        <label>V's voice<select id="s-voice"></select></label>
-        <label>Voice style<select id="s-style"><option value="natural">Natural</option><option value="deep">Deep</option><option value="playful">Playful</option></select></label>
-        <div style="display:grid;align-content:end"><button type="button" id="voice-test">▶ Test voice</button></div>
-        <label>Monthly income after tax (€)<input id="s-income" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="e.g. 1800"></label>
-        <label>Payday (day of the month)<input id="s-payday" type="number" inputmode="numeric" min="1" max="31" step="1" required placeholder="e.g. 15"></label>
-        <label>Start counting from<input id="s-startdate" type="date" required></label>
-        <label>Money you have right now (€)<input id="s-cash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 300"></label>
-        <label>Already in savings (€, optional)<input id="s-start" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
-        <label>Savings goal (€, optional)<input id="s-goal" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 1000"></label>
-        <label>What's the goal for? (optional)<input id="s-goalname" maxlength="40" placeholder="e.g. Trip to Ethiopia ✈️"></label>
+        <label><span data-i18n="name">Your name</span><input id="s-name" maxlength="24" placeholder="e.g. Alex" autocomplete="given-name"></label>
+        <label><span data-i18n="buddy">Your buddy's name</span><input id="s-buddy" maxlength="16" placeholder="V"></label>
+        <label><span data-i18n="lang">Language</span><select id="s-lang"></select><small class="muted" id="lang-note"></small></label>
+        <label><span data-i18n="voice">Voice</span><select id="s-voice"></select></label>
+        <label><span data-i18n="style">Voice style</span><select id="s-style"><option value="natural" data-i18n="natural">Natural</option><option value="deep" data-i18n="deep">Deep</option><option value="playful" data-i18n="playful">Playful</option></select></label>
+        <div style="display:grid;align-content:end"><button type="button" id="voice-test" data-i18n="test">▶ Test voice</button></div>
+        <label><span data-i18n="income">Monthly income after tax (€)</span><input id="s-income" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="e.g. 1800"></label>
+        <label><span data-i18n="payday">Payday (day of the month)</span><input id="s-payday" type="number" inputmode="numeric" min="1" max="31" step="1" required placeholder="e.g. 15"></label>
+        <label><span data-i18n="from">Start counting from</span><input id="s-startdate" type="date" required></label>
+        <label><span data-i18n="cash">Money you have right now (€)</span><input id="s-cash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 300"></label>
+        <label><span data-i18n="already">Already in savings (€, optional)</span><input id="s-start" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+        <label><span data-i18n="goalL">Savings goal (€, optional)</span><input id="s-goal" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 1000"></label>
+        <label><span data-i18n="goalFor">What's the goal for? (optional)</span><input id="s-goalname" maxlength="40" placeholder="e.g. Trip to Ethiopia ✈️"></label>
       </div>
       <div style="display:grid;gap:8px">
-        <span class="label">Monthly bills</span>
+        <span class="label" data-i18n="bills">Monthly bills</span>
         <div id="bills" style="display:grid;gap:8px"></div>
-        <div class="top"><button type="button" class="small" id="bill-add">+ Add bill</button><span class="muted num" id="bills-total"></span></div>
+        <div class="top"><button type="button" class="small" id="bill-add" data-i18n="addBill">+ Add bill</button><span class="muted num" id="bills-total"></span></div>
       </div>
-      <p class="muted" style="font-size:0.78rem">🔒 Your money data stays on your device. Stash only counts anonymous visits (no cookies, no names, no amounts).</p>
+      <p class="muted" style="font-size:0.78rem" data-i18n="privacy">🔒 Your money data stays on your device. Stash only counts anonymous visits (no cookies, no names, no amounts).</p>
       <div class="top" style="justify-content:flex-end">
-        <button type="button" id="setup-cancel" hidden>Cancel</button>
-        <button type="submit" class="primary">Save</button>
+        <button type="button" id="setup-cancel" hidden data-i18n="cancel">Cancel</button>
+        <button type="submit" class="primary" data-i18n="save">Save</button>
       </div>
     </form>
   </section>
@@ -365,26 +367,26 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     </div>
     <div class="strip" id="strip" hidden>
       <div><span class="label" id="h-out-label">Spent</span><b class="num c-out" id="h-out">€0</b></div>
-      <div><span class="label">Score (saved)</span><b class="num c-save" id="h-left">€0</b></div>
+      <div><span class="label" data-i18n="score">Score (saved)</span><b class="num c-save" id="h-left">€0</b></div>
     </div>
     <p class="pending muted num" id="pending"></p>
     <p class="muted num" id="goal-text" hidden></p>
   </section>
 
   <div class="actions">
-    <button type="button" class="save-btn" id="btn-save"><span>＋ I saved</span></button>
-    <button type="button" class="spend-btn" id="btn-spend">− I spent</button>
+    <button type="button" class="save-btn" id="btn-save"><span data-i18n="iSaved">＋ I saved</span></button>
+    <button type="button" class="spend-btn" id="btn-spend" data-i18n="iSpent">− I spent</button>
   </div>
 
   <!-- add sheet -->
   <section class="card sheet" id="sheet" hidden>
-    <div class="top"><h2 id="sheet-title">I spent</h2><button type="button" class="small ghost" id="sheet-close">Close</button></div>
+    <div class="top"><h2 id="sheet-title">I spent</h2><button type="button" class="small ghost" id="sheet-close" data-i18n="close">Close</button></div>
     <form id="form-add">
       <input id="a-amount" class="amount-in num" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="€0" aria-label="Amount in euro">
       <div class="chips" id="cats" role="group" aria-label="Category"></div>
       <div class="grid2">
-        <label>What for (optional)<input id="a-note" maxlength="80" placeholder="e.g. Lidl"></label>
-        <label>Date<input id="a-date" type="date" required></label>
+        <label><span data-i18n="whatFor">What for (optional)</span><input id="a-note" maxlength="80" placeholder="e.g. Lidl"></label>
+        <label><span data-i18n="date">Date</span><input id="a-date" type="date" required></label>
       </div>
       <div class="top">
         <button type="button" class="small ghost" id="a-other"></button>
@@ -396,7 +398,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   <!-- month -->
   <section class="card">
     <div class="top">
-      <h2>Pay period</h2>
+      <h2 data-i18n="period">Pay period</h2>
       <div class="nav">
         <button type="button" class="small" id="prev" aria-label="Previous pay period">‹</button>
         <span id="month-name"></span>
@@ -404,33 +406,33 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       </div>
     </div>
     <div class="flow">
-      <div><span class="label">In</span><b class="num c-in" id="f-in">€0</b></div>
-      <div><span class="label">Spent</span><b class="num c-out" id="f-out">€0</b></div>
-      <div><span class="label">Saved</span><b class="num c-save" id="f-save">€0</b></div>
-      <div><span class="label">Left</span><b class="num" id="f-left">€0</b></div>
+      <div><span class="label" data-i18n="in">In</span><b class="num c-in" id="f-in">€0</b></div>
+      <div><span class="label" data-i18n="spent">Spent</span><b class="num c-out" id="f-out">€0</b></div>
+      <div><span class="label" data-i18n="saved">Saved</span><b class="num c-save" id="f-save">€0</b></div>
+      <div><span class="label" data-i18n="left">Left</span><b class="num" id="f-left">€0</b></div>
     </div>
     <div class="list" id="list"></div>
   </section>
 
   <section class="card">
-    <span class="label">Score, last 6 pay periods</span>
+    <span class="label" data-i18n="hist">Score, last 6 pay periods</span>
     <div class="hist" id="hist"></div>
   </section>
 
   <!-- rewards -->
   <section class="card">
-    <div style="display:grid;gap:4px"><h2>Rewards</h2><p class="muted">Save more to level up, unlock new looks for your buddy and collect badges.</p></div>
-    <span class="label">Your buddy's look</span>
+    <div style="display:grid;gap:4px"><h2 data-i18n="rewards">Rewards</h2><p class="muted" data-i18n="rewardsDesc">Save more to level up, unlock new looks for your buddy and collect badges.</p></div>
+    <span class="label" data-i18n="looks">Your buddy's look</span>
     <div class="skins" id="skins"></div>
-    <span class="label">All of V's levels · tap one to try it on</span>
+    <span class="label" data-i18n="allLv">All levels</span>
     <div class="gallery" id="gallery"></div>
-    <span class="label">Outfits · a new one every level</span>
+    <span class="label" data-i18n="outfits">Outfits</span>
     <div class="outfits" id="outfits"></div>
-    <span class="label">Gear your buddy wins</span>
+    <span class="label" data-i18n="gear">Gear</span>
     <div class="badges" id="gear"></div>
-    <span class="label">Badges</span>
+    <span class="label" data-i18n="badges">Badges</span>
     <div class="badges" id="badges"></div>
-    <button type="button" id="btn-share" style="justify-self:start">Share my stash 📸</button>
+    <button type="button" id="btn-share" style="justify-self:start" data-i18n="share">Share my stash 📸</button>
   </section>
 
   <!-- owner tools -->
@@ -448,7 +450,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var fmt = function (n) { return new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: Math.abs(n) % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n || 0); };
+  var fmt = function (n) { return new Intl.NumberFormat(locale(), { style: "currency", currency: "EUR", minimumFractionDigits: Math.abs(n) % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n || 0); };
   var pad = function (n) { return String(n).padStart(2, "0"); };
   var monthKey = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1); };
   var addMonths = function (key, n) { var p = key.split("-"); return monthKey(new Date(+p[0], +p[1] - 1 + n, 1)); };
@@ -457,7 +459,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   var dstr = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
   var todayStr = function () { return dstr(new Date()); };
   var payDate = function (key, pd) { return key + "-" + pad(Math.min(pd, daysIn(key))); };
-  var nice = function (ds, opt) { return toDate(ds).toLocaleDateString("en-GB", opt || { day: "numeric", month: "short" }); };
+  var nice = function (ds, opt) { return toDate(ds).toLocaleDateString(locale(), opt || { day: "numeric", month: "short" }); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   // ---------- pay periods: from one payday to the day before the next ----------
@@ -596,12 +598,12 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   function applyGear(li, goals) {
     GEAR.forEach(function (x) { var on = x.has(li, goals); document.querySelectorAll("svg.pal:not(.mini) .acc-" + x.id).forEach(function (g) { g.style.display = on ? "" : "none"; }); });
   }
-  var FUN = [[1000, "a new iPhone 📱"], [400, "a weekend trip ✈️"], [150, "new sneakers 👟"], [60, "a nice dinner out 🍝"], [14, "a month of Netflix 📺"], [7, "a döner 🥙"], [3.5, "a coffee ☕"]];
+  var FUN = [[1000, "", "i_phone"], [400, "", "i_trip"], [150, "", "i_sneak"], [60, "", "i_dinner"], [14, "", "i_netflix"], [7, "", "i_doner"], [3.5, "", "i_coffee"]];
   function funLine(t) {
     var ok = FUN.filter(function (f) { return t >= f[0]; });
-    if (!ok.length) return "Save €3.50 and that's your first coffee ☕";
+    if (!ok.length) return U("f_first");
     var f = ok[new Date().getDate() % Math.min(ok.length, 3)], n = Math.floor(t / f[0]);
-    return "That's " + (n > 1 ? n + " × " : "") + f[1];
+    return U("f_that", { x: (n > 1 ? n + " × " : "") + U(f[2]) });
   }
   function mood(m, jump) {
     var p = $("pal");
@@ -680,6 +682,41 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     if (typeof v === "string" && vars) v = v.replace("{n}", vars.n || "").replace("{b}", vars.b || "");
     return v;
   }
+  // ---------- app text in every language ----------
+  var UI = {
+    en: { setup: "Set up your stash", settings: "Settings", intro: "The game starts the day you choose, with the money you have right now. On payday your salary comes in and your bills go out by themselves. At the end of every month, whatever is left becomes your score.", name: "Your name", buddy: "Your buddy's name", lang: "Language", voice: "Voice", style: "Voice style", natural: "Natural", deep: "Deep", playful: "Playful", test: "▶ Test voice", income: "Monthly income after tax (€)", payday: "Payday (day of the month)", from: "Start counting from", cash: "Money you have right now (€)", already: "Already in savings (€, optional)", goalL: "Savings goal (€, optional)", goalFor: "What's the goal for? (optional)", bills: "Monthly bills", addBill: "+ Add bill", billsTotal: "Bills: {a} a month", privacy: "🔒 Your money data stays on your device. Stash only counts anonymous visits (no cookies, no names, no amounts).", cancel: "Cancel", save: "Save", close: "Close", iSaved: "＋ I saved", iSpent: "− I spent", shSpent: "I spent", shSaved: "I saved extra", shIncome: "Extra money in", shWithdraw: "I took from savings", whatFor: "What for (optional)", date: "Date", gotExtra: "Got extra money?", tookOut: "Took money out?", back: "Back", add: "Add", addScore: "Add to my score", c_food: "Food", c_out: "Going out", c_shop: "Shopping", c_trans: "Transport", c_biz: "Business", c_gift: "Gifts", c_other: "Other", leftUntil: "You'll have left · until {d}", leftAfter: "You'll have left · after payday {d}", leftPlain: "You'll have left", spentPeriod: "Spent this period", billsSpend: "Bills + spending", score: "Score (saved)", pendLeft: "On {d} this {a} moves into your score 🐷", pendOver: "You're {a} over budget. It comes off your score on {d}.", pendPay: "Your salary and bills come in on payday, {d}. Add anything you spend with “I spent”.", starts: "Your game starts on {d}", toNext: "{a} to {lv}", max: "Max level", goalOf: "{a} of {t}", crushed: "crushed it 👑", there: "{p}% there", goal: "Goal", period: "Pay period", in: "In", spent: "Spent", saved: "Saved", left: "Left", empty: "Nothing yet. Tap “I spent” when you buy something.", emptySetup: "Set up your stash above to start.", loading: "Loading…", r_salary: "Salary", r_extra: "Extra income", r_start: "Starting money", r_left: "Left over → score", r_over: "Over budget", r_saved: "Saved", r_took: "Took from savings", del: "Delete", keepIt: "Keep", hist: "Score, last 6 pay periods", rewards: "Rewards", rewardsDesc: "Save more to level up, unlock new looks for your buddy and collect badges.", allLv: "All of {b}'s levels · tap one to try it on", outfits: "Outfits · a new one every level", looks: "Your buddy's look", gear: "Gear your buddy wins", badges: "Badges", unlocked: "Unlocked ✓", wearing: "Wearing it ✓", share: "Share my stash 📸", shareWin: "Share my win", go: "Let's go", goSound: "Let's go 🔊", welcome: "Welcome to Stash. Save money, level up.", imBuddy: "I'm {b}, your savings buddy.", langTitle: "🌐 Language", langPick: "Pick a language. The app and {b} will switch to it.", auto: "Automatic", savedToast: "Saved. Let's stack 💚", device: "Your stash is saved on this device.", f_that: "That's {x}", f_first: "Save €3.50 and that's your first coffee ☕", f_track: "Let's get back on track 💪", i_phone: "a new iPhone 📱", i_trip: "a weekend trip ✈️", i_sneak: "new sneakers 👟", i_dinner: "a nice dinner out 🍝", i_netflix: "a month of Netflix 📺", i_doner: "a döner 🥙", i_coffee: "a coffee ☕", noVoice: "No voice for this language on this device yet. {b} will show the words." },
+    de: { setup: "Richte dein Stash ein", settings: "Einstellungen", intro: "Das Spiel startet an dem Tag, den du wählst, mit dem Geld, das du gerade hast. Am Zahltag kommt dein Gehalt rein und deine Rechnungen gehen automatisch raus. Am Monatsende wird alles, was übrig ist, zu deinem Score.", name: "Dein Name", buddy: "Name deines Buddys", lang: "Sprache", voice: "Stimme", style: "Stimmstil", natural: "Natürlich", deep: "Tief", playful: "Verspielt", test: "▶ Stimme testen", income: "Monatliches Nettoeinkommen (€)", payday: "Zahltag (Tag im Monat)", from: "Zählen ab", cash: "Geld, das du gerade hast (€)", already: "Schon gespart (€, optional)", goalL: "Sparziel (€, optional)", goalFor: "Wofür sparst du? (optional)", bills: "Monatliche Rechnungen", addBill: "+ Rechnung hinzufügen", billsTotal: "Rechnungen: {a} pro Monat", privacy: "🔒 Deine Finanzdaten bleiben auf deinem Gerät. Stash zählt nur anonyme Besuche (keine Cookies, keine Namen, keine Beträge).", cancel: "Abbrechen", save: "Speichern", close: "Schließen", iSaved: "＋ Gespart", iSpent: "− Ausgegeben", shSpent: "Ich habe ausgegeben", shSaved: "Extra gespart", shIncome: "Extra Geld bekommen", shWithdraw: "Vom Ersparten genommen", whatFor: "Wofür (optional)", date: "Datum", gotExtra: "Extra Geld bekommen?", tookOut: "Geld entnommen?", back: "Zurück", add: "Hinzufügen", addScore: "Zum Score hinzufügen", c_food: "Essen", c_out: "Ausgehen", c_shop: "Shopping", c_trans: "Verkehr", c_biz: "Business", c_gift: "Geschenke", c_other: "Sonstiges", leftUntil: "Dir bleibt · bis {d}", leftAfter: "Dir bleibt · nach dem Zahltag {d}", leftPlain: "Dir bleibt", spentPeriod: "In diesem Zeitraum ausgegeben", billsSpend: "Rechnungen + Ausgaben", score: "Score (gespart)", pendLeft: "Am {d} kommen diese {a} auf deinen Score 🐷", pendOver: "Du bist {a} über dem Budget. Das wird am {d} von deinem Score abgezogen.", pendPay: "Gehalt und Rechnungen kommen am Zahltag, {d}. Trag Ausgaben mit „Ausgegeben“ ein.", starts: "Dein Spiel startet am {d}", toNext: "{a} bis {lv}", max: "Max-Level", goalOf: "{a} von {t}", crushed: "geschafft 👑", there: "{p} % geschafft", goal: "Ziel", period: "Zeitraum", in: "Rein", spent: "Ausgegeben", saved: "Gespart", left: "Übrig", empty: "Noch nichts. Tippe auf „Ausgegeben“, wenn du etwas kaufst.", emptySetup: "Richte oben dein Stash ein, um loszulegen.", loading: "Lädt…", r_salary: "Gehalt", r_extra: "Extra Einnahme", r_start: "Startgeld", r_left: "Übrig → Score", r_over: "Über Budget", r_saved: "Gespart", r_took: "Vom Ersparten genommen", del: "Löschen", keepIt: "Behalten", hist: "Score, letzte 6 Zeiträume", rewards: "Belohnungen", rewardsDesc: "Spar mehr, steig im Level auf, schalte neue Looks frei und sammle Abzeichen.", allLv: "Alle Level von {b} · tippe zum Anprobieren", outfits: "Outfits · jedes Level ein neues", looks: "Look deines Buddys", gear: "Ausrüstung für deinen Buddy", badges: "Abzeichen", unlocked: "Freigeschaltet ✓", wearing: "Trägt es ✓", share: "Mein Stash teilen 📸", shareWin: "Meinen Erfolg teilen", go: "Los geht's", goSound: "Los geht's 🔊", welcome: "Willkommen bei Stash. Spar Geld, steig im Level auf.", imBuddy: "Ich bin {b}, dein Spar-Buddy.", langTitle: "🌐 Sprache", langPick: "Wähle eine Sprache. Die App und {b} wechseln dazu.", auto: "Automatisch", savedToast: "Gespeichert. Los, sparen 💚", device: "Dein Stash ist auf diesem Gerät gespeichert.", f_that: "Das reicht für {x}", f_first: "Spar 3,50 € und das ist dein erster Kaffee ☕", f_track: "Zurück in die Spur 💪", i_phone: "ein neues iPhone 📱", i_trip: "ein Wochenendtrip ✈️", i_sneak: "neue Sneaker 👟", i_dinner: "ein schönes Abendessen 🍝", i_netflix: "ein Monat Netflix 📺", i_doner: "ein Döner 🥙", i_coffee: "ein Kaffee ☕", noVoice: "Auf diesem Gerät gibt es noch keine Stimme für diese Sprache. {b} zeigt die Wörter an." },
+    fr: { setup: "Configure ton Stash", settings: "Réglages", intro: "Le jeu commence le jour que tu choisis, avec l'argent que tu as maintenant. Le jour de paie, ton salaire arrive et tes factures partent automatiquement. À la fin de chaque mois, ce qui reste devient ton score.", name: "Ton prénom", buddy: "Nom de ton compagnon", lang: "Langue", voice: "Voix", style: "Style de voix", natural: "Naturel", deep: "Grave", playful: "Joueur", test: "▶ Tester la voix", income: "Revenu mensuel net (€)", payday: "Jour de paie (jour du mois)", from: "Commencer à compter le", cash: "Argent dont tu disposes maintenant (€)", already: "Déjà épargné (€, facultatif)", goalL: "Objectif d'épargne (€, facultatif)", goalFor: "Pour quoi ? (facultatif)", bills: "Factures mensuelles", addBill: "+ Ajouter une facture", billsTotal: "Factures : {a} par mois", privacy: "🔒 Tes données restent sur ton appareil. Stash compte seulement des visites anonymes (pas de cookies, pas de noms, pas de montants).", cancel: "Annuler", save: "Enregistrer", close: "Fermer", iSaved: "＋ J'ai épargné", iSpent: "− J'ai dépensé", shSpent: "J'ai dépensé", shSaved: "Épargne en plus", shIncome: "Argent en plus", shWithdraw: "J'ai pris dans l'épargne", whatFor: "Pour quoi (facultatif)", date: "Date", gotExtra: "De l'argent en plus ?", tookOut: "Retiré de l'épargne ?", back: "Retour", add: "Ajouter", addScore: "Ajouter à mon score", c_food: "Courses", c_out: "Sorties", c_shop: "Shopping", c_trans: "Transport", c_biz: "Business", c_gift: "Cadeaux", c_other: "Autre", leftUntil: "Il te restera · jusqu'au {d}", leftAfter: "Il te restera · après la paie du {d}", leftPlain: "Il te restera", spentPeriod: "Dépensé sur la période", billsSpend: "Factures + dépenses", score: "Score (épargné)", pendLeft: "Le {d}, ces {a} iront dans ton score 🐷", pendOver: "Tu dépasses le budget de {a}. Ce sera retiré de ton score le {d}.", pendPay: "Ton salaire et tes factures arrivent le jour de paie, le {d}. Ajoute tes dépenses avec « J'ai dépensé ».", starts: "Ton jeu commence le {d}", toNext: "{a} avant {lv}", max: "Niveau max", goalOf: "{a} sur {t}", crushed: "objectif atteint 👑", there: "{p} % atteint", goal: "Objectif", period: "Période de paie", in: "Entrées", spent: "Dépensé", saved: "Épargné", left: "Reste", empty: "Rien pour l'instant. Touche « J'ai dépensé » quand tu achètes quelque chose.", emptySetup: "Configure ton Stash ci-dessus pour commencer.", loading: "Chargement…", r_salary: "Salaire", r_extra: "Revenu en plus", r_start: "Argent de départ", r_left: "Reste → score", r_over: "Budget dépassé", r_saved: "Épargné", r_took: "Pris dans l'épargne", del: "Supprimer", keepIt: "Garder", hist: "Score, 6 dernières périodes", rewards: "Récompenses", rewardsDesc: "Épargne plus pour monter de niveau, débloquer de nouveaux looks et collectionner des badges.", allLv: "Tous les niveaux de {b} · touche pour essayer", outfits: "Tenues · une nouvelle à chaque niveau", looks: "Le look de ton compagnon", gear: "Accessoires à gagner", badges: "Badges", unlocked: "Débloqué ✓", wearing: "Porté ✓", share: "Partager mon Stash 📸", shareWin: "Partager ma victoire", go: "C'est parti", goSound: "C'est parti 🔊", welcome: "Bienvenue sur Stash. Épargne et monte de niveau.", imBuddy: "Je suis {b}, ton compagnon d'épargne.", langTitle: "🌐 Langue", langPick: "Choisis une langue. L'appli et {b} vont passer à cette langue.", auto: "Automatique", savedToast: "Enregistré. On épargne 💚", device: "Ton Stash est enregistré sur cet appareil.", f_that: "Ça fait {x}", f_first: "Épargne 3,50 € et c'est ton premier café ☕", f_track: "On se remet sur les rails 💪", i_phone: "un nouvel iPhone 📱", i_trip: "un week-end en voyage ✈️", i_sneak: "des baskets neuves 👟", i_dinner: "un bon dîner au resto 🍝", i_netflix: "un mois de Netflix 📺", i_doner: "un kebab 🥙", i_coffee: "un café ☕", noVoice: "Pas encore de voix pour cette langue sur cet appareil. {b} affichera les mots." },
+    es: { setup: "Configura tu Stash", settings: "Ajustes", intro: "El juego empieza el día que elijas, con el dinero que tienes ahora. El día de cobro entra tu sueldo y tus facturas se pagan solas. Al final de cada mes, lo que sobre se convierte en tu puntuación.", name: "Tu nombre", buddy: "Nombre de tu compañero", lang: "Idioma", voice: "Voz", style: "Estilo de voz", natural: "Natural", deep: "Grave", playful: "Divertida", test: "▶ Probar voz", income: "Ingreso mensual neto (€)", payday: "Día de cobro (día del mes)", from: "Empezar a contar desde", cash: "Dinero que tienes ahora (€)", already: "Ya ahorrado (€, opcional)", goalL: "Meta de ahorro (€, opcional)", goalFor: "¿Para qué es la meta? (opcional)", bills: "Facturas mensuales", addBill: "+ Añadir factura", billsTotal: "Facturas: {a} al mes", privacy: "🔒 Tus datos de dinero se quedan en tu dispositivo. Stash solo cuenta visitas anónimas (sin cookies, sin nombres, sin cantidades).", cancel: "Cancelar", save: "Guardar", close: "Cerrar", iSaved: "＋ Ahorré", iSpent: "− Gasté", shSpent: "Gasté", shSaved: "Ahorré extra", shIncome: "Dinero extra", shWithdraw: "Saqué de mis ahorros", whatFor: "¿En qué? (opcional)", date: "Fecha", gotExtra: "¿Te entró dinero extra?", tookOut: "¿Sacaste dinero?", back: "Volver", add: "Añadir", addScore: "Sumar a mi puntuación", c_food: "Comida", c_out: "Salir", c_shop: "Compras", c_trans: "Transporte", c_biz: "Negocio", c_gift: "Regalos", c_other: "Otros", leftUntil: "Te quedará · hasta el {d}", leftAfter: "Te quedará · tras el cobro del {d}", leftPlain: "Te quedará", spentPeriod: "Gastado en este periodo", billsSpend: "Facturas + gastos", score: "Puntuación (ahorrado)", pendLeft: "El {d}, estos {a} pasan a tu puntuación 🐷", pendOver: "Te pasas {a} del presupuesto. Se restará de tu puntuación el {d}.", pendPay: "Tu sueldo y tus facturas llegan el día de cobro, el {d}. Añade lo que gastes con «Gasté».", starts: "Tu juego empieza el {d}", toNext: "{a} para {lv}", max: "Nivel máximo", goalOf: "{a} de {t}", crushed: "¡conseguido! 👑", there: "{p} % conseguido", goal: "Meta", period: "Periodo de cobro", in: "Entra", spent: "Gastado", saved: "Ahorrado", left: "Queda", empty: "Nada todavía. Toca «Gasté» cuando compres algo.", emptySetup: "Configura tu Stash arriba para empezar.", loading: "Cargando…", r_salary: "Sueldo", r_extra: "Ingreso extra", r_start: "Dinero inicial", r_left: "Sobrante → puntuación", r_over: "Fuera de presupuesto", r_saved: "Ahorrado", r_took: "Sacado de ahorros", del: "Borrar", keepIt: "Mantener", hist: "Puntuación, últimos 6 periodos", rewards: "Premios", rewardsDesc: "Ahorra más para subir de nivel, desbloquear looks nuevos y coleccionar insignias.", allLv: "Todos los niveles de {b} · toca uno para probártelo", outfits: "Ropa · una nueva en cada nivel", looks: "Look de tu compañero", gear: "Accesorios que gana tu compañero", badges: "Insignias", unlocked: "Desbloqueado ✓", wearing: "Lo lleva puesto ✓", share: "Compartir mi Stash 📸", shareWin: "Compartir mi logro", go: "Vamos", goSound: "Vamos 🔊", welcome: "Bienvenido a Stash. Ahorra dinero y sube de nivel.", imBuddy: "Soy {b}, tu compañero de ahorro.", langTitle: "🌐 Idioma", langPick: "Elige un idioma. La app y {b} cambiarán a ese idioma.", auto: "Automático", savedToast: "Guardado. ¡A ahorrar! 💚", device: "Tu Stash se guarda en este dispositivo.", f_that: "Eso es {x}", f_first: "Ahorra 3,50 € y será tu primer café ☕", f_track: "Volvamos al buen camino 💪", i_phone: "un iPhone nuevo 📱", i_trip: "un viaje de fin de semana ✈️", i_sneak: "zapatillas nuevas 👟", i_dinner: "una buena cena fuera 🍝", i_netflix: "un mes de Netflix 📺", i_doner: "un kebab 🥙", i_coffee: "un café ☕", noVoice: "Este dispositivo aún no tiene voz para este idioma. {b} mostrará las palabras." },
+    "es-419": { settings: "Configuración", addBill: "+ Agregar factura", add: "Agregar", c_out: "Salidas", i_sneak: "tenis nuevos 👟", del: "Eliminar" },
+    "pt-BR": { setup: "Configure seu Stash", settings: "Configurações", intro: "O jogo começa no dia que você escolher, com o dinheiro que você tem agora. No dia do pagamento, seu salário entra e suas contas saem sozinhas. No fim de cada mês, o que sobrar vira sua pontuação.", name: "Seu nome", buddy: "Nome do seu parceiro", lang: "Idioma", voice: "Voz", style: "Estilo de voz", natural: "Natural", deep: "Grave", playful: "Divertida", test: "▶ Testar voz", income: "Renda mensal líquida (€)", payday: "Dia do pagamento (dia do mês)", from: "Começar a contar em", cash: "Dinheiro que você tem agora (€)", already: "Já guardado (€, opcional)", goalL: "Meta de economia (€, opcional)", goalFor: "Para que é a meta? (opcional)", bills: "Contas mensais", addBill: "+ Adicionar conta", billsTotal: "Contas: {a} por mês", privacy: "🔒 Seus dados financeiros ficam no seu aparelho. O Stash só conta visitas anônimas (sem cookies, sem nomes, sem valores).", cancel: "Cancelar", save: "Salvar", close: "Fechar", iSaved: "＋ Economizei", iSpent: "− Gastei", shSpent: "Gastei", shSaved: "Economizei a mais", shIncome: "Dinheiro extra", shWithdraw: "Tirei da poupança", whatFor: "Com o quê? (opcional)", date: "Data", gotExtra: "Entrou dinheiro extra?", tookOut: "Tirou dinheiro?", back: "Voltar", add: "Adicionar", addScore: "Somar à pontuação", c_food: "Comida", c_out: "Saídas", c_shop: "Compras", c_trans: "Transporte", c_biz: "Negócios", c_gift: "Presentes", c_other: "Outros", leftUntil: "Vai sobrar · até {d}", leftAfter: "Vai sobrar · depois do pagamento em {d}", leftPlain: "Vai sobrar", spentPeriod: "Gasto neste período", billsSpend: "Contas + gastos", score: "Pontuação (guardado)", pendLeft: "Em {d}, esses {a} vão para sua pontuação 🐷", pendOver: "Você passou {a} do orçamento. Isso sai da sua pontuação em {d}.", pendPay: "Seu salário e suas contas entram no dia do pagamento, {d}. Registre seus gastos com “Gastei”.", starts: "Seu jogo começa em {d}", toNext: "{a} para {lv}", max: "Nível máximo", goalOf: "{a} de {t}", crushed: "meta batida 👑", there: "{p}% da meta", goal: "Meta", period: "Período de pagamento", in: "Entrou", spent: "Gasto", saved: "Guardado", left: "Sobra", empty: "Nada ainda. Toque em “Gastei” quando comprar algo.", emptySetup: "Configure seu Stash acima para começar.", loading: "Carregando…", r_salary: "Salário", r_extra: "Renda extra", r_start: "Dinheiro inicial", r_left: "Sobra → pontuação", r_over: "Acima do orçamento", r_saved: "Guardado", r_took: "Tirado da poupança", del: "Excluir", keepIt: "Manter", hist: "Pontuação, últimos 6 períodos", rewards: "Recompensas", rewardsDesc: "Economize mais para subir de nível, liberar visuais novos e colecionar medalhas.", allLv: "Todos os níveis do {b} · toque para experimentar", outfits: "Roupas · uma nova a cada nível", looks: "Visual do seu parceiro", gear: "Acessórios para ganhar", badges: "Medalhas", unlocked: "Liberado ✓", wearing: "Usando ✓", share: "Compartilhar meu Stash 📸", shareWin: "Compartilhar minha conquista", go: "Bora", goSound: "Bora 🔊", welcome: "Bem-vindo ao Stash. Economize e suba de nível.", imBuddy: "Eu sou o {b}, seu parceiro de economia.", langTitle: "🌐 Idioma", langPick: "Escolha um idioma. O app e o {b} vão mudar para ele.", auto: "Automático", savedToast: "Salvo. Bora economizar 💚", device: "Seu Stash fica salvo neste aparelho.", f_that: "Isso dá {x}", f_first: "Guarde 3,50 € e é seu primeiro café ☕", f_track: "Bora voltar aos trilhos 💪", i_phone: "um iPhone novo 📱", i_trip: "uma viagem de fim de semana ✈️", i_sneak: "um tênis novo 👟", i_dinner: "um jantar caprichado 🍝", i_netflix: "um mês de Netflix 📺", i_doner: "um kebab 🥙", i_coffee: "um café ☕", noVoice: "Este aparelho ainda não tem voz para este idioma. O {b} vai mostrar as palavras." },
+    it: { setup: "Configura il tuo Stash", settings: "Impostazioni", intro: "Il gioco inizia il giorno che scegli, con i soldi che hai adesso. Il giorno di paga entra lo stipendio e le spese fisse escono da sole. A fine mese, quello che resta diventa il tuo punteggio.", name: "Il tuo nome", buddy: "Nome del tuo amico", lang: "Lingua", voice: "Voce", style: "Stile di voce", natural: "Naturale", deep: "Profonda", playful: "Giocosa", test: "▶ Prova la voce", income: "Reddito mensile netto (€)", payday: "Giorno di paga (giorno del mese)", from: "Inizia a contare dal", cash: "Soldi che hai adesso (€)", already: "Già risparmiato (€, facoltativo)", goalL: "Obiettivo di risparmio (€, facoltativo)", goalFor: "Per cosa risparmi? (facoltativo)", bills: "Spese mensili fisse", addBill: "+ Aggiungi spesa", billsTotal: "Spese fisse: {a} al mese", privacy: "🔒 I tuoi dati restano sul tuo dispositivo. Stash conta solo visite anonime (niente cookie, nomi o importi).", cancel: "Annulla", save: "Salva", close: "Chiudi", iSaved: "＋ Ho risparmiato", iSpent: "− Ho speso", shSpent: "Ho speso", shSaved: "Risparmio extra", shIncome: "Soldi extra", shWithdraw: "Ho preso dai risparmi", whatFor: "Per cosa (facoltativo)", date: "Data", gotExtra: "Soldi extra in arrivo?", tookOut: "Hai prelevato?", back: "Indietro", add: "Aggiungi", addScore: "Aggiungi al punteggio", c_food: "Cibo", c_out: "Uscite", c_shop: "Shopping", c_trans: "Trasporti", c_biz: "Lavoro", c_gift: "Regali", c_other: "Altro", leftUntil: "Ti resterà · fino al {d}", leftAfter: "Ti resterà · dopo la paga del {d}", leftPlain: "Ti resterà", spentPeriod: "Speso in questo periodo", billsSpend: "Spese fisse + spese", score: "Punteggio (risparmiato)", pendLeft: "Il {d} questi {a} andranno nel tuo punteggio 🐷", pendOver: "Sei {a} oltre il budget. Verrà tolto dal punteggio il {d}.", pendPay: "Stipendio e spese fisse arrivano il giorno di paga, il {d}. Aggiungi ciò che spendi con «Ho speso».", starts: "Il tuo gioco inizia il {d}", toNext: "{a} per {lv}", max: "Livello massimo", goalOf: "{a} su {t}", crushed: "obiettivo raggiunto 👑", there: "al {p}%", goal: "Obiettivo", period: "Periodo di paga", in: "Entrate", spent: "Speso", saved: "Risparmiato", left: "Resta", empty: "Ancora niente. Tocca «Ho speso» quando compri qualcosa.", emptySetup: "Configura il tuo Stash qui sopra per iniziare.", loading: "Caricamento…", r_salary: "Stipendio", r_extra: "Entrata extra", r_start: "Soldi iniziali", r_left: "Avanzo → punteggio", r_over: "Oltre il budget", r_saved: "Risparmiato", r_took: "Preso dai risparmi", del: "Elimina", keepIt: "Tieni", hist: "Punteggio, ultimi 6 periodi", rewards: "Premi", rewardsDesc: "Risparmia di più per salire di livello, sbloccare nuovi look e collezionare badge.", allLv: "Tutti i livelli di {b} · tocca per provare", outfits: "Outfit · uno nuovo a ogni livello", looks: "Il look del tuo amico", gear: "Accessori da vincere", badges: "Badge", unlocked: "Sbloccato ✓", wearing: "Indossato ✓", share: "Condividi il mio Stash 📸", shareWin: "Condividi il traguardo", go: "Andiamo", goSound: "Andiamo 🔊", welcome: "Benvenuto in Stash. Risparmia e sali di livello.", imBuddy: "Sono {b}, il tuo amico del risparmio.", langTitle: "🌐 Lingua", langPick: "Scegli una lingua. L'app e {b} passeranno a quella lingua.", auto: "Automatica", savedToast: "Salvato. Risparmiamo 💚", device: "Il tuo Stash è salvato su questo dispositivo.", f_that: "Ci compri {x}", f_first: "Risparmia 3,50 € ed è il tuo primo caffè ☕", f_track: "Torniamo in carreggiata 💪", i_phone: "un iPhone nuovo 📱", i_trip: "un weekend fuori ✈️", i_sneak: "sneakers nuove 👟", i_dinner: "una bella cena fuori 🍝", i_netflix: "un mese di Netflix 📺", i_doner: "un kebab 🥙", i_coffee: "un caffè ☕", noVoice: "Su questo dispositivo non c'è ancora una voce per questa lingua. {b} mostrerà le parole." },
+    nl: { setup: "Stel je Stash in", settings: "Instellingen", intro: "Het spel begint op de dag die jij kiest, met het geld dat je nu hebt. Op betaaldag komt je salaris binnen en gaan je rekeningen er vanzelf af. Aan het eind van elke maand wordt wat overblijft je score.", name: "Je naam", buddy: "Naam van je buddy", lang: "Taal", voice: "Stem", style: "Stemstijl", natural: "Natuurlijk", deep: "Laag", playful: "Speels", test: "▶ Stem testen", income: "Netto maandinkomen (€)", payday: "Betaaldag (dag van de maand)", from: "Beginnen met tellen op", cash: "Geld dat je nu hebt (€)", already: "Al gespaard (€, optioneel)", goalL: "Spaardoel (€, optioneel)", goalFor: "Waarvoor spaar je? (optioneel)", bills: "Maandelijkse rekeningen", addBill: "+ Rekening toevoegen", billsTotal: "Rekeningen: {a} per maand", privacy: "🔒 Je geldgegevens blijven op je apparaat. Stash telt alleen anonieme bezoeken (geen cookies, geen namen, geen bedragen).", cancel: "Annuleren", save: "Opslaan", close: "Sluiten", iSaved: "＋ Gespaard", iSpent: "− Uitgegeven", shSpent: "Ik heb uitgegeven", shSaved: "Extra gespaard", shIncome: "Extra geld binnen", shWithdraw: "Uit spaargeld gehaald", whatFor: "Waarvoor (optioneel)", date: "Datum", gotExtra: "Extra geld gekregen?", tookOut: "Geld opgenomen?", back: "Terug", add: "Toevoegen", addScore: "Bij mijn score", c_food: "Eten", c_out: "Uitgaan", c_shop: "Shoppen", c_trans: "Vervoer", c_biz: "Zakelijk", c_gift: "Cadeaus", c_other: "Overig", leftUntil: "Je houdt over · tot {d}", leftAfter: "Je houdt over · na betaaldag {d}", leftPlain: "Je houdt over", spentPeriod: "Uitgegeven deze periode", billsSpend: "Rekeningen + uitgaven", score: "Score (gespaard)", pendLeft: "Op {d} gaat deze {a} naar je score 🐷", pendOver: "Je zit {a} boven budget. Dat gaat op {d} van je score af.", pendPay: "Je salaris en rekeningen komen op betaaldag, {d}. Voeg uitgaven toe met ‘Uitgegeven’.", starts: "Je spel begint op {d}", toNext: "{a} tot {lv}", max: "Max level", goalOf: "{a} van {t}", crushed: "gehaald 👑", there: "{p}% gehaald", goal: "Doel", period: "Betaalperiode", in: "In", spent: "Uitgegeven", saved: "Gespaard", left: "Over", empty: "Nog niets. Tik op ‘Uitgegeven’ als je iets koopt.", emptySetup: "Stel hierboven je Stash in om te beginnen.", loading: "Laden…", r_salary: "Salaris", r_extra: "Extra inkomen", r_start: "Startgeld", r_left: "Over → score", r_over: "Boven budget", r_saved: "Gespaard", r_took: "Uit spaargeld", del: "Verwijderen", keepIt: "Houden", hist: "Score, laatste 6 periodes", rewards: "Beloningen", rewardsDesc: "Spaar meer om te levelen, nieuwe looks vrij te spelen en badges te verzamelen.", allLv: "Alle levels van {b} · tik om te passen", outfits: "Outfits · elk level een nieuwe", looks: "Look van je buddy", gear: "Spullen om te winnen", badges: "Badges", unlocked: "Ontgrendeld ✓", wearing: "Draagt het ✓", share: "Deel mijn Stash 📸", shareWin: "Deel mijn succes", go: "Aan de slag", goSound: "Aan de slag 🔊", welcome: "Welkom bij Stash. Spaar geld, level up.", imBuddy: "Ik ben {b}, je spaarbuddy.", langTitle: "🌐 Taal", langPick: "Kies een taal. De app en {b} schakelen erop over.", auto: "Automatisch", savedToast: "Opgeslagen. Sparen maar 💚", device: "Je Stash wordt op dit apparaat bewaard.", f_that: "Dat is {x}", f_first: "Spaar € 3,50 en dat is je eerste koffie ☕", f_track: "Terug op schema 💪", i_phone: "een nieuwe iPhone 📱", i_trip: "een weekendje weg ✈️", i_sneak: "nieuwe sneakers 👟", i_dinner: "een lekker etentje 🍝", i_netflix: "een maand Netflix 📺", i_doner: "een döner 🥙", i_coffee: "een koffie ☕", noVoice: "Dit apparaat heeft nog geen stem voor deze taal. {b} laat de woorden zien." },
+    pl: { setup: "Skonfiguruj swój Stash", settings: "Ustawienia", intro: "Gra zaczyna się w wybranym dniu, z pieniędzmi, które masz teraz. W dniu wypłaty wpływa pensja, a rachunki schodzą same. Na koniec miesiąca to, co zostanie, staje się twoim wynikiem.", name: "Twoje imię", buddy: "Imię twojego kumpla", lang: "Język", voice: "Głos", style: "Styl głosu", natural: "Naturalny", deep: "Niski", playful: "Zabawny", test: "▶ Przetestuj głos", income: "Miesięczny dochód netto (€)", payday: "Dzień wypłaty (dzień miesiąca)", from: "Licz od", cash: "Pieniądze, które masz teraz (€)", already: "Już zaoszczędzone (€, opcjonalnie)", goalL: "Cel oszczędzania (€, opcjonalnie)", goalFor: "Na co oszczędzasz? (opcjonalnie)", bills: "Rachunki miesięczne", addBill: "+ Dodaj rachunek", billsTotal: "Rachunki: {a} miesięcznie", privacy: "🔒 Twoje dane finansowe zostają na twoim urządzeniu. Stash liczy tylko anonimowe wizyty (bez cookies, imion i kwot).", cancel: "Anuluj", save: "Zapisz", close: "Zamknij", iSaved: "＋ Oszczędzam", iSpent: "− Wydatek", shSpent: "Wydatek", shSaved: "Dodatkowe oszczędności", shIncome: "Dodatkowe pieniądze", shWithdraw: "Wypłata z oszczędności", whatFor: "Na co (opcjonalnie)", date: "Data", gotExtra: "Masz dodatkowe pieniądze?", tookOut: "Wypłata z oszczędności?", back: "Wróć", add: "Dodaj", addScore: "Dodaj do wyniku", c_food: "Jedzenie", c_out: "Wyjścia", c_shop: "Zakupy", c_trans: "Transport", c_biz: "Biznes", c_gift: "Prezenty", c_other: "Inne", leftUntil: "Zostanie ci · do {d}", leftAfter: "Zostanie ci · po wypłacie {d}", leftPlain: "Zostanie ci", spentPeriod: "Wydane w tym okresie", billsSpend: "Rachunki + wydatki", score: "Wynik (oszczędności)", pendLeft: "{d} te {a} trafią do twojego wyniku 🐷", pendOver: "Przekraczasz budżet o {a}. Zostanie to odjęte od wyniku {d}.", pendPay: "Pensja i rachunki wpłyną w dniu wypłaty, {d}. Dodawaj wydatki przyciskiem „Wydatek”.", starts: "Twoja gra zaczyna się {d}", toNext: "{a} do {lv}", max: "Maks. poziom", goalOf: "{a} z {t}", crushed: "cel osiągnięty 👑", there: "{p}% celu", goal: "Cel", period: "Okres rozliczeniowy", in: "Wpływy", spent: "Wydane", saved: "Odłożone", left: "Zostaje", empty: "Jeszcze nic. Kliknij „Wydatek”, gdy coś kupisz.", emptySetup: "Skonfiguruj Stash powyżej, aby zacząć.", loading: "Ładowanie…", r_salary: "Pensja", r_extra: "Dodatkowy dochód", r_start: "Pieniądze na start", r_left: "Reszta → wynik", r_over: "Ponad budżet", r_saved: "Odłożone", r_took: "Z oszczędności", del: "Usuń", keepIt: "Zostaw", hist: "Wynik, ostatnie 6 okresów", rewards: "Nagrody", rewardsDesc: "Oszczędzaj więcej, by awansować, odblokować nowe stroje i zbierać odznaki.", allLv: "Wszystkie poziomy {b} · dotknij, by przymierzyć", outfits: "Stroje · nowy na każdym poziomie", looks: "Wygląd twojego kumpla", gear: "Dodatki do zdobycia", badges: "Odznaki", unlocked: "Odblokowane ✓", wearing: "Nosi ✓", share: "Udostępnij mój Stash 📸", shareWin: "Udostępnij sukces", go: "Zaczynamy", goSound: "Zaczynamy 🔊", welcome: "Witaj w Stash. Oszczędzaj i zdobywaj poziomy.", imBuddy: "Jestem {b}, twój kumpel od oszczędzania.", langTitle: "🌐 Język", langPick: "Wybierz język. Aplikacja i {b} przełączą się na niego.", auto: "Automatycznie", savedToast: "Zapisano. Oszczędzamy 💚", device: "Twój Stash jest zapisany na tym urządzeniu.", f_that: "To {x}", f_first: "Odłóż 3,50 € i masz pierwszą kawę ☕", f_track: "Wracamy na właściwe tory 💪", i_phone: "nowy iPhone 📱", i_trip: "weekendowy wyjazd ✈️", i_sneak: "nowe sneakersy 👟", i_dinner: "fajna kolacja na mieście 🍝", i_netflix: "miesiąc Netflixa 📺", i_doner: "kebab 🥙", i_coffee: "kawa ☕", noVoice: "To urządzenie nie ma jeszcze głosu dla tego języka. {b} pokaże słowa." },
+    sv: { setup: "Ställ in din Stash", settings: "Inställningar", intro: "Spelet startar den dag du väljer, med pengarna du har nu. På lönedagen kommer lönen in och räkningarna dras automatiskt. I slutet av varje månad blir det som blir över din poäng.", name: "Ditt namn", buddy: "Din kompis namn", lang: "Språk", voice: "Röst", style: "Röststil", natural: "Naturlig", deep: "Djup", playful: "Lekfull", test: "▶ Testa rösten", income: "Månadsinkomst efter skatt (€)", payday: "Lönedag (dag i månaden)", from: "Börja räkna från", cash: "Pengar du har nu (€)", already: "Redan sparat (€, valfritt)", goalL: "Sparmål (€, valfritt)", goalFor: "Vad sparar du till? (valfritt)", bills: "Månadsräkningar", addBill: "+ Lägg till räkning", billsTotal: "Räkningar: {a} per månad", privacy: "🔒 Dina pengadata stannar på din enhet. Stash räknar bara anonyma besök (inga cookies, inga namn, inga belopp).", cancel: "Avbryt", save: "Spara", close: "Stäng", iSaved: "＋ Jag sparade", iSpent: "− Jag spenderade", shSpent: "Jag spenderade", shSaved: "Extra sparande", shIncome: "Extra pengar in", shWithdraw: "Jag tog från sparandet", whatFor: "Vad (valfritt)", date: "Datum", gotExtra: "Fått extra pengar?", tookOut: "Tagit ut pengar?", back: "Tillbaka", add: "Lägg till", addScore: "Lägg till i poängen", c_food: "Mat", c_out: "Nöje", c_shop: "Shopping", c_trans: "Resor", c_biz: "Jobb", c_gift: "Presenter", c_other: "Övrigt", leftUntil: "Du har kvar · till {d}", leftAfter: "Du har kvar · efter lönen {d}", leftPlain: "Du har kvar", spentPeriod: "Spenderat denna period", billsSpend: "Räkningar + utgifter", score: "Poäng (sparat)", pendLeft: "Den {d} går dessa {a} till din poäng 🐷", pendOver: "Du är {a} över budget. Det dras från poängen den {d}.", pendPay: "Lön och räkningar kommer på lönedagen, {d}. Lägg till utgifter med ”Jag spenderade”.", starts: "Ditt spel startar {d}", toNext: "{a} till {lv}", max: "Maxnivå", goalOf: "{a} av {t}", crushed: "målet nått 👑", there: "{p} % klart", goal: "Mål", period: "Löneperiod", in: "In", spent: "Spenderat", saved: "Sparat", left: "Kvar", empty: "Inget än. Tryck på ”Jag spenderade” när du köper något.", emptySetup: "Ställ in din Stash ovan för att börja.", loading: "Laddar…", r_salary: "Lön", r_extra: "Extra inkomst", r_start: "Startpengar", r_left: "Över → poäng", r_over: "Över budget", r_saved: "Sparat", r_took: "Från sparandet", del: "Radera", keepIt: "Behåll", hist: "Poäng, senaste 6 perioderna", rewards: "Belöningar", rewardsDesc: "Spara mer för att gå upp i nivå, låsa upp nya looks och samla märken.", allLv: "Alla nivåer för {b} · tryck för att prova", outfits: "Kläder · nya på varje nivå", looks: "Din kompis look", gear: "Prylar att vinna", badges: "Märken", unlocked: "Upplåst ✓", wearing: "Bär den ✓", share: "Dela min Stash 📸", shareWin: "Dela min vinst", go: "Kör", goSound: "Kör 🔊", welcome: "Välkommen till Stash. Spara pengar, gå upp i nivå.", imBuddy: "Jag är {b}, din sparkompis.", langTitle: "🌐 Språk", langPick: "Välj ett språk. Appen och {b} byter till det.", auto: "Automatiskt", savedToast: "Sparat. Nu kör vi 💚", device: "Din Stash sparas på den här enheten.", f_that: "Det är {x}", f_first: "Spara 3,50 € så är det din första kaffe ☕", f_track: "Tillbaka på banan 💪", i_phone: "en ny iPhone 📱", i_trip: "en weekendresa ✈️", i_sneak: "nya sneakers 👟", i_dinner: "en fin middag ute 🍝", i_netflix: "en månad Netflix 📺", i_doner: "en kebab 🥙", i_coffee: "en kaffe ☕", noVoice: "Den här enheten har ingen röst för språket än. {b} visar orden." },
+    tr: { setup: "Stash'ini kur", settings: "Ayarlar", intro: "Oyun seçtiğin gün, şu an elindeki parayla başlar. Maaş gününde maaşın girer, faturaların kendiliğinden düşer. Her ayın sonunda kalan para puanın olur.", name: "Adın", buddy: "Arkadaşının adı", lang: "Dil", voice: "Ses", style: "Ses tarzı", natural: "Doğal", deep: "Kalın", playful: "Neşeli", test: "▶ Sesi dene", income: "Aylık net gelir (€)", payday: "Maaş günü (ayın günü)", from: "Saymaya başla", cash: "Şu an elindeki para (€)", already: "Zaten birikmiş (€, isteğe bağlı)", goalL: "Birikim hedefi (€, isteğe bağlı)", goalFor: "Hedef ne için? (isteğe bağlı)", bills: "Aylık faturalar", addBill: "+ Fatura ekle", billsTotal: "Faturalar: ayda {a}", privacy: "🔒 Para verilerin cihazında kalır. Stash sadece anonim ziyaretleri sayar (çerez yok, isim yok, tutar yok).", cancel: "İptal", save: "Kaydet", close: "Kapat", iSaved: "＋ Biriktirdim", iSpent: "− Harcadım", shSpent: "Harcadım", shSaved: "Ekstra biriktirdim", shIncome: "Ekstra para geldi", shWithdraw: "Birikimden aldım", whatFor: "Ne için (isteğe bağlı)", date: "Tarih", gotExtra: "Ekstra para mı geldi?", tookOut: "Para mı çektin?", back: "Geri", add: "Ekle", addScore: "Puanıma ekle", c_food: "Yemek", c_out: "Eğlence", c_shop: "Alışveriş", c_trans: "Ulaşım", c_biz: "İş", c_gift: "Hediyeler", c_other: "Diğer", leftUntil: "Kalacak · {d} tarihine kadar", leftAfter: "Kalacak · {d} maaşından sonra", leftPlain: "Kalacak", spentPeriod: "Bu dönem harcanan", billsSpend: "Faturalar + harcamalar", score: "Puan (birikim)", pendLeft: "{d} tarihinde bu {a} puanına eklenecek 🐷", pendOver: "Bütçeyi {a} aştın. {d} tarihinde puanından düşülecek.", pendPay: "Maaşın ve faturaların maaş gününde, {d}, gelir. Harcamalarını “Harcadım” ile ekle.", starts: "Oyunun {d} tarihinde başlıyor", toNext: "{lv} için {a}", max: "Maksimum seviye", goalOf: "{t} içinden {a}", crushed: "hedef tamam 👑", there: "%{p} tamam", goal: "Hedef", period: "Maaş dönemi", in: "Giren", spent: "Harcanan", saved: "Biriken", left: "Kalan", empty: "Henüz bir şey yok. Bir şey aldığında “Harcadım”a dokun.", emptySetup: "Başlamak için yukarıdan Stash'ini kur.", loading: "Yükleniyor…", r_salary: "Maaş", r_extra: "Ekstra gelir", r_start: "Başlangıç parası", r_left: "Kalan → puan", r_over: "Bütçe aşımı", r_saved: "Biriken", r_took: "Birikimden alınan", del: "Sil", keepIt: "Kalsın", hist: "Puan, son 6 dönem", rewards: "Ödüller", rewardsDesc: "Daha çok biriktir, seviye atla, yeni görünümler aç ve rozet topla.", allLv: "{b} için tüm seviyeler · denemek için dokun", outfits: "Kıyafetler · her seviyede yenisi", looks: "Arkadaşının görünümü", gear: "Kazanılacak aksesuarlar", badges: "Rozetler", unlocked: "Açıldı ✓", wearing: "Giyiyor ✓", share: "Stash'imi paylaş 📸", shareWin: "Başarımı paylaş", go: "Hadi başlayalım", goSound: "Hadi başlayalım 🔊", welcome: "Stash'e hoş geldin. Para biriktir, seviye atla.", imBuddy: "Ben {b}, birikim arkadaşın.", langTitle: "🌐 Dil", langPick: "Bir dil seç. Uygulama ve {b} bu dile geçecek.", auto: "Otomatik", savedToast: "Kaydedildi. Hadi biriktirelim 💚", device: "Stash'in bu cihazda kayıtlı.", f_that: "Bu {x} eder", f_first: "3,50 € biriktir, ilk kahven olsun ☕", f_track: "Yeniden yola koyulalım 💪", i_phone: "yeni bir iPhone 📱", i_trip: "bir hafta sonu gezisi ✈️", i_sneak: "yeni spor ayakkabı 👟", i_dinner: "güzel bir akşam yemeği 🍝", i_netflix: "bir aylık Netflix 📺", i_doner: "bir döner 🥙", i_coffee: "bir kahve ☕", noVoice: "Bu cihazda henüz bu dil için ses yok. {b} kelimeleri gösterecek." },
+    ru: { setup: "Настрой свой Stash", settings: "Настройки", intro: "Игра начинается в выбранный тобой день, с деньгами, которые у тебя есть сейчас. В день зарплаты приходит зарплата, а счета списываются сами. В конце каждого месяца всё, что осталось, становится твоими очками.", name: "Твоё имя", buddy: "Имя твоего друга", lang: "Язык", voice: "Голос", style: "Стиль голоса", natural: "Естественный", deep: "Низкий", playful: "Игривый", test: "▶ Проверить голос", income: "Доход в месяц после налогов (€)", payday: "День зарплаты (число месяца)", from: "Считать с", cash: "Деньги, которые есть сейчас (€)", already: "Уже накоплено (€, необязательно)", goalL: "Цель накоплений (€, необязательно)", goalFor: "На что копишь? (необязательно)", bills: "Ежемесячные счета", addBill: "+ Добавить счёт", billsTotal: "Счета: {a} в месяц", privacy: "🔒 Твои финансовые данные остаются на устройстве. Stash считает только анонимные визиты (без cookies, имён и сумм).", cancel: "Отмена", save: "Сохранить", close: "Закрыть", iSaved: "＋ Отложить", iSpent: "− Потратить", shSpent: "Трата", shSaved: "Дополнительно отложено", shIncome: "Дополнительный доход", shWithdraw: "Взято из накоплений", whatFor: "На что (необязательно)", date: "Дата", gotExtra: "Пришли доп. деньги?", tookOut: "Сняли деньги?", back: "Назад", add: "Добавить", addScore: "Добавить к очкам", c_food: "Еда", c_out: "Развлечения", c_shop: "Покупки", c_trans: "Транспорт", c_biz: "Работа", c_gift: "Подарки", c_other: "Другое", leftUntil: "Останется · до {d}", leftAfter: "Останется · после зарплаты {d}", leftPlain: "Останется", spentPeriod: "Потрачено за период", billsSpend: "Счета + траты", score: "Очки (накоплено)", pendLeft: "{d} эти {a} перейдут в твои очки 🐷", pendOver: "Бюджет превышен на {a}. Это вычтется из очков {d}.", pendPay: "Зарплата и счета придут в день зарплаты, {d}. Добавляй траты кнопкой «Потратить».", starts: "Игра начнётся {d}", toNext: "{a} до {lv}", max: "Макс. уровень", goalOf: "{a} из {t}", crushed: "цель достигнута 👑", there: "{p}% пути", goal: "Цель", period: "Период зарплаты", in: "Доход", spent: "Потрачено", saved: "Отложено", left: "Осталось", empty: "Пока пусто. Нажми «Потратить», когда что-то покупаешь.", emptySetup: "Чтобы начать, настрой Stash выше.", loading: "Загрузка…", r_salary: "Зарплата", r_extra: "Доп. доход", r_start: "Стартовые деньги", r_left: "Остаток → очки", r_over: "Перерасход", r_saved: "Отложено", r_took: "Из накоплений", del: "Удалить", keepIt: "Оставить", hist: "Очки, последние 6 периодов", rewards: "Награды", rewardsDesc: "Копи больше, чтобы повышать уровень, открывать новые образы и собирать значки.", allLv: "Все уровни {b} · нажми, чтобы примерить", outfits: "Наряды · новый на каждом уровне", looks: "Образ твоего друга", gear: "Аксессуары за успехи", badges: "Значки", unlocked: "Открыто ✓", wearing: "Надето ✓", share: "Поделиться Stash 📸", shareWin: "Поделиться успехом", go: "Поехали", goSound: "Поехали 🔊", welcome: "Добро пожаловать в Stash. Копи деньги и повышай уровень.", imBuddy: "Я {b}, твой друг по накоплениям.", langTitle: "🌐 Язык", langPick: "Выбери язык. Приложение и {b} переключатся на него.", auto: "Автоматически", savedToast: "Сохранено. Копим 💚", device: "Твой Stash сохранён на этом устройстве.", f_that: "Это {x}", f_first: "Отложи 3,50 € — и это твой первый кофе ☕", f_track: "Возвращаемся в колею 💪", i_phone: "новый iPhone 📱", i_trip: "поездка на выходные ✈️", i_sneak: "новые кроссовки 👟", i_dinner: "ужин в ресторане 🍝", i_netflix: "месяц Netflix 📺", i_doner: "шаурма 🥙", i_coffee: "кофе ☕", noVoice: "На этом устройстве пока нет голоса для этого языка. {b} покажет слова." },
+    zh: { setup: "设置你的 Stash", settings: "设置", intro: "游戏从你选择的那天开始，用你现在手上的钱。发薪日工资自动到账，账单自动扣除。每个月底剩下的钱就成为你的分数。", name: "你的名字", buddy: "伙伴的名字", lang: "语言", voice: "声音", style: "声音风格", natural: "自然", deep: "低沉", playful: "活泼", test: "▶ 试听声音", income: "每月税后收入（€）", payday: "发薪日（每月几号）", from: "开始计算日期", cash: "你现在手上的钱（€）", already: "已存款（€，可选）", goalL: "存钱目标（€，可选）", goalFor: "目标用途（可选）", bills: "每月账单", addBill: "+ 添加账单", billsTotal: "账单：每月 {a}", privacy: "🔒 你的财务数据只保存在你的设备上。Stash 只统计匿名访问（无 Cookie、无姓名、无金额）。", cancel: "取消", save: "保存", close: "关闭", iSaved: "＋ 我存了钱", iSpent: "− 我花了钱", shSpent: "我花了钱", shSaved: "额外存钱", shIncome: "额外收入", shWithdraw: "从存款中取出", whatFor: "用途（可选）", date: "日期", gotExtra: "有额外收入？", tookOut: "取了钱？", back: "返回", add: "添加", addScore: "加到我的分数", c_food: "餐饮", c_out: "娱乐", c_shop: "购物", c_trans: "交通", c_biz: "工作", c_gift: "礼物", c_other: "其他", leftUntil: "你将剩下 · 到 {d}", leftAfter: "你将剩下 · {d} 发薪后", leftPlain: "你将剩下", spentPeriod: "本期支出", billsSpend: "账单 + 支出", score: "分数（已存）", pendLeft: "{d} 这 {a} 将计入你的分数 🐷", pendOver: "你超出预算 {a}，将在 {d} 从分数中扣除。", pendPay: "工资和账单在发薪日（{d}）到账。花钱时请点“我花了钱”记录。", starts: "你的游戏将于 {d} 开始", toNext: "距 {lv} 还差 {a}", max: "最高等级", goalOf: "{a} / {t}", crushed: "目标达成 👑", there: "已完成 {p}%", goal: "目标", period: "发薪周期", in: "收入", spent: "支出", saved: "已存", left: "剩余", empty: "还没有记录。买东西时点“我花了钱”。", emptySetup: "先在上方设置你的 Stash。", loading: "加载中…", r_salary: "工资", r_extra: "额外收入", r_start: "初始资金", r_left: "结余 → 分数", r_over: "超出预算", r_saved: "已存", r_took: "从存款取出", del: "删除", keepIt: "保留", hist: "分数，最近 6 个周期", rewards: "奖励", rewardsDesc: "多存钱就能升级、解锁新造型、收集徽章。", allLv: "{b} 的全部等级 · 点一下试穿", outfits: "服装 · 每级一套新装", looks: "伙伴的外观", gear: "可赢得的装备", badges: "徽章", unlocked: "已解锁 ✓", wearing: "已穿上 ✓", share: "分享我的 Stash 📸", shareWin: "分享我的成就", go: "开始吧", goSound: "开始吧 🔊", welcome: "欢迎来到 Stash。存钱、升级。", imBuddy: "我是{b}，你的存钱伙伴。", langTitle: "🌐 语言", langPick: "选择一种语言，应用和{b}都会切换。", auto: "自动", savedToast: "已保存，开始存钱吧 💚", device: "你的 Stash 保存在这台设备上。", f_that: "相当于{x}", f_first: "存下 3.50 €，就是你的第一杯咖啡 ☕", f_track: "重新回到正轨 💪", i_phone: "一部新 iPhone 📱", i_trip: "一次周末旅行 ✈️", i_sneak: "一双新球鞋 👟", i_dinner: "一顿大餐 🍝", i_netflix: "一个月 Netflix 📺", i_doner: "一个烤肉卷 🥙", i_coffee: "一杯咖啡 ☕", noVoice: "这台设备还没有这种语言的语音，{b}会显示文字。" },
+    ja: { setup: "Stashを設定しよう", settings: "設定", intro: "ゲームはあなたが選んだ日に、今手元にあるお金でスタートします。給料日には給料が入り、支払いは自動で引かれます。毎月末に残ったお金があなたのスコアになります。", name: "あなたの名前", buddy: "相棒の名前", lang: "言語", voice: "声", style: "声のスタイル", natural: "ナチュラル", deep: "低め", playful: "元気", test: "▶ 声を試す", income: "手取りの月収（€）", payday: "給料日（毎月の日付）", from: "カウント開始日", cash: "今持っているお金（€）", already: "すでに貯めた額（€・任意）", goalL: "貯金目標（€・任意）", goalFor: "目標の用途（任意）", bills: "毎月の支払い", addBill: "+ 支払いを追加", billsTotal: "支払い：月 {a}", privacy: "🔒 お金のデータは端末にだけ保存されます。Stashは匿名の訪問数だけを数えます（Cookie・名前・金額なし）。", cancel: "キャンセル", save: "保存", close: "閉じる", iSaved: "＋ 貯金した", iSpent: "− 使った", shSpent: "使ったお金", shSaved: "追加で貯金", shIncome: "臨時収入", shWithdraw: "貯金から引き出した", whatFor: "内容（任意）", date: "日付", gotExtra: "臨時収入があった？", tookOut: "お金を引き出した？", back: "戻る", add: "追加", addScore: "スコアに追加", c_food: "食費", c_out: "お出かけ", c_shop: "買い物", c_trans: "交通", c_biz: "仕事", c_gift: "プレゼント", c_other: "その他", leftUntil: "残る金額 · {d}まで", leftAfter: "残る金額 · {d}の給料日後", leftPlain: "残る金額", spentPeriod: "今期の支出", billsSpend: "支払い + 支出", score: "スコア（貯金）", pendLeft: "{d}にこの{a}がスコアに入ります 🐷", pendOver: "予算を{a}オーバーしています。{d}にスコアから引かれます。", pendPay: "給料と支払いは給料日（{d}）に反映されます。使ったお金は「使った」で記録してね。", starts: "ゲーム開始は{d}", toNext: "{lv}まであと{a}", max: "最高レベル", goalOf: "{t}中{a}", crushed: "目標達成 👑", there: "{p}%達成", goal: "目標", period: "給料期間", in: "収入", spent: "支出", saved: "貯金", left: "残り", empty: "まだ何もありません。何か買ったら「使った」をタップ。", emptySetup: "まず上でStashを設定してね。", loading: "読み込み中…", r_salary: "給料", r_extra: "臨時収入", r_start: "スタート資金", r_left: "残り → スコア", r_over: "予算オーバー", r_saved: "貯金", r_took: "貯金から引き出し", del: "削除", keepIt: "残す", hist: "スコア、直近6期間", rewards: "ごほうび", rewardsDesc: "もっと貯めてレベルアップ、新しい見た目を解放してバッジを集めよう。", allLv: "{b}の全レベル · タップで試着", outfits: "コスチューム · レベルごとに新しく", looks: "相棒の見た目", gear: "もらえるアイテム", badges: "バッジ", unlocked: "解放済み ✓", wearing: "着用中 ✓", share: "Stashをシェア 📸", shareWin: "達成をシェア", go: "はじめよう", goSound: "はじめよう 🔊", welcome: "Stashへようこそ。お金を貯めてレベルアップ。", imBuddy: "ぼくは{b}、きみの貯金の相棒だよ。", langTitle: "🌐 言語", langPick: "言語を選んでね。アプリと{b}が切り替わるよ。", auto: "自動", savedToast: "保存しました。貯めよう 💚", device: "Stashはこの端末に保存されています。", f_that: "これで{x}", f_first: "3.50 €貯めれば最初のコーヒー ☕", f_track: "立て直そう 💪", i_phone: "新しいiPhone 📱", i_trip: "週末旅行 ✈️", i_sneak: "新しいスニーカー 👟", i_dinner: "ちょっといいディナー 🍝", i_netflix: "Netflix 1か月分 📺", i_doner: "ケバブ 🥙", i_coffee: "コーヒー1杯 ☕", noVoice: "この端末にはまだこの言語の音声がありません。{b}は文字で表示します。" },
+    ko: { setup: "Stash 설정하기", settings: "설정", intro: "게임은 당신이 고른 날, 지금 가진 돈으로 시작해요. 월급날에는 월급이 들어오고 고정비는 자동으로 빠져요. 매달 말에 남은 돈이 당신의 점수가 돼요.", name: "이름", buddy: "친구 이름", lang: "언어", voice: "목소리", style: "목소리 스타일", natural: "자연스럽게", deep: "낮게", playful: "발랄하게", test: "▶ 목소리 듣기", income: "세후 월수입 (€)", payday: "월급날 (매월 며칠)", from: "계산 시작일", cash: "지금 가진 돈 (€)", already: "이미 모은 돈 (€, 선택)", goalL: "저축 목표 (€, 선택)", goalFor: "무엇을 위한 목표인가요? (선택)", bills: "매달 고정비", addBill: "+ 고정비 추가", billsTotal: "고정비: 매달 {a}", privacy: "🔒 돈 관련 데이터는 기기에만 저장돼요. Stash는 익명 방문 수만 세요 (쿠키, 이름, 금액 없음).", cancel: "취소", save: "저장", close: "닫기", iSaved: "＋ 저축했어", iSpent: "− 썼어", shSpent: "지출", shSaved: "추가 저축", shIncome: "추가 수입", shWithdraw: "저축에서 꺼냄", whatFor: "내용 (선택)", date: "날짜", gotExtra: "추가 수입이 있나요?", tookOut: "돈을 꺼냈나요?", back: "뒤로", add: "추가", addScore: "점수에 추가", c_food: "식비", c_out: "외출", c_shop: "쇼핑", c_trans: "교통", c_biz: "업무", c_gift: "선물", c_other: "기타", leftUntil: "남을 돈 · {d}까지", leftAfter: "남을 돈 · {d} 월급 후", leftPlain: "남을 돈", spentPeriod: "이번 기간 지출", billsSpend: "고정비 + 지출", score: "점수 (저축)", pendLeft: "{d}에 이 {a}이(가) 점수가 돼요 🐷", pendOver: "예산을 {a} 넘었어요. {d}에 점수에서 빠져요.", pendPay: "월급과 고정비는 월급날({d})에 반영돼요. 쓴 돈은 '썼어'로 기록하세요.", starts: "게임은 {d}에 시작돼요", toNext: "{lv}까지 {a}", max: "최고 레벨", goalOf: "{t} 중 {a}", crushed: "목표 달성 👑", there: "{p}% 달성", goal: "목표", period: "월급 기간", in: "수입", spent: "지출", saved: "저축", left: "남음", empty: "아직 없어요. 뭔가 사면 '썼어'를 눌러요.", emptySetup: "위에서 먼저 Stash를 설정해요.", loading: "불러오는 중…", r_salary: "월급", r_extra: "추가 수입", r_start: "시작 금액", r_left: "남은 돈 → 점수", r_over: "예산 초과", r_saved: "저축", r_took: "저축에서 꺼냄", del: "삭제", keepIt: "유지", hist: "점수, 최근 6기간", rewards: "보상", rewardsDesc: "더 모아서 레벨업하고, 새 모습을 열고, 배지를 모아요.", allLv: "{b}의 모든 레벨 · 눌러서 입어 보기", outfits: "의상 · 레벨마다 새 의상", looks: "친구의 모습", gear: "얻을 수 있는 아이템", badges: "배지", unlocked: "해제됨 ✓", wearing: "착용 중 ✓", share: "내 Stash 공유 📸", shareWin: "성공 공유하기", go: "시작하자", goSound: "시작하자 🔊", welcome: "Stash에 온 걸 환영해요. 돈을 모으고 레벨업하세요.", imBuddy: "나는 {b}, 너의 저축 친구야.", langTitle: "🌐 언어", langPick: "언어를 고르세요. 앱과 {b}가 바뀌어요.", auto: "자동", savedToast: "저장됐어요. 모아 봐요 💚", device: "Stash는 이 기기에 저장돼요.", f_that: "이건 {x}", f_first: "3.50 €를 모으면 첫 커피 ☕", f_track: "다시 힘내 보자 💪", i_phone: "새 iPhone 📱", i_trip: "주말 여행 ✈️", i_sneak: "새 운동화 👟", i_dinner: "근사한 저녁 식사 🍝", i_netflix: "넷플릭스 한 달 📺", i_doner: "케밥 하나 🥙", i_coffee: "커피 한 잔 ☕", noVoice: "이 기기에는 아직 이 언어 음성이 없어요. {b}가 글자로 보여 줄게요." },
+    hi: { setup: "अपना Stash सेट करें", settings: "सेटिंग्स", intro: "गेम आपकी चुनी हुई तारीख से, आपके पास अभी मौजूद पैसों के साथ शुरू होता है। सैलरी वाले दिन आपकी सैलरी आती है और बिल अपने आप कट जाते हैं। हर महीने के अंत में जो बचता है, वही आपका स्कोर बनता है।", name: "आपका नाम", buddy: "आपके दोस्त का नाम", lang: "भाषा", voice: "आवाज़", style: "आवाज़ का अंदाज़", natural: "नेचुरल", deep: "भारी", playful: "मज़ेदार", test: "▶ आवाज़ सुनें", income: "टैक्स के बाद मासिक आय (€)", payday: "सैलरी का दिन (महीने की तारीख)", from: "गिनती शुरू करें", cash: "अभी आपके पास पैसे (€)", already: "पहले से बचत (€, वैकल्पिक)", goalL: "बचत लक्ष्य (€, वैकल्पिक)", goalFor: "लक्ष्य किसके लिए है? (वैकल्पिक)", bills: "मासिक बिल", addBill: "+ बिल जोड़ें", billsTotal: "बिल: हर महीने {a}", privacy: "🔒 आपका पैसों का डेटा आपके डिवाइस पर ही रहता है। Stash सिर्फ़ गुमनाम विज़िट गिनता है (न कुकी, न नाम, न रकम)।", cancel: "रद्द करें", save: "सेव करें", close: "बंद करें", iSaved: "＋ बचत की", iSpent: "− खर्च किया", shSpent: "खर्च", shSaved: "अतिरिक्त बचत", shIncome: "अतिरिक्त पैसे आए", shWithdraw: "बचत से निकाले", whatFor: "किस पर (वैकल्पिक)", date: "तारीख", gotExtra: "अतिरिक्त पैसे आए?", tookOut: "पैसे निकाले?", back: "वापस", add: "जोड़ें", addScore: "मेरे स्कोर में जोड़ें", c_food: "खाना", c_out: "घूमना-फिरना", c_shop: "शॉपिंग", c_trans: "यात्रा", c_biz: "काम", c_gift: "तोहफ़े", c_other: "अन्य", leftUntil: "बचेगा · {d} तक", leftAfter: "बचेगा · {d} की सैलरी के बाद", leftPlain: "बचेगा", spentPeriod: "इस अवधि का खर्च", billsSpend: "बिल + खर्च", score: "स्कोर (बचत)", pendLeft: "{d} को ये {a} आपके स्कोर में जुड़ेंगे 🐷", pendOver: "आप बजट से {a} ऊपर हैं। यह {d} को स्कोर से कटेगा।", pendPay: "सैलरी और बिल सैलरी वाले दिन, {d}, आएँगे। खर्च “खर्च किया” से जोड़ें।", starts: "आपका गेम {d} को शुरू होगा", toNext: "{lv} तक {a}", max: "अधिकतम लेवल", goalOf: "{t} में से {a}", crushed: "लक्ष्य पूरा 👑", there: "{p}% पूरा", goal: "लक्ष्य", period: "सैलरी अवधि", in: "आय", spent: "खर्च", saved: "बचत", left: "बाकी", empty: "अभी कुछ नहीं। कुछ खरीदें तो “खर्च किया” दबाएँ।", emptySetup: "शुरू करने के लिए ऊपर अपना Stash सेट करें।", loading: "लोड हो रहा है…", r_salary: "सैलरी", r_extra: "अतिरिक्त आय", r_start: "शुरुआती पैसे", r_left: "बचा हुआ → स्कोर", r_over: "बजट से ज़्यादा", r_saved: "बचत", r_took: "बचत से निकाले", del: "हटाएँ", keepIt: "रखें", hist: "स्कोर, पिछली 6 अवधियाँ", rewards: "इनाम", rewardsDesc: "ज़्यादा बचाएँ, लेवल बढ़ाएँ, नए लुक अनलॉक करें और बैज जीतें।", allLv: "{b} के सभी लेवल · पहनकर देखने के लिए टैप करें", outfits: "कपड़े · हर लेवल पर नया", looks: "दोस्त का लुक", gear: "जीतने वाली चीज़ें", badges: "बैज", unlocked: "अनलॉक ✓", wearing: "पहना हुआ ✓", share: "मेरा Stash शेयर करें 📸", shareWin: "अपनी जीत शेयर करें", go: "चलो शुरू करें", goSound: "चलो शुरू करें 🔊", welcome: "Stash में आपका स्वागत है। पैसे बचाएँ, लेवल बढ़ाएँ।", imBuddy: "मैं {b} हूँ, आपका बचत दोस्त।", langTitle: "🌐 भाषा", langPick: "भाषा चुनें। ऐप और {b} उसी भाषा में बदल जाएँगे।", auto: "ऑटोमैटिक", savedToast: "सेव हो गया। चलो बचत करें 💚", device: "आपका Stash इस डिवाइस पर सेव है।", f_that: "यह {x} के बराबर है", f_first: "3.50 € बचाएँ और आपकी पहली कॉफ़ी हो गई ☕", f_track: "चलो फिर से पटरी पर आएँ 💪", i_phone: "एक नया iPhone 📱", i_trip: "एक वीकेंड ट्रिप ✈️", i_sneak: "नए स्नीकर्स 👟", i_dinner: "एक बढ़िया डिनर 🍝", i_netflix: "एक महीने का Netflix 📺", i_doner: "एक कबाब रैप 🥙", i_coffee: "एक कॉफ़ी ☕", noVoice: "इस डिवाइस पर अभी इस भाषा की आवाज़ नहीं है। {b} शब्द दिखाएगा।" },
+    ar: { setup: "جهّز حساب Stash", settings: "الإعدادات", intro: "تبدأ اللعبة في اليوم الذي تختاره، بالمال الذي معك الآن. في يوم الراتب يصل راتبك وتُخصم فواتيرك تلقائيًا. وفي نهاية كل شهر يصبح ما تبقّى نقاطك.", name: "اسمك", buddy: "اسم رفيقك", lang: "اللغة", voice: "الصوت", style: "نمط الصوت", natural: "طبيعي", deep: "عميق", playful: "مرح", test: "▶ تجربة الصوت", income: "الدخل الشهري الصافي (€)", payday: "يوم الراتب (يوم من الشهر)", from: "ابدأ العدّ من", cash: "المال الذي معك الآن (€)", already: "مدّخر مسبقًا (€، اختياري)", goalL: "هدف الادخار (€، اختياري)", goalFor: "لأي شيء الهدف؟ (اختياري)", bills: "الفواتير الشهرية", addBill: "+ إضافة فاتورة", billsTotal: "الفواتير: {a} شهريًا", privacy: "🔒 تبقى بياناتك المالية على جهازك. يحسب Stash الزيارات المجهولة فقط (بلا ملفات تعريف ارتباط ولا أسماء ولا مبالغ).", cancel: "إلغاء", save: "حفظ", close: "إغلاق", iSaved: "＋ ادّخرت", iSpent: "− صرفت", shSpent: "صرفت", shSaved: "ادخار إضافي", shIncome: "دخل إضافي", shWithdraw: "سحبت من المدخرات", whatFor: "على ماذا (اختياري)", date: "التاريخ", gotExtra: "حصلت على مال إضافي؟", tookOut: "سحبت مالًا؟", back: "رجوع", add: "إضافة", addScore: "أضف إلى نقاطي", c_food: "طعام", c_out: "خروج", c_shop: "تسوّق", c_trans: "مواصلات", c_biz: "عمل", c_gift: "هدايا", c_other: "أخرى", leftUntil: "سيتبقى لك · حتى {d}", leftAfter: "سيتبقى لك · بعد راتب {d}", leftPlain: "سيتبقى لك", spentPeriod: "المصروف في هذه الفترة", billsSpend: "الفواتير + المصاريف", score: "النقاط (المدخرات)", pendLeft: "في {d} تنتقل هذه {a} إلى نقاطك 🐷", pendOver: "تجاوزت الميزانية بمقدار {a}. سيُخصم من نقاطك في {d}.", pendPay: "يصل الراتب والفواتير في يوم الراتب، {d}. أضف مصاريفك عبر «صرفت».", starts: "تبدأ لعبتك في {d}", toNext: "{a} حتى {lv}", max: "أعلى مستوى", goalOf: "{a} من {t}", crushed: "تحقق الهدف 👑", there: "أنجزت {p}%", goal: "الهدف", period: "فترة الراتب", in: "الداخل", spent: "المصروف", saved: "المدخر", left: "المتبقي", empty: "لا شيء بعد. اضغط «صرفت» عندما تشتري شيئًا.", emptySetup: "جهّز Stash في الأعلى للبدء.", loading: "جارٍ التحميل…", r_salary: "الراتب", r_extra: "دخل إضافي", r_start: "مال البداية", r_left: "المتبقي ← النقاط", r_over: "تجاوز الميزانية", r_saved: "مدخر", r_took: "من المدخرات", del: "حذف", keepIt: "إبقاء", hist: "النقاط، آخر 6 فترات", rewards: "المكافآت", rewardsDesc: "ادّخر أكثر لترتقي مستوى، وافتح إطلالات جديدة، واجمع الأوسمة.", allLv: "كل مستويات {b} · اضغط لتجربته", outfits: "الأزياء · زيّ جديد مع كل مستوى", looks: "إطلالة رفيقك", gear: "إكسسوارات تربحها", badges: "الأوسمة", unlocked: "مفتوح ✓", wearing: "يرتديه ✓", share: "شارك Stash 📸", shareWin: "شارك إنجازي", go: "هيا بنا", goSound: "هيا بنا 🔊", welcome: "مرحبًا بك في Stash. ادّخر المال وارتقِ بالمستويات.", imBuddy: "أنا {b}، رفيقك في الادخار.", langTitle: "🌐 اللغة", langPick: "اختر لغة. سيتحوّل التطبيق و{b} إليها.", auto: "تلقائي", savedToast: "تم الحفظ. لنبدأ الادخار 💚", device: "يُحفظ Stash على هذا الجهاز.", f_that: "هذا يساوي {x}", f_first: "ادّخر 3.50 € وهذه أول قهوة لك ☕", f_track: "لنعد إلى المسار الصحيح 💪", i_phone: "آيفون جديد 📱", i_trip: "رحلة نهاية أسبوع ✈️", i_sneak: "حذاء رياضي جديد 👟", i_dinner: "عشاء فاخر 🍝", i_netflix: "شهر من نتفليكس 📺", i_doner: "شاورما 🥙", i_coffee: "فنجان قهوة ☕", noVoice: "لا يوجد صوت لهذه اللغة على هذا الجهاز بعد. سيعرض {b} الكلمات." },
+    am: { setup: "Stashዎን ያዋቅሩ", settings: "ቅንብሮች", intro: "ጨዋታው እርስዎ በመረጡት ቀን አሁን ባለዎት ገንዘብ ይጀምራል። በደመወዝ ቀን ደመወዝዎ ይገባል፣ ሂሳቦችዎም በራሳቸው ይከፈላሉ። በየወሩ መጨረሻ የቀረው ገንዘብ ነጥብዎ ይሆናል።", name: "ስምዎ", buddy: "የጓደኛዎ ስም", lang: "ቋንቋ", voice: "ድምፅ", style: "የድምፅ ዓይነት", natural: "ተፈጥሯዊ", deep: "ወፍራም", playful: "ተጫዋች", test: "▶ ድምፁን ይሞክሩ", income: "ከግብር በኋላ ወርሃዊ ገቢ (€)", payday: "የደመወዝ ቀን (የወሩ ቀን)", from: "መቁጠር የሚጀመርበት ቀን", cash: "አሁን ያለዎት ገንዘብ (€)", already: "ቀድሞ የተቆጠበ (€፣ አማራጭ)", goalL: "የቁጠባ ግብ (€፣ አማራጭ)", goalFor: "ግቡ ለምንድን ነው? (አማራጭ)", bills: "ወርሃዊ ሂሳቦች", addBill: "+ ሂሳብ ይጨምሩ", billsTotal: "ሂሳቦች፦ በወር {a}", privacy: "🔒 የገንዘብ መረጃዎ በመሣሪያዎ ላይ ብቻ ይቀራል። Stash የሚቆጥረው ስም-አልባ ጉብኝቶችን ብቻ ነው (ኩኪ፣ ስም፣ መጠን የለም)።", cancel: "ሰርዝ", save: "አስቀምጥ", close: "ዝጋ", iSaved: "＋ ቆጠብኩ", iSpent: "− አወጣሁ", shSpent: "ወጪ", shSaved: "ተጨማሪ ቁጠባ", shIncome: "ተጨማሪ ገቢ", shWithdraw: "ከቁጠባ ወሰድኩ", whatFor: "ለምን (አማራጭ)", date: "ቀን", gotExtra: "ተጨማሪ ገንዘብ ገባ?", tookOut: "ገንዘብ አወጡ?", back: "ተመለስ", add: "ጨምር", addScore: "ወደ ነጥቤ ጨምር", c_food: "ምግብ", c_out: "መዝናኛ", c_shop: "ግብይት", c_trans: "ትራንስፖርት", c_biz: "ሥራ", c_gift: "ስጦታ", c_other: "ሌላ", leftUntil: "የሚቀርዎት · እስከ {d}", leftAfter: "የሚቀርዎት · ከ{d} ደመወዝ በኋላ", leftPlain: "የሚቀርዎት", spentPeriod: "በዚህ ጊዜ የወጣ", billsSpend: "ሂሳቦች + ወጪዎች", score: "ነጥብ (ቁጠባ)", pendLeft: "በ{d} ይህ {a} ወደ ነጥብዎ ይገባል 🐷", pendOver: "በጀቱን በ{a} አልፈዋል። በ{d} ከነጥብዎ ይቀነሳል።", pendPay: "ደመወዝና ሂሳቦች በደመወዝ ቀን፣ {d}፣ ይገባሉ። ወጪዎን በ“አወጣሁ” ይመዝግቡ።", starts: "ጨዋታዎ በ{d} ይጀምራል", toNext: "ለ{lv} {a} ይቀራል", max: "ከፍተኛ ደረጃ", goalOf: "ከ{t} {a}", crushed: "ግቡ ተሳካ 👑", there: "{p}% ደርሷል", goal: "ግብ", period: "የደመወዝ ጊዜ", in: "ገቢ", spent: "ወጪ", saved: "ቁጠባ", left: "ቀሪ", empty: "እስካሁን ምንም የለም። ሲገዙ “አወጣሁ” ይጫኑ።", emptySetup: "ለመጀመር ከላይ Stashዎን ያዋቅሩ።", loading: "በመጫን ላይ…", r_salary: "ደመወዝ", r_extra: "ተጨማሪ ገቢ", r_start: "የመነሻ ገንዘብ", r_left: "ቀሪ → ነጥብ", r_over: "ከበጀት በላይ", r_saved: "ቁጠባ", r_took: "ከቁጠባ የተወሰደ", del: "ሰርዝ", keepIt: "ይቆይ", hist: "ነጥብ፣ ያለፉት 6 ጊዜያት", rewards: "ሽልማቶች", rewardsDesc: "የበለጠ ይቆጥቡ፣ ደረጃ ያሳድጉ፣ አዲስ መልክ ይክፈቱ፣ ባጆችም ይሰብስቡ።", allLv: "የ{b} ሁሉም ደረጃዎች · ለመሞከር ይጫኑ", outfits: "ልብሶች · በየደረጃው አዲስ", looks: "የጓደኛዎ መልክ", gear: "የሚያሸንፏቸው እቃዎች", badges: "ባጆች", unlocked: "ተከፍቷል ✓", wearing: "ለብሷል ✓", share: "Stashዬን አጋራ 📸", shareWin: "ስኬቴን አጋራ", go: "እንጀምር", goSound: "እንጀምር 🔊", welcome: "እንኳን ወደ Stash በደህና መጡ። ገንዘብ ይቆጥቡ፣ ደረጃ ያሳድጉ።", imBuddy: "እኔ {b} ነኝ፣ የቁጠባ ጓደኛዎ።", langTitle: "🌐 ቋንቋ", langPick: "ቋንቋ ይምረጡ። መተግበሪያውና {b} ወደዚያ ቋንቋ ይቀየራሉ።", auto: "ራስ-ሰር", savedToast: "ተቀምጧል። እንቆጥብ 💚", device: "Stashዎ በዚህ መሣሪያ ላይ ተቀምጧል።", f_that: "ይህ {x} ነው", f_first: "3.50 € ይቆጥቡ፣ የመጀመሪያ ቡናዎ ይሆናል ☕", f_track: "ወደ መስመር እንመለስ 💪", i_phone: "አዲስ iPhone 📱", i_trip: "የሳምንት መጨረሻ ጉዞ ✈️", i_sneak: "አዲስ ስኒከር 👟", i_dinner: "ጥሩ የእራት ግብዣ 🍝", i_netflix: "የአንድ ወር Netflix 📺", i_doner: "አንድ ሻዋርማ 🥙", i_coffee: "አንድ ቡና ☕", noVoice: "በዚህ መሣሪያ ላይ የዚህ ቋንቋ ድምፅ ገና የለም። {b} ቃላቱን ያሳያል።" }
+  };
+  UI["es-419"] = Object.assign({}, UI.es, UI["es-419"]);
+  function U(key, vars) {
+    var L = UI[langCode()] || UI.en, v = L[key] != null ? L[key] : UI.en[key];
+    if (v == null) return key;
+    if (vars) Object.keys(vars).forEach(function (k) { v = v.split("{" + k + "}").join(vars[k]); });
+    return v;
+  }
+  function locale() { var c = langCode(); return c === "ar" ? "ar-u-ca-gregory-nu-latn" : c === "hi" ? "hi-IN-u-nu-latn" : (LANGS[c] || LANGS.en).voice; }
+  function applyUI() {
+    var code = langCode();
+    document.documentElement.lang = (LANGS[code] || LANGS.en).voice;
+    document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach(function (n) { var t = U(n.getAttribute("data-i18n"), { b: buddyName() }); if (n.textContent !== t) n.textContent = t; });
+  }
   function hasVoiceFor(code) {
     if (!window.speechSynthesis) return false;
     var pre = (LANGS[code] || LANGS.en).voice.split("-")[0].toLowerCase();
@@ -726,7 +763,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var g = $("langgrid"), cur = langCode(), chosen = (store.settings && store.settings.lang) || savedLang();
     g.textContent = "";
     var auto = el("button"); auto.type = "button"; auto.setAttribute("aria-pressed", chosen ? "false" : "true");
-    auto.appendChild(el("span", "fl", "📱")); auto.appendChild(el("span", null, "Automatic · " + LANGS[autoLang()].label));
+    auto.appendChild(el("span", "fl", "📱")); auto.appendChild(el("span", null, U("auto") + " · " + LANGS[autoLang()].label));
     auto.addEventListener("click", function () { pickLang(""); }); g.appendChild(auto);
     Object.keys(LANGS).forEach(function (k) {
       var b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", chosen && k === cur ? "true" : "false");
@@ -739,11 +776,11 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     try { if (k) localStorage.setItem("stash-lang", k); else localStorage.removeItem("stash-lang"); } catch (e) {}
     if (isComplete(store.settings)) S.saveSettings(Object.assign({}, store.settings, { lang: k })).catch(function () {});
     else if (store.settings) store.settings = Object.assign({}, store.settings, { lang: k });
-    $("langsheet").hidden = true; langBtn();
+    $("langsheet").hidden = true; langBtn(); applyUI(); render(); if (!$("setup").hidden) openSetup(!!isComplete(store.settings));
     var code = k || autoLang(), hi = (LANGS[code].helloAnon || LANGS.en.helloAnon).replace("{b}", buddyName());
     moodHold = true; mood("happy", true); dance(2000); say(hi + " 👋"); speak(hi, code);
     setTimeout(function () { moodHold = false; render(); }, 3500);
-    if (window.speechSynthesis && speechSynthesis.getVoices().length && !hasVoiceFor(code)) toast("No " + LANGS[code].label + " voice on this device yet. V will show the words.");
+    if (window.speechSynthesis && speechSynthesis.getVoices().length && !hasVoiceFor(code)) toast(U("noVoice", { b: buddyName() }));
     if ($("s-lang")) { fillLangs(k || "auto"); fillVoices(""); }
   }
   $("btn-lang").addEventListener("click", openLangs);
@@ -877,7 +914,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     render(); runAuto();
   }
   function cloudFail(e, retry) {
-    if (e && (e.code === "invalid_argument" || e.code === "not_granted")) { goDevice("Your stash is saved on this device."); if (retry) retry(); return; }
+    if (e && (e.code === "invalid_argument" || e.code === "not_granted")) { goDevice(U("device")); if (retry) retry(); return; }
     if (e && e.code === "quota_exceeded") { setNote("Storage is full. Delete some old entries to make room."); return; }
     setNote("Couldn't save that. Check your connection and try again.");
   }
@@ -949,10 +986,10 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("badge").textContent = "Lv " + (li + 1) + " · " + LV[li][1];
     var pct = next ? Math.max(0, Math.min(100, (t - LV[li][0]) / (next[0] - LV[li][0]) * 100)) : 100;
     $("xp-fill").style.width = pct + "%"; $("xp").setAttribute("aria-valuenow", Math.round(pct));
-    $("to-next").textContent = next ? fmt(Math.max(0, next[0] - t)) + " to " + next[1] : "Max level";
+    $("to-next").textContent = next ? U("toNext", { a: fmt(Math.max(0, next[0] - t)), lv: next[1] }) : U("max");
     var goal = ready ? Number(st.goal) || 0 : 0;
     $("goal-text").hidden = !goal;
-    if (goal) $("goal-text").textContent = (st.goalName ? st.goalName + " · " : "Goal · ") + fmt(Math.max(0, t)) + " of " + fmt(goal) + (t >= goal ? " · crushed it 👑" : " · " + Math.round(Math.max(0, t) / goal * 100) + "% there");
+    if (goal) $("goal-text").textContent = (st.goalName ? st.goalName : U("goal")) + " · " + U("goalOf", { a: fmt(Math.max(0, t)), t: fmt(goal) }) + " · " + (t >= goal ? U("crushed") : U("there", { p: Math.round(Math.max(0, t) / goal * 100) }));
     $("fun").textContent = ready ? funLine(Math.max(0, t)) : "";
 
     if (ready) {
@@ -960,18 +997,18 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
         var cp = curPeriod(), cf = flow(cp), end = nice(periodEnd(cp));
         var bills = (st.bills || []).reduce(function (s, b) { return s + (Number(b.amount) || 0); }, 0);
         var proj, spent, nextPay = nice(payDate(addMonths(cp, 1), PD()), { day: "numeric", month: "short" });
-        if (cf.in > 0) { proj = cf.left; spent = cf.out; $("big-label").textContent = "You'll have left · until " + end; $("h-out-label").textContent = "Spent this period"; }
-        else { proj = Math.round(((Number(st.income) || 0) - bills - cf.out) * 100) / 100; spent = Math.round((bills + cf.out) * 100) / 100; $("big-label").textContent = "You'll have left · after payday " + nextPay; $("h-out-label").textContent = "Bills + spending"; }
+        if (cf.in > 0) { proj = cf.left; spent = cf.out; $("big-label").textContent = U("leftUntil", { d: end }); $("h-out-label").textContent = U("spentPeriod"); }
+        else { proj = Math.round(((Number(st.income) || 0) - bills - cf.out) * 100) / 100; spent = Math.round((bills + cf.out) * 100) / 100; $("big-label").textContent = U("leftAfter", { d: nextPay }); $("h-out-label").textContent = U("billsSpend"); }
         countTo(proj); $("score").style.color = proj < 0 ? "var(--out)" : "";
-        $("fun").textContent = proj > 0 ? funLine(proj) : "Let's get back on track 💪";
+        $("fun").textContent = proj > 0 ? funLine(proj) : U("f_track");
         $("strip").hidden = false;
         $("h-out").textContent = fmt(spent);
         $("h-left").textContent = fmt(t);
-        $("pending").textContent = cf.in > 0 ? (proj >= 0 ? "On " + end + " this " + fmt(proj) + " moves into your score 🐷" : "You're " + fmt(-proj) + " over budget. It comes off your score on " + end + ".") : "Your salary and bills come in on payday, " + nextPay + ". Add anything you spend with “I spent”.";
-      } else { countTo(0); $("strip").hidden = true; $("big-label").textContent = "You'll have left"; $("pending").textContent = "Your game starts on " + nice(st.startDate, { day: "numeric", month: "long" }); }
+        $("pending").textContent = cf.in > 0 ? (proj >= 0 ? U("pendLeft", { d: end, a: fmt(proj) }) : U("pendOver", { a: fmt(-proj), d: end })) : U("pendPay", { d: nextPay });
+      } else { countTo(0); $("strip").hidden = true; $("big-label").textContent = U("leftPlain"); $("pending").textContent = U("starts", { d: nice(st.startDate, { day: "numeric", month: "long" }) }); }
     } else { countTo(0); $("strip").hidden = true; $("pending").textContent = ""; }
 
-    $("pal-name").textContent = buddyName(); langBtn();
+    $("pal-name").textContent = buddyName(); langBtn(); applyUI();
     var bm = baseMood();
     if (!$("pal").classList.contains("jump") && !moodHold && Date.now() >= tryUntil) { mood(bm[0]); say(bm[1]); }
 
@@ -983,18 +1020,18 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var list = $("list"); list.textContent = "";
     var rows = store.entries.filter(function (e) { return periodOf(e.date) === viewPeriod; })
       .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0); });
-    if (!rows.length) list.appendChild(el("div", "empty", !store.entriesLoaded ? "Loading…" : ready ? "Nothing yet. Tap “I spent” when you buy something." : "Set up your stash above to start."));
+    if (!rows.length) list.appendChild(el("div", "empty", !store.entriesLoaded ? U("loading") : ready ? U("empty") : U("emptySetup")));
     rows.forEach(function (e) {
       var r = el("div", "row");
-      var title = e.type === "expense" ? (e.category || "Spent") : e.type === "income" ? (e.start ? "Starting money" : e.auto ? "Salary" : "Extra income") : e.rest ? (e.type === "saving" ? "Left over → score" : "Over budget") : e.type === "saving" ? "Saved" : "Took from savings";
+      var title = e.type === "expense" ? (CATKEY[e.category] ? U(CATKEY[e.category]) : (e.category || U("spent"))) : e.type === "income" ? (e.start ? U("r_start") : e.auto ? U("r_salary") : U("r_extra")) : e.rest ? (e.type === "saving" ? U("r_left") : U("r_over")) : e.type === "saving" ? U("r_saved") : U("r_took");
       r.appendChild(el("div", "t", title + (e.note && !e.rest && !e.start ? " · " + e.note : "")));
       var side = el("div", "side");
       if (e.auto) side.appendChild(el("span", "tag", "auto"));
       var neg = e.type === "expense" || e.type === "withdraw";
       side.appendChild(el("span", "amt num " + (e.type === "expense" ? "c-out" : e.type === "income" ? "c-in" : neg ? "c-out" : "c-save"), (neg ? "−" : "+") + fmt(Number(e.amount) || 0)));
       if (confirming === e.id) {
-        var y = el("button", "small", "Delete"); y.type = "button"; y.style.color = "var(--out)";
-        var n = el("button", "small", "Keep"); n.type = "button";
+        var y = el("button", "small", U("del")); y.type = "button"; y.style.color = "var(--out)";
+        var n = el("button", "small", U("keepIt")); n.type = "button";
         y.addEventListener("click", function () {
           confirming = null;
           if (e.auto && store.settings && !e.start) {
@@ -1070,7 +1107,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     GEAR.forEach(function (x) {
       var on = x.has(li, goalsDone), d = el("div", "bdg " + (on ? "got" : "locked"));
       d.appendChild(el("span", "ic", x.name.split(" ").pop()));
-      var tx = el("div"); tx.appendChild(el("b", null, x.name.replace(/ \S+$/, ""))); tx.appendChild(el("small", null, on ? "Wearing it ✓" : x.how));
+      var tx = el("div"); tx.appendChild(el("b", null, x.name.replace(/ \S+$/, ""))); tx.appendChild(el("small", null, on ? U("wearing") : x.how));
       d.appendChild(tx); gx.appendChild(d);
     });
     checkParties(t, li, ready);
@@ -1094,7 +1131,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     list.forEach(function (x) {
       var d = el("div", "bdg " + (x[3] ? "got" : "locked"));
       d.appendChild(el("span", "ic", x[0]));
-      var tx = el("div"); tx.appendChild(el("b", null, x[1])); tx.appendChild(el("small", null, x[3] ? "Unlocked ✓" : x[2]));
+      var tx = el("div"); tx.appendChild(el("b", null, x[1])); tx.appendChild(el("small", null, x[3] ? U("unlocked") : x[2]));
       d.appendChild(tx); bx.appendChild(d);
     });
   }
@@ -1179,8 +1216,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var st = store.settings, nm = st && st.name ? st.name : "";
     $("hello-title").textContent = nm ? "Hey " + nm + " 👋" : "Hey 👋";
     if (isComplete(st)) { var t = total(), l = level(Math.max(0, t)); $("hello-sub").textContent = "Score " + fmt(t) + " · Level " + (l + 1) + " " + LV[l][1]; }
-    else $("hello-sub").textContent = "Welcome to Stash. Save money, level up.";
-    $("hello-sub").textContent = "I'm " + buddyName() + ", your savings buddy. " + $("hello-sub").textContent;
+    else $("hello-sub").textContent = U("welcome");
+    $("hello-sub").textContent = U("imBuddy", { b: buddyName() }) + " " + $("hello-sub").textContent;
     var closed = false;
     var close = function () {
       if (closed) return; closed = true;
@@ -1193,22 +1230,23 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("hello-go").onclick = close;
     $("hello").onclick = function (e) { if (e.target === $("hello")) close(); };
   }
-  setTimeout(function () { if (!greeted) { greeted = true; $("hello-sub").textContent = "Welcome to Stash. Save money, level up."; setTimeout(function () { $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; roam(); }, 520); }, 1500); } }, 6000);
+  setTimeout(function () { if (!greeted) { greeted = true; $("hello-sub").textContent = U("welcome"); setTimeout(function () { $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; roam(); }, 520); }, 1500); } }, 6000);
 
   // ---------- add sheet ----------
   var CATS = ["Food", "Going out", "Shopping", "Transport", "Business", "Gifts", "Other"];
+  var CATKEY = { "Food": "c_food", "Going out": "c_out", "Shopping": "c_shop", "Transport": "c_trans", "Business": "c_biz", "Gifts": "c_gift", "Other": "c_other" };
   function openSheet(type) {
     sheetType = type;
     $("sheet").hidden = false;
-    $("sheet-title").textContent = type === "expense" ? "I spent" : type === "saving" ? "I saved extra" : type === "income" ? "Extra money in" : "I took from savings";
-    $("a-submit").textContent = type === "saving" ? "Add to my score" : "Add";
+    $("sheet-title").textContent = U(type === "expense" ? "shSpent" : type === "saving" ? "shSaved" : type === "income" ? "shIncome" : "shWithdraw");
+    $("a-submit").textContent = U(type === "saving" ? "addScore" : "add");
     var cats = $("cats"); cats.textContent = ""; cats.hidden = type !== "expense";
     CATS.forEach(function (c) {
-      var b = el("button", null, c); b.type = "button"; b.setAttribute("aria-pressed", c === sheetCat ? "true" : "false");
+      var b = el("button", null, U(CATKEY[c])); b.type = "button"; b.setAttribute("aria-pressed", c === sheetCat ? "true" : "false");
       b.addEventListener("click", function () { sheetCat = c; cats.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); });
       cats.appendChild(b);
     });
-    $("a-other").textContent = type === "expense" ? "Got extra money?" : type === "saving" ? "Took money out?" : "Back";
+    $("a-other").textContent = U(type === "expense" ? "gotExtra" : type === "saving" ? "tookOut" : "back");
     $("a-amount").focus();
   }
   $("btn-spend").addEventListener("click", function () { openSheet("expense"); });
@@ -1235,7 +1273,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 
   // ---------- setup ----------
   var billSeq = 0;
-  function billsTotal() { var t = 0; document.querySelectorAll("#bills .bill").forEach(function (r) { t += Number(r.querySelector(".b-amt").value) || 0; }); $("bills-total").textContent = t ? "Bills: " + fmt(Math.round(t * 100) / 100) + " a month" : ""; }
+  function billsTotal() { var t = 0; document.querySelectorAll("#bills .bill").forEach(function (r) { t += Number(r.querySelector(".b-amt").value) || 0; }); $("bills-total").textContent = t ? U("billsTotal", { a: fmt(Math.round(t * 100) / 100) }) : ""; }
   function billRow(b) {
     var n = ++billSeq, r = el("div", "bill");
     var nm = el("input"); nm.className = "b-name"; nm.id = "b-name-" + n; nm.placeholder = "e.g. Rent"; nm.maxLength = 40; nm.value = b && b.name ? b.name : ""; nm.setAttribute("aria-label", "Bill name");
@@ -1249,7 +1287,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   function openSetup(editing) {
     var st = store.settings || {}, wasHidden = $("setup").hidden;
     $("setup").hidden = false;
-    $("setup-title").textContent = editing ? "Settings" : "Set up your stash";
+    $("setup-title").textContent = U(editing ? "settings" : "setup");
     $("setup-cancel").hidden = !editing;
     if (editing || wasHidden) {
       $("s-name").value = st.name || ""; $("s-buddy").value = st.buddy || ""; fillLangs(st.lang || savedLang() || "auto"); fillVoices(st.voiceName || ""); $("s-style").value = st.voiceStyle || "natural"; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
@@ -1261,13 +1299,13 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   }
   function fillLangs(sel) {
     var s = $("s-lang"); s.textContent = "";
-    var a = el("option", null, "Automatic (" + LANGS[autoLang()].label + ")"); a.value = "auto"; s.appendChild(a);
+    var a = el("option", null, U("auto") + " (" + LANGS[autoLang()].label + ")"); a.value = "auto"; s.appendChild(a);
     Object.keys(LANGS).forEach(function (k) { var o = el("option", null, LANGS[k].label); o.value = k; s.appendChild(o); });
     s.value = sel && (sel === "auto" || LANGS[sel]) ? sel : "auto"; langNote();
   }
   function langNote() {
     var v = $("s-lang").value, code = v === "auto" ? autoLang() : v;
-    $("lang-note").textContent = window.speechSynthesis && speechSynthesis.getVoices().length && !hasVoiceFor(code) ? "Your phone has no voice for this language yet, so V will show the words instead." : "";
+    $("lang-note").textContent = window.speechSynthesis && speechSynthesis.getVoices().length && !hasVoiceFor(code) ? U("noVoice", { b: buddyName() }) : "";
   }
   $("s-lang").addEventListener("change", function () { langNote(); fillVoices(""); testVoice(); });
   $("btn-settings").addEventListener("click", function () { openSetup(true); $("s-name").focus(); });
@@ -1284,7 +1322,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     S.saveSettings(doc).then(function () {
       if (cash > 0) return S.setEntry("auto-start", { type: "income", amount: cash, date: sd, auto: true, start: true, created: Date.now(), note: "" });
       if (hadStart) return S.delEntry("auto-start");
-    }).then(function () { $("setup").hidden = true; viewPeriod = curPeriod(); toast("Saved. Let's stack 💚"); autoDone = false; runAuto(); }).catch(function () {});
+    }).then(function () { $("setup").hidden = true; viewPeriod = curPeriod(); toast(U("savedToast")); autoDone = false; runAuto(); }).catch(function () {});
   });
 
   $("prev").addEventListener("click", function () { viewPeriod = addMonths(viewPeriod || curPeriod(), -1); render(); });
@@ -1370,8 +1408,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   // ---------- boot ----------
   function bootDevice(msg) { deviceLoad(); store.mode = "device"; setNote(msg || ""); render(); runAuto(); }
   var forcedDevice = lsGet(LS_MODE) === "device";
-  if (forcedDevice) bootDevice("Your stash is saved on this device.");
-  if (!window.claude || !window.claude.use) { if (!forcedDevice) bootDevice("Your stash is saved on this device."); return; }
+  if (forcedDevice) bootDevice(U("device"));
+  if (!window.claude || !window.claude.use) { if (!forcedDevice) bootDevice(U("device")); return; }
   Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (r) {
     var db = r[0], user = r[1];
     if (db) {
@@ -1380,9 +1418,9 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     }
     if (user) user.isOwner().then(function (o) { $("owner").hidden = !o; });
     if (forcedDevice) return;
-    if (!db || !user) { bootDevice("Your stash is saved on this device."); return; }
+    if (!db || !user) { bootDevice(U("device")); return; }
     user.id().then(function (uid) {
-      if (!uid) { bootDevice("Your stash is saved on this device."); return; }
+      if (!uid) { bootDevice(U("device")); return; }
       store.db = db; store.uid = uid; store.mode = "cloud";
       var root = db.doc("data/users/" + uid + "/money");
       var timer = setTimeout(function () { if (store.mode === "cloud") setNote("Still loading… check your connection."); }, 10000);
