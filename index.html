@@ -154,6 +154,9 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 @media (max-width: 420px) { .badges { grid-template-columns: minmax(0, 1fr); } }
 .news { border: 1px solid rgba(245,200,107,.4); background: rgba(245,200,107,.07); color: var(--fg); border-radius: 14px; padding: 12px 14px; font-weight: 600; font-size: 0.92rem; overflow-wrap: anywhere; }
 
+.strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
+.strip div { display: grid; gap: 2px; min-width: 0; }
+.strip b { font: 700 1.3rem var(--mono); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .fun { font-size: 0.86rem; color: var(--gold); font-weight: 600; min-height: 1.3em; }
 .party { background: radial-gradient(80% 60% at 50% 40%, rgba(245,200,107,.18), rgba(0,0,0,.94) 70%); z-index: 45; }
 .party-emoji { font-size: 4.5rem; line-height: 1; animation: pop .7s cubic-bezier(.3,1.6,.5,1) 1; }
@@ -250,6 +253,10 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <div style="display:grid;gap:6px">
       <div class="top"><div class="lvl"><span class="badge" id="badge">Lv 1 · Starter</span></div><span class="muted num" id="to-next"></span></div>
       <div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="xp"><i id="xp-fill"></i></div>
+    </div>
+    <div class="strip" id="strip" hidden>
+      <div><span class="label">Spent this period</span><b class="num c-out" id="h-out">€0</b></div>
+      <div><span class="label">Left (saving)</span><b class="num c-save" id="h-left">€0</b></div>
     </div>
     <p class="pending muted num" id="pending"></p>
     <p class="muted num" id="goal-text" hidden></p>
@@ -542,10 +549,13 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 
     if (ready) {
       if (todayStr() >= st.startDate) {
-        var cp = curPeriod(), lf = flow(cp).left, end = nice(periodEnd(cp));
-        $("pending").textContent = lf >= 0 ? "+" + fmt(lf) + " left until payday · added to your score on " + end : fmt(-lf) + " over budget · comes off your score on " + end;
-      } else $("pending").textContent = "Your game starts on " + nice(st.startDate, { day: "numeric", month: "long" });
-    } else $("pending").textContent = "";
+        var cp = curPeriod(), cf = flow(cp), lf = cf.left, end = nice(periodEnd(cp));
+        $("strip").hidden = false;
+        $("h-out").textContent = fmt(cf.out);
+        $("h-left").textContent = fmt(lf); $("h-left").className = "num " + (lf < 0 ? "c-out" : "c-save");
+        $("pending").textContent = lf >= 0 ? "On " + end + " your " + fmt(lf) + " left moves into your score 🐷" : "You're " + fmt(-lf) + " over budget. It comes off your score on " + end + ".";
+      } else { $("strip").hidden = true; $("pending").textContent = "Your game starts on " + nice(st.startDate, { day: "numeric", month: "long" }); }
+    } else { $("strip").hidden = true; $("pending").textContent = ""; }
 
     var bm = baseMood();
     if (!$("pal").classList.contains("jump") && !moodHold) { mood(bm[0]); say(bm[1]); }
