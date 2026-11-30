@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261130221615">
+<meta name="stash-version" content="20261130222800">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,6 +11,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<script data-goatcounter="https://stashapp.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body>
 <title>Stash</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -324,6 +325,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
         <div id="bills" style="display:grid;gap:8px"></div>
         <div class="top"><button type="button" class="small" id="bill-add">+ Add bill</button><span class="muted num" id="bills-total"></span></div>
       </div>
+      <p class="muted" style="font-size:0.78rem">🔒 Your money data stays on your device. Stash only counts anonymous visits (no cookies, no names, no amounts).</p>
       <div class="top" style="justify-content:flex-end">
         <button type="button" id="setup-cancel" hidden>Cancel</button>
         <button type="submit" class="primary">Save</button>
@@ -598,6 +600,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     if (jump && !reduce) { void p.getBoundingClientRect(); p.classList.add("jump"); setTimeout(function () { p.classList.remove("jump"); }, 750); }
   }
   function say(t) { $("say").textContent = t; }
+  function track(name, title) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: title || name, event: true }); } catch (e) {} }
   var buddyName = function () { return store.settings && store.settings.buddy ? store.settings.buddy : "V"; };
   var danceT = 0;
   function dance(ms) {
@@ -1064,6 +1067,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     if (hit && seen.goal !== gkey) {
       seen.goal = gkey; seen.lv = Math.max(seen.lv, li); lsSet(LS_SEEN, JSON.stringify(seen));
       if (!done.some(function (g) { return g.key === gkey; })) S.saveSettings(Object.assign({}, st, { goalsDone: done.concat([{ key: gkey, name: st.goalName || "", amount: goal, date: todayStr() }]) })).catch(function () {});
+      track("goal-reached", "Reached a savings goal");
       party("👑", "Goal crushed!", "You saved " + fmt(goal) + (st.goalName ? " for " + st.goalName : "") + ". Your buddy earned a crown.", "Unlocked: Crown 👑 + Goal crushed badge. Set a new goal in Settings to keep playing.", "I crushed my savings goal" + (st.goalName ? ": " + st.goalName : "") + "! 👑");
       return;
     }
@@ -1074,6 +1078,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
         .concat(GEAR.filter(function (g) { return g.id !== "crown" && g.has(li, 0) && !g.has(li - 1, 0); }).map(function (g) { return g.name; }));
       var newFit = OUTFITS.filter(function (o) { return o.lv === li; })[0];
       if (newFit) S.saveSettings(Object.assign({}, st, { outfit: newFit.id })).catch(function () {});
+      track("level-" + (li + 1), "Reached level " + (li + 1));
       party("🚀", "Level " + (li + 1) + "!", "You're now a " + LV[li][1] + ". Score: " + fmt(t), un.length ? "Unlocked: " + un.join(" + ") : "", "I just hit Level " + (li + 1) + " (" + LV[li][1] + ") on Stash 🚀");
       return;
     }
@@ -1230,6 +1235,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var doc = { name: $("s-name").value.trim(), buddy: $("s-buddy").value.trim(), lang: $("s-lang").value === "auto" ? "" : $("s-lang").value, voiceName: $("s-voice").value, voiceStyle: $("s-style").value, income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
     document.querySelectorAll("#bills .bill").forEach(function (r) { var n = r.querySelector(".b-name").value.trim(), a = Number(r.querySelector(".b-amt").value) || 0; if (n && a > 0) doc.bills.push({ name: n, amount: Math.round(a * 100) / 100 }); });
     var hadStart = store.entries.some(function (e) { return e.id === "auto-start"; });
+    if (!isComplete(old)) track("new-user", "Finished setup (" + (doc.lang || autoLang()) + ")");
     S.saveSettings(doc).then(function () {
       if (cash > 0) return S.setEntry("auto-start", { type: "income", amount: cash, date: sd, auto: true, start: true, created: Date.now(), note: "" });
       if (hadStart) return S.delEntry("auto-start");
