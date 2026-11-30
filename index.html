@@ -1,4 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="stash-version" content="20261130220441">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -54,8 +55,13 @@ p { margin: 0; }
 
 /* hero */
 .hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #0b2722 0%, var(--panel) 55%); border-color: #173a33; padding: 22px 18px; }
-.hero-grid { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 18px; align-items: center; }
-@media (max-width: 420px) { .hero-grid { grid-template-columns: 108px minmax(0, 1fr); gap: 14px; } }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.stage { position: relative; height: 138px; margin: -6px -4px 0; border-bottom: 1px dashed rgba(94,234,212,.14); }
+.roamer { position: absolute; left: 0; bottom: 0; width: 118px; transform: translateX(0); transition: transform 1.4s ease-in-out; will-change: transform; }
+.roamer .pal { display: block; width: 118px; height: auto; }
+.pal-name { position: absolute; left: 0; right: 0; bottom: -18px; text-align: center; font: 700 0.64rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.pal.left { transform: scaleX(-1); }
+.hero .score-wrap { padding-top: 14px; }
 .bubble { position: relative; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: 0.9rem; font-weight: 600; justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
 .score-wrap { display: grid; gap: 6px; min-width: 0; }
 .score { font-family: var(--mono); font-weight: 700; font-size: clamp(2.2rem, 10vw, 3.4rem); line-height: 1; letter-spacing: -0.04em; color: var(--save); text-shadow: 0 0 28px rgba(94,234,212,.35); }
@@ -73,10 +79,16 @@ p { margin: 0; }
 .pal .leg { transform-origin: 50% 0%; }
 .pal .armL { transform-origin: 100% 0%; }
 .pal .armR { transform-origin: 0% 0%; }
-.pal.happy .legL { animation: stepA .75s ease-in-out infinite; }
-.pal.happy .legR { animation: stepB .75s ease-in-out infinite; }
-.pal.happy .armL { animation: swingA .75s ease-in-out infinite; }
-.pal.happy .armR { animation: swingB .75s ease-in-out infinite; }
+.pal.running .legL { animation: stepA .34s ease-in-out infinite; }
+.pal.running .legR { animation: stepB .34s ease-in-out infinite; }
+.pal.running .armL { animation: swingA .34s ease-in-out infinite; }
+.pal.running .armR { animation: swingB .34s ease-in-out infinite; }
+.pal.dance .legL { animation: stepA .5s ease-in-out infinite; }
+.pal.dance .legR { animation: stepB .5s ease-in-out infinite; }
+.pal.dance .armL { animation: danceArmL .5s ease-in-out infinite alternate; }
+.pal.dance .armR { animation: danceArmR .5s ease-in-out infinite alternate; }
+.pal.dance .eye { opacity: 0; }
+.pal.dance .joy { opacity: 1; }
 .pal.sad .armL { transform: rotate(10deg); }
 .pal.sad .armR { transform: rotate(-10deg); }
 .pal.wave .armR { animation: waveArm .35s ease-in-out infinite alternate; }
@@ -109,7 +121,15 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 .pal.happy .tongue { opacity: 1; }
 .pal.jump .joy { opacity: 1; }
 .pal.jump .eye { opacity: 0; }
-.pal.happy .run { animation: run 6s ease-in-out infinite; }
+.pal .run { transform-box: fill-box; transform-origin: 50% 100%; }
+.pal.happy .run { animation: idle 2.6s ease-in-out infinite; }
+.pal.running .run { animation: hop .34s ease-in-out infinite; }
+.pal.dance .run { animation: groove .5s ease-in-out infinite alternate; }
+@keyframes idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes groove { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-6px) rotate(8deg); } }
+@keyframes danceArmL { from { transform: rotate(95deg); } to { transform: rotate(150deg); } }
+@keyframes danceArmR { from { transform: rotate(-150deg); } to { transform: rotate(-95deg); } }
 .pal.ok .run { animation: sway 4s ease-in-out infinite; }
 .pal.sad .pupil { animation: none; transform: translateY(3px); }
 @keyframes look { 0%, 16% { transform: translate(0, 0); } 22%, 38% { transform: translate(3.5px, -1px); } 44%, 60% { transform: translate(-3.5px, 0); } 66%, 84% { transform: translate(0, 2.5px); } 100% { transform: translate(0, 0); } }
@@ -222,7 +242,7 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: #000; font-weight: 600; padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; z-index: 35; max-width: calc(100% - 32px); }
 @media (prefers-reduced-motion: reduce) {
-  .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
+  .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
   .pal.sad .tear { opacity: 1; }
   .xp i { transition: none; }
 }
@@ -267,6 +287,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <form id="form-setup">
       <div class="grid2">
         <label>Your name<input id="s-name" maxlength="24" placeholder="e.g. Alex" autocomplete="given-name"></label>
+        <label>Your buddy's name<input id="s-buddy" maxlength="16" placeholder="Benji"></label>
         <label>Monthly income after tax (€)<input id="s-income" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="e.g. 1800"></label>
         <label>Payday (day of the month)<input id="s-payday" type="number" inputmode="numeric" min="1" max="31" step="1" required placeholder="e.g. 15"></label>
         <label>Start counting from<input id="s-startdate" type="date" required></label>
@@ -289,8 +310,10 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 
   <!-- hero -->
   <section class="card hero" id="hero">
+    <div class="stage" id="stage">
+      <div class="roamer" id="roamer"><svg viewBox="0 0 120 120" class="pal happy" id="pal" aria-hidden="true"></svg><span class="pal-name" id="pal-name">Benji</span></div>
+    </div>
     <div class="hero-grid">
-      <svg viewBox="0 0 120 120" class="pal happy" id="pal" aria-hidden="true"></svg>
       <div class="score-wrap">
         <div class="bubble" id="say" aria-live="polite">Hi!</div>
         <span class="label" id="big-label">You'll have left</span>
@@ -472,6 +495,34 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     if (jump && !reduce) { void p.getBoundingClientRect(); p.classList.add("jump"); setTimeout(function () { p.classList.remove("jump"); }, 750); }
   }
   function say(t) { $("say").textContent = t; }
+  var buddyName = function () { return store.settings && store.settings.buddy ? store.settings.buddy : "Benji"; };
+  var danceT = 0;
+  function dance(ms) {
+    var p = $("pal"); if (reduce) return;
+    p.classList.remove("running"); p.classList.add("dance");
+    clearTimeout(danceT); danceT = setTimeout(function () { p.classList.remove("dance"); }, ms || 3000);
+  }
+  var roamT = 0, roamX = 0;
+  function roam() {
+    clearTimeout(roamT);
+    var p = $("pal"), r = $("roamer"), stg = $("stage");
+    if (reduce || !r || !stg) return;
+    var busy = moodHold || p.classList.contains("sad") || p.classList.contains("dance") || p.classList.contains("hit") || document.hidden;
+    if (!busy) {
+      var max = Math.max(0, stg.clientWidth - r.offsetWidth), nx = Math.round(Math.random() * max), dist = Math.abs(nx - roamX);
+      if (dist > 40) {
+        var dur = Math.max(.6, dist / 120);
+        r.style.transitionDuration = dur + "s";
+        p.classList.toggle("left", nx < roamX); p.classList.add("running");
+        r.style.transform = "translateX(" + nx + "px)"; roamX = nx;
+        setTimeout(function () { p.classList.remove("running", "left"); }, dur * 1000);
+        roamT = setTimeout(roam, dur * 1000 + 1800 + Math.random() * 3200);
+        return;
+      }
+    }
+    roamT = setTimeout(roam, 2200 + Math.random() * 2600);
+  }
+  addEventListener("resize", function () { var r = $("roamer"), stg = $("stage"); if (!r || !stg) return; var max = Math.max(0, stg.clientWidth - r.offsetWidth); if (roamX > max) { roamX = max; r.style.transitionDuration = "0s"; r.style.transform = "translateX(" + max + "px)"; } });
   // ---------- voice ----------
   var soundOn = (function () { try { return localStorage.getItem("stash-sound") !== "off"; } catch (e) { return true; } })(), voiceCache = null;
   function pickVoice() {
@@ -695,6 +746,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       } else { countTo(0); $("strip").hidden = true; $("big-label").textContent = "You'll have left"; $("pending").textContent = "Your game starts on " + nice(st.startDate, { day: "numeric", month: "long" }); }
     } else { countTo(0); $("strip").hidden = true; $("pending").textContent = ""; }
 
+    $("pal-name").textContent = buddyName();
     var bm = baseMood();
     if (!$("pal").classList.contains("jump") && !moodHold) { mood(bm[0]); say(bm[1]); }
 
@@ -838,7 +890,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("party").hidden = false; $("party").classList.remove("out");
     speak(title.replace("!", "") + "! " + text);
     $("party-share").onclick = function () { shareCard(shareText); };
-    mood("happy", true);
+    mood("happy", true); dance(4000);
     var n = 0; (function rain() { if (n++ < 5 && !$("party").hidden) { burst(innerWidth * (.2 + Math.random() * .6), innerHeight * .3, "save"); setTimeout(rain, 380); } })();
     $("party-ok").focus();
   }
@@ -882,17 +934,20 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("hello-title").textContent = nm ? "Hey " + nm + " 👋" : "Hey 👋";
     if (isComplete(st)) { var t = total(), l = level(Math.max(0, t)); $("hello-sub").textContent = "Score " + fmt(t) + " · Level " + (l + 1) + " " + LV[l][1]; }
     else $("hello-sub").textContent = "Welcome to Stash. Save money, level up.";
+    $("hello-sub").textContent = "I'm " + buddyName() + ", your savings buddy. " + $("hello-sub").textContent;
     var closed = false;
     var close = function () {
       if (closed) return; closed = true;
-      speak(nm ? "Hey " + nm + ", how are you?" : "Hey there, how are you?");
+      speak((nm ? "Hey " + nm + ", how are you?" : "Hey there, how are you?") + " I'm " + buddyName() + ".");
+      say("Hey" + (nm ? " " + nm : "") + "! I'm " + buddyName() + " 👋"); moodHold = true; setTimeout(function () { moodHold = false; render(); }, 3500);
+      setTimeout(roam, 1500);
       $("hello").classList.add("out");
       setTimeout(function () { $("hello").hidden = true; if (partyQueue) { var q = partyQueue; partyQueue = null; party.apply(null, q); } }, 520);
     };
     $("hello-go").onclick = close;
     $("hello").onclick = function (e) { if (e.target === $("hello")) close(); };
   }
-  setTimeout(function () { if (!greeted) { greeted = true; $("hello-sub").textContent = "Welcome to Stash. Save money, level up."; setTimeout(function () { $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; }, 520); }, 1500); } }, 6000);
+  setTimeout(function () { if (!greeted) { greeted = true; $("hello-sub").textContent = "Welcome to Stash. Save money, level up."; setTimeout(function () { $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; roam(); }, 520); }, 1500); } }, 6000);
 
   // ---------- add sheet ----------
   var CATS = ["Food", "Going out", "Shopping", "Transport", "Business", "Gifts", "Other"];
@@ -926,7 +981,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       viewPeriod = periodOf(body.date);
       var box = $("pal").getBoundingClientRect();
       moodHold = true; setTimeout(function () { moodHold = false; render(); }, 3500);
-      if (sheetType === "saving" || sheetType === "income") { mood("happy", true); say(sheetType === "saving" ? "Yes! +" + fmt(amt) + " to your score 🎉" : "Nice, +" + fmt(amt) + " came in 💸"); speak(sheetType === "saving" ? "Yes! Nice saving!" : "Nice! Money came in!"); burst(box.left + box.width / 2, box.top + box.height / 2, "save"); }
+      if (sheetType === "saving" || sheetType === "income") { mood("happy", true); dance(3200); say(sheetType === "saving" ? "Yes! +" + fmt(amt) + " to your score 🎉" : "Nice, +" + fmt(amt) + " came in 💸"); speak(sheetType === "saving" ? "Yes! Nice saving!" : "Nice! Money came in!"); burst(box.left + box.width / 2, box.top + box.height / 2, "save"); }
       else { mood("sad"); say((sheetType === "expense" ? "Ouch… −" : "Aww… −") + fmt(amt) + " 😢"); speak(sheetType === "expense" ? "Ouch. You spent " + fmt(amt) : "Aww."); burst(box.left + box.width / 2, box.top + box.height * .6, "tear"); }
       render();
     }).catch(function () {}).then(function () { $("a-submit").disabled = false; });
@@ -951,7 +1006,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("setup-title").textContent = editing ? "Settings" : "Set up your stash";
     $("setup-cancel").hidden = !editing;
     if (editing || wasHidden) {
-      $("s-name").value = st.name || ""; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
+      $("s-name").value = st.name || ""; $("s-buddy").value = st.buddy || ""; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
       $("s-startdate").value = st.startDate || todayStr(); $("s-cash").value = st.startCash || "";
       $("s-start").value = st.startSaved || ""; $("s-goal").value = st.goal || ""; $("s-goalname").value = st.goalName || "";
       $("bills").textContent = ""; (st.bills || []).forEach(billRow); if (!(st.bills || []).length) { billRow({ name: "Rent" }); billRow({ name: "Food" }); }
@@ -964,7 +1019,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     ev.preventDefault();
     var old = store.settings || {}, pd = Math.min(31, Math.max(1, Math.round(Number($("s-payday").value) || 1)));
     var sd = $("s-startdate").value || todayStr(), cash = Math.round((Number($("s-cash").value) || 0) * 100) / 100;
-    var doc = { name: $("s-name").value.trim(), income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
+    var doc = { name: $("s-name").value.trim(), buddy: $("s-buddy").value.trim(), income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
     document.querySelectorAll("#bills .bill").forEach(function (r) { var n = r.querySelector(".b-name").value.trim(), a = Number(r.querySelector(".b-amt").value) || 0; if (n && a > 0) doc.bills.push({ name: n, amount: Math.round(a * 100) / 100 }); });
     var hadStart = store.entries.some(function (e) { return e.id === "auto-start"; });
     S.saveSettings(doc).then(function () {
@@ -1014,7 +1069,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     if (!todo.length) return;
     var gained = todo.some(function (t) { return t.body && t.body.rest && t.body.type === "saving"; });
     (function next(i) {
-      if (i >= todo.length) { if (gained) { toast("Pay period closed. Your score went up 🎉"); var b = $("pal").getBoundingClientRect(); burst(b.left + b.width / 2, b.top + b.height / 2, "save"); mood("happy", true); } return; }
+      if (i >= todo.length) { if (gained) { toast("Pay period closed. Your score went up 🎉"); var b = $("pal").getBoundingClientRect(); burst(b.left + b.width / 2, b.top + b.height / 2, "save"); mood("happy", true); dance(3500); } return; }
       (todo[i].del ? S.delEntry(todo[i].id) : S.setEntry(todo[i].id, todo[i].body)).then(function () { next(i + 1); }).catch(function () {});
     })(0);
   }
@@ -1030,6 +1085,24 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   $("n-clear").addEventListener("click", function () { if (!newsRef) return; newsRef.delete().then(function () { $("n-text").value = ""; toast("Message removed"); }).catch(function () { toast("Couldn't remove it. Try again."); }); });
 
   render();
+
+  // ---------- auto-update (website only): reload when a newer version is online ----------
+  (function () {
+    var meta = document.querySelector('meta[name="stash-version"]');
+    if (!meta || !/github\.io$/.test(location.hostname) || !window.fetch) return;
+    var mine = meta.getAttribute("content");
+    function check() {
+      fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (html) {
+        var m = /<meta name="stash-version" content="([^"]+)"/.exec(html || "");
+        if (!m || m[1] === mine) return;
+        var key = "stash-updated-to";
+        try { if (sessionStorage.getItem(key) === m[1]) return; sessionStorage.setItem(key, m[1]); } catch (e) {}
+        location.replace(location.pathname + "?v=" + encodeURIComponent(m[1]));
+      }).catch(function () {});
+    }
+    setTimeout(check, 1500);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+  })();
 
   // ---------- boot ----------
   function bootDevice(msg) { deviceLoad(); store.mode = "device"; setNote(msg || ""); render(); runAuto(); }
