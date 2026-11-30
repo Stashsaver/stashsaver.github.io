@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261130220441">
+<meta name="stash-version" content="20261130220616">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1099,6 +1099,10 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
         try { if (sessionStorage.getItem(key) === m[1]) return; sessionStorage.setItem(key, m[1]); } catch (e) {}
         location.replace(location.pathname + "?v=" + encodeURIComponent(m[1]));
       }).catch(function () {});
+    }
+    if (/[?&]v=/.test(location.search)) {
+      try { history.replaceState(null, "", location.pathname); } catch (e) {}
+      setTimeout(function () { toast("Stash just updated ✨ Your data is safe."); }, 2200);
     }
     setTimeout(check, 1500);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
