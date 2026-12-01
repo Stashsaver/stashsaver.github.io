@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261201193958">
+<meta name="stash-version" content="20261201200150">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -81,6 +81,15 @@ p { margin: 0; }
 @keyframes smoke { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 30% { opacity: .5; } 100% { opacity: 0; transform: translate(4px, -16px) scale(1.4); } }
 .house.knock svg { animation: knock .12s ease-in-out 3; }
 @keyframes knock { 50% { transform: translateX(1px); } }
+.aisign { position: absolute; left: 6px; bottom: 24px; z-index: 5; padding: 0; border: 0; background: none; cursor: pointer; display: grid; justify-items: center; animation: signsway 4s ease-in-out infinite; transform-origin: 50% 100%; }
+.aisign .board { display: flex; align-items: center; gap: 5px; padding: 6px 9px; background: #8b5a2b; color: #fde9c4; font: 700 .68rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; border: 2px solid #5c3a1a; box-shadow: inset 0 2px 0 #a8743f, 0 3px 0 #3d2610; image-rendering: pixelated; white-space: nowrap; }
+.aisign .ic { color: var(--save); font-size: .8rem; animation: twinkle 1.8s steps(2) infinite; }
+.aisign .post { width: 6px; height: 22px; background: #6b4421; border-left: 2px solid #8b5a2b; }
+.aisign:hover .board, .aisign:focus-visible .board { background: #a0692f; }
+.aisign:focus-visible { outline: 2px solid var(--save); outline-offset: 3px; border-radius: 4px; }
+.aisign.wiggle { animation: signwiggle .5s ease-in-out 2; }
+@keyframes signsway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+@keyframes signwiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
 .coin-drop { position: absolute; top: 0; left: 0; width: 18px; height: 18px; z-index: 3; pointer-events: none; }
 .coin-drop i { display: block; width: 100%; height: 100%; background: #fbbf24; box-shadow: inset -3px -3px 0 #d97706, inset 3px 3px 0 #fde68a; image-rendering: pixelated; border-radius: 3px; }
 .pal.pixel.sleep .eyes { transform: scaleY(.15); animation: none; }
@@ -355,7 +364,7 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: #000; font-weight: 600; padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; z-index: 35; max-width: calc(100% - 32px); }
 @media (prefers-reduced-motion: reduce) {
-  .house .shutL, .house .shutR, .house .smoke, .house .zz, .pal.pixel .plant, .pal.pixel .twinkle, .pal.pixel .eyes, .pal.pixel .legL, .pal.pixel .legR, .pal.pixel .arms, .pal.pixel .pulse, .pal.spark .spin, .pal.spark .pulse, .pal.spark .core, .brand .logo .coin, .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
+  .aisign, .aisign .ic, .house .shutL, .house .shutR, .house .smoke, .house .zz, .pal.pixel .plant, .pal.pixel .twinkle, .pal.pixel .eyes, .pal.pixel .legL, .pal.pixel .legR, .pal.pixel .arms, .pal.pixel .pulse, .pal.spark .spin, .pal.spark .pulse, .pal.spark .core, .brand .logo .coin, .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
   .pal.sad .tear { opacity: 1; }
   .xp i { transition: none; }
 }
@@ -461,6 +470,7 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
   <section class="card hero" id="hero">
     <div class="stage" id="stage">
       <button type="button" class="house" id="house" aria-label="Sprout's house"></button>
+      <button type="button" class="aisign" id="aisign"><span class="board"><span class="ic" aria-hidden="true">✦</span><span data-i18n="aiSign">AI Assistant</span></span><span class="post" aria-hidden="true"></span></button>
       <div class="coin-drop" id="coin-drop" hidden></div>
       <div class="roamer" id="roamer"><svg viewBox="0 0 120 120" class="pal happy" id="pal" aria-hidden="true"></svg><span class="pal-name" id="pal-name">Sprout</span></div>
     </div>
@@ -882,10 +892,11 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
       return wait(250).then(function () { return moveTo(cx - $("roamer").offsetWidth / 2 + 9, 0.95, { speed: 230, ease: "ease-in" }); }).then(function () {
         if (fall) fall.cancel(); c.hidden = true; return hop(1, 16); }).then(function () { if (Math.random() < 0.5) say("🪙✨"); return wait(600); });
     },
+    sign: function () { var p = $("pal"); return moveTo(70, 0.82, { speed: 130 }).then(function () { p.classList.add("left"); return hop(1, 10); }).then(function () { if (Math.random() < 0.4) say(U("signHint")); return wait(1800); }).then(function () { p.classList.remove("left"); }); },
     knock: function () { return moveTo(doorX() - 20, 0.8, { speed: 120 }).then(function () { var h = $("house"); h.classList.add("knock"); return wait(450).then(function () { h.classList.remove("knock"); return wait(500); }); }).then(function () { return B.look(); }); },
     nap: function () { lastNap = Date.now(); return goHome(false).then(function () { return wait(14000 + Math.random() * 16000); }).then(function () { if (atHome) return comeOut(false); }); }
   };
-  var W = [["wander", 26], ["zigzag", 12], ["hops", 9], ["look", 11], ["spin", 5], ["bigJump", 6], ["toYou", 7], ["sneak", 6], ["coin", 9], ["knock", 4], ["nap", 5]];
+  var W = [["wander", 26], ["zigzag", 12], ["hops", 9], ["look", 11], ["spin", 5], ["bigJump", 6], ["toYou", 7], ["sneak", 6], ["coin", 9], ["knock", 4], ["nap", 5], ["sign", 4]];
   function pickB() { var tot = 0, i; for (i = 0; i < W.length; i++) tot += W[i][1]; var x = Math.random() * tot; for (i = 0; i < W.length; i++) { x -= W[i][1]; if (x <= 0) return W[i][0]; } return "wander"; }
   function goHome(greet) {
     var h = $("house"), r = $("roamer");
@@ -1133,6 +1144,10 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
     var H = { en: ["Hey there! 👋", "Nap time 😴"], de: ["Hey du! 👋", "Kurzes Nickerchen 😴"], fr: ["Coucou ! 👋", "C'est l'heure de la sieste 😴"], es: ["¡Hola! 👋", "Hora de la siesta 😴"], "es-419": ["¡Hola! 👋", "Hora de la siesta 😴"], "pt-BR": ["Oi! 👋", "Hora da soneca 😴"], it: ["Ciao! 👋", "Pisolino 😴"], nl: ["Hoi! 👋", "Dutje doen 😴"], pl: ["Hej! 👋", "Czas na drzemkę 😴"], sv: ["Hej hej! 👋", "Tupplur 😴"], tr: ["Selam! 👋", "Biraz şekerleme 😴"], ru: ["Привет! 👋", "Время вздремнуть 😴"], zh: ["嗨！👋", "午睡时间 😴"], ja: ["やあ！👋", "おひるねタイム 😴"], ko: ["안녕! 👋", "낮잠 시간 😴"], hi: ["हेलो! 👋", "थोड़ी झपकी 😴"], ar: ["أهلًا! 👋", "وقت القيلولة 😴"], am: ["ሰላም! 👋", "የእረፍት ጊዜ 😴"] };
     Object.keys(H).forEach(function (k) { if (UI[k]) Object.assign(UI[k], { heyThere: H[k][0], napTime: H[k][1] }); });
   })();
+  Object.assign(UI.en, { aiSign: "AI Assistant", signHint: "Questions? Tap my sign ✦", petLines: ["Hehe, that tickles! 😄", "Hey! 👋", "Keep stacking 💚", "I'm watching your money grow 🌱", "Boop! 😊", "Need help? Tap my AI sign ✦"] });
+  Object.assign(UI.de, { aiSign: "KI-Assistent", signHint: "Fragen? Tipp auf mein Schild ✦", petLines: ["Hihi, das kitzelt! 😄", "Hey! 👋", "Weiter sparen 💚", "Ich schau deinem Geld beim Wachsen zu 🌱", "Boop! 😊", "Hilfe? Tipp auf mein KI-Schild ✦"] });
+  (function () { var S = { fr: "Assistant IA", es: "Asistente IA", "es-419": "Asistente IA", "pt-BR": "Assistente IA", it: "Assistente IA", nl: "AI-assistent", pl: "Asystent AI", sv: "AI-assistent", tr: "Yapay zekâ asistanı", ru: "ИИ-помощник", zh: "AI 助手", ja: "AIアシスタント", ko: "AI 도우미", hi: "AI सहायक", ar: "المساعد الذكي", am: "AI ረዳት" };
+    Object.keys(S).forEach(function (k) { if (UI[k]) UI[k].aiSign = S[k]; }); })();
   Object.assign(UI.en, { growNext: "🌱 Sprout grows as you save. Next growth at {a} saved.", grownFull: "🌸 Sprout is fully grown. Amazing saving!" });
   Object.assign(UI.de, { growNext: "🌱 Sprout wächst, wenn du sparst. Nächstes Wachstum bei {a} gespart.", grownFull: "🌸 Sprout ist voll erblüht. Großartig gespart!" });
   Object.assign(UI.en, { appColor: "App colour" }); Object.assign(UI.de, { appColor: "App-Farbe" }); Object.assign(UI.fr, { appColor: "Couleur de l’app" }); Object.assign(UI.es, { appColor: "Color de la app" }); Object.assign(UI["es-419"], { appColor: "Color de la app" }); Object.assign(UI["pt-BR"], { appColor: "Cor do app" }); Object.assign(UI.it, { appColor: "Colore dell’app" }); Object.assign(UI.nl, { appColor: "App-kleur" }); Object.assign(UI.pl, { appColor: "Kolor aplikacji" }); Object.assign(UI.sv, { appColor: "Appfärg" }); Object.assign(UI.tr, { appColor: "Uygulama rengi" }); Object.assign(UI.ru, { appColor: "Цвет приложения" }); Object.assign(UI.zh, { appColor: "应用颜色" }); Object.assign(UI.ja, { appColor: "アプリの色" }); Object.assign(UI.ko, { appColor: "앱 색상" }); Object.assign(UI.hi, { appColor: "ऐप का रंग" }); Object.assign(UI.ar, { appColor: "لون التطبيق" }); Object.assign(UI.am, { appColor: "የመተግበሪያ ቀለም" });
@@ -1339,7 +1354,14 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
       setTimeout(function () { moodHold = false; render(); }, 2600);
     }, 1200);
   }
-  $("pal").addEventListener("click", function (ev) { if (isPlayful()) hitBuddy(ev); else openChat(); });
+  function petSprout() {
+    var lines = U("petLines"); if (!Array.isArray(lines)) lines = UI.en.petLines;
+    say(lines[Math.floor(Math.random() * lines.length)]);
+    mood("happy", true); moodHold = true; clearTimeout(petSprout.t); petSprout.t = setTimeout(function () { moodHold = false; render(); }, 2500);
+    if (!reduce && !roaming && !atHome) { roaming = true; hop(2, 14).then(function () { roaming = false; }); }
+  }
+  $("pal").addEventListener("click", function (ev) { ev.stopPropagation(); petSprout(); });
+  $("aisign").addEventListener("click", function (ev) { ev.stopPropagation(); var s = $("aisign"); s.classList.remove("wiggle"); void s.offsetWidth; s.classList.add("wiggle"); openChat(); });
 
   // ---------- effects ----------
   var cv = $("fx"), cx = cv.getContext("2d"), parts = [], raf = 0;
