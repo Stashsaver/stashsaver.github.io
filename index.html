@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261201121037">
+<meta name="stash-version" content="20261201122343">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -351,7 +351,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
         <label><span data-i18n="name">Your name</span><input id="s-name" maxlength="24" placeholder="e.g. Alex" autocomplete="given-name"></label>
         <label><span data-i18n="buddy">Your buddy's name</span><input id="s-buddy" maxlength="16" placeholder="V"></label>
         <label><span data-i18n="lang">Language</span><select id="s-lang"></select><small class="muted" id="lang-note"></small></label>
-        <label hidden><span data-i18n="voice">Voice</span><select id="s-voice"></select></label>
+        <label><span data-i18n="voice">Voice</span><select id="s-gender"><option value="m" data-i18n="male">👨 Male</option><option value="f" data-i18n="female">👩 Female</option></select></label>
+        <label hidden><span>Device voice</span><select id="s-voice"></select></label>
         <label hidden><span data-i18n="style">Voice style</span><select id="s-style"><option value="natural" data-i18n="natural">Natural</option><option value="deep" data-i18n="deep">Deep</option><option value="playful" data-i18n="playful">Playful</option></select></label>
         <div hidden style="display:grid;align-content:end"><button type="button" id="voice-test" data-i18n="test">▶ Test voice</button></div>
         <label><span data-i18n="income">Monthly income after tax (€)</span><input id="s-income" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="e.g. 1800"></label>
@@ -772,6 +773,44 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   Object.assign(UI["ar"], { mBabble: "🎵 أصوات V", mVoice: "🗣️ صوت حقيقي", mOff: "🔇 الصوت مغلق" });
   Object.assign(UI["am"], { mBabble: "🎵 የV ድምፆች", mVoice: "🗣️ እውነተኛ ድምፅ", mOff: "🔇 ድምፅ ጠፍቷል" });
   Object.assign(UI["es-419"], { mBabble: UI.es.mBabble, mVoice: UI.es.mVoice, mOff: UI.es.mOff });
+  Object.assign(UI["en"], { gMorning: "Hey {n}! Good morning, how are you this morning?", gAfternoon: "Hey {n}! Good afternoon, how's your day going?", gEvening: "Hey {n}! Good evening, how are you this evening?", gNight: "Hey {n}! Up late? How are you tonight?" });
+  Object.assign(UI["de"], { gMorning: "Hey {n}! Guten Morgen, wie geht's dir heute Morgen?", gAfternoon: "Hey {n}! Guten Tag, wie läuft dein Tag?", gEvening: "Hey {n}! Guten Abend, wie geht's dir heute Abend?", gNight: "Hey {n}! Noch wach? Wie geht's dir heute Nacht?" });
+  Object.assign(UI["fr"], { gMorning: "Salut {n} ! Bonjour, comment ça va ce matin ?", gAfternoon: "Salut {n} ! Bon après-midi, ta journée se passe bien ?", gEvening: "Salut {n} ! Bonsoir, comment ça va ce soir ?", gNight: "Salut {n} ! Encore debout ? Comment ça va cette nuit ?" });
+  Object.assign(UI["es"], { gMorning: "¡Hola {n}! Buenos días, ¿qué tal esta mañana?", gAfternoon: "¡Hola {n}! Buenas tardes, ¿qué tal tu día?", gEvening: "¡Hola {n}! Buenas noches, ¿qué tal esta noche?", gNight: "¡Hola {n}! ¿Sigues despierto? ¿Qué tal esta noche?" });
+  Object.assign(UI["pt-BR"], { gMorning: "Oi {n}! Bom dia, tudo bem nesta manhã?", gAfternoon: "Oi {n}! Boa tarde, como está o seu dia?", gEvening: "Oi {n}! Boa noite, tudo bem nesta noite?", gNight: "Oi {n}! Ainda acordado? Tudo bem?" });
+  Object.assign(UI["it"], { gMorning: "Ciao {n}! Buongiorno, come stai stamattina?", gAfternoon: "Ciao {n}! Buon pomeriggio, come va la giornata?", gEvening: "Ciao {n}! Buonasera, come stai stasera?", gNight: "Ciao {n}! Ancora sveglio? Come stai stanotte?" });
+  Object.assign(UI["nl"], { gMorning: "Hoi {n}! Goedemorgen, hoe gaat het vanochtend?", gAfternoon: "Hoi {n}! Goedemiddag, hoe gaat je dag?", gEvening: "Hoi {n}! Goedenavond, hoe gaat het vanavond?", gNight: "Hoi {n}! Nog wakker? Hoe gaat het vannacht?" });
+  Object.assign(UI["pl"], { gMorning: "Hej {n}! Dzień dobry, jak się masz tego ranka?", gAfternoon: "Hej {n}! Miłego popołudnia, jak mija dzień?", gEvening: "Hej {n}! Dobry wieczór, jak się masz tego wieczoru?", gNight: "Hej {n}! Jeszcze nie śpisz? Jak się masz?" });
+  Object.assign(UI["sv"], { gMorning: "Hej {n}! God morgon, hur mår du i morse?", gAfternoon: "Hej {n}! God eftermiddag, hur går dagen?", gEvening: "Hej {n}! God kväll, hur mår du i kväll?", gNight: "Hej {n}! Fortfarande vaken? Hur mår du i natt?" });
+  Object.assign(UI["tr"], { gMorning: "Selam {n}! Günaydın, bu sabah nasılsın?", gAfternoon: "Selam {n}! İyi öğleden sonralar, günün nasıl geçiyor?", gEvening: "Selam {n}! İyi akşamlar, bu akşam nasılsın?", gNight: "Selam {n}! Hâlâ uyanık mısın? Bu gece nasılsın?" });
+  Object.assign(UI["ru"], { gMorning: "Привет, {n}! Доброе утро, как ты сегодня утром?", gAfternoon: "Привет, {n}! Добрый день, как проходит день?", gEvening: "Привет, {n}! Добрый вечер, как ты сегодня вечером?", gNight: "Привет, {n}! Ещё не спишь? Как ты?" });
+  Object.assign(UI["zh"], { gMorning: "嗨，{n}！早上好，今天早上怎么样？", gAfternoon: "嗨，{n}！下午好，今天过得怎么样？", gEvening: "嗨，{n}！晚上好，今晚怎么样？", gNight: "嗨，{n}！还没睡吗？今晚怎么样？" });
+  Object.assign(UI["ja"], { gMorning: "やあ、{n}！おはよう、今朝の調子はどう？", gAfternoon: "やあ、{n}！こんにちは、今日はどんな感じ？", gEvening: "やあ、{n}！こんばんは、今夜の調子はどう？", gNight: "やあ、{n}！まだ起きてるの？調子はどう？" });
+  Object.assign(UI["ko"], { gMorning: "안녕, {n}! 좋은 아침, 오늘 아침 어때?", gAfternoon: "안녕, {n}! 좋은 오후야, 오늘 하루 어때?", gEvening: "안녕, {n}! 좋은 저녁, 오늘 저녁 어때?", gNight: "안녕, {n}! 아직 안 잤어? 오늘 밤 어때?" });
+  Object.assign(UI["hi"], { gMorning: "हाय {n}! सुप्रभात, आज सुबह कैसे हो?", gAfternoon: "हाय {n}! नमस्ते, आज का दिन कैसा चल रहा है?", gEvening: "हाय {n}! शुभ संध्या, आज शाम कैसे हो?", gNight: "हाय {n}! अभी तक जाग रहे हो? कैसे हो?" });
+  Object.assign(UI["ar"], { gMorning: "مرحبًا {n}! صباح الخير، كيف حالك هذا الصباح؟", gAfternoon: "مرحبًا {n}! طاب يومك، كيف يمضي يومك؟", gEvening: "مرحبًا {n}! مساء الخير، كيف حالك هذا المساء؟", gNight: "مرحبًا {n}! ما زلت مستيقظًا؟ كيف حالك الليلة؟" });
+  Object.assign(UI["am"], { gMorning: "ሰላም {n}! እንደምን አደሩ፣ ዛሬ ጠዋት እንዴት ነዎት?", gAfternoon: "ሰላም {n}! እንደምን ዋሉ፣ ቀኑ እንዴት እያለፈ ነው?", gEvening: "ሰላም {n}! እንደምን አመሹ፣ ዛሬ ምሽት እንዴት ነዎት?", gNight: "ሰላም {n}! እስካሁን አልተኙም? እንዴት ነዎት?" });
+  Object.assign(UI["es-419"], { gMorning: UI.es.gMorning, gAfternoon: UI.es.gAfternoon, gEvening: UI.es.gEvening, gNight: UI.es.gNight });
+  Object.assign(UI["en"], { male: "👨 Male", female: "👩 Female" });
+  Object.assign(UI["de"], { male: "👨 Männlich", female: "👩 Weiblich" });
+  Object.assign(UI["fr"], { male: "👨 Homme", female: "👩 Femme" });
+  Object.assign(UI["es"], { male: "👨 Hombre", female: "👩 Mujer" });
+  Object.assign(UI["pt-BR"], { male: "👨 Masculina", female: "👩 Feminina" });
+  Object.assign(UI["it"], { male: "👨 Maschile", female: "👩 Femminile" });
+  Object.assign(UI["nl"], { male: "👨 Man", female: "👩 Vrouw" });
+  Object.assign(UI["pl"], { male: "👨 Męski", female: "👩 Żeński" });
+  Object.assign(UI["sv"], { male: "👨 Man", female: "👩 Kvinna" });
+  Object.assign(UI["tr"], { male: "👨 Erkek", female: "👩 Kadın" });
+  Object.assign(UI["ru"], { male: "👨 Мужской", female: "👩 Женский" });
+  Object.assign(UI["zh"], { male: "👨 男声", female: "👩 女声" });
+  Object.assign(UI["ja"], { male: "👨 男性", female: "👩 女性" });
+  Object.assign(UI["ko"], { male: "👨 남성", female: "👩 여성" });
+  Object.assign(UI["hi"], { male: "👨 पुरुष", female: "👩 महिला" });
+  Object.assign(UI["ar"], { male: "👨 ذكر", female: "👩 أنثى" });
+  Object.assign(UI["am"], { male: "👨 ወንድ", female: "👩 ሴት" });
+  Object.assign(UI["es-419"], { male: UI.es.male, female: UI.es.female });
+  function partOfDay() { var h = new Date().getHours(); return h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "afternoon" : h >= 17 && h < 22 ? "evening" : "night"; }
+  function greeting(name) { var k = { morning: "gMorning", afternoon: "gAfternoon", evening: "gEvening", night: "gNight" }[partOfDay()], s = U(k); return name ? s.split("{n}").join(name) : s.replace(/[,，、،]?\s*\{n\}/, ""); }
   Object.assign(UI["es-419"], { scan: UI.es.scan, photo: "📷 Agregar foto", reading: UI.es.reading, found: "Encontré {a}. Revísalo y toca Agregar.", notFound: UI.es.notFound, webOnly: UI.es.webOnly });
 
   function U(key, vars) {
@@ -794,7 +833,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   }
 
   // ---------- voice ----------
-  var voiceMode = (function () { try { var m = localStorage.getItem("stash-voice-mode"); if (m) return m; return localStorage.getItem("stash-sound") === "off" ? "off" : "babble"; } catch (e) { return "babble"; } })(), voiceCache = {};
+  var voiceMode = (function () { try { var m = localStorage.getItem("stash-voice-mode") || (localStorage.getItem("stash-sound") === "off" ? "off" : "on"); return m === "off" ? "off" : "on"; } catch (e) { return "on"; } })(), voiceCache = {};
   var soundOn = voiceMode !== "off";
   // cute "V sounds": short pitched blips per syllable, generated on the fly (no files)
   var actx = null;
@@ -853,6 +892,12 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     say(hi + " 👋"); speak(hi, code); voicePreview = {};
   }
   $("voice-test").addEventListener("click", testVoice);
+  $("s-gender").addEventListener("change", function () {
+    try { localStorage.setItem("stash-gender", $("s-gender").value); } catch (e) {}
+    if (store.settings) store.settings = Object.assign({}, store.settings, { voiceGender: $("s-gender").value });
+    var hi = greeting((store.settings && store.settings.name) || "");
+    say(hi + " 👋"); speak(hi, null, ["greet-" + partOfDay() + (String((store.settings && store.settings.name) || "").toLowerCase() === "nati" ? "-nati" : "")]);
+  });
   function langBtn() { var c = langCode(); $("btn-lang").textContent = (FLAGS[c] || "🌐") + " " + c.split("-")[0].toUpperCase(); }
   function openLangs() {
     var g = $("langgrid"), cur = langCode(), chosen = (store.settings && store.settings.lang) || savedLang();
@@ -885,9 +930,32 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   $("s-voice").addEventListener("change", testVoice);
   $("s-style").addEventListener("change", testVoice);
   function talking(on) { document.querySelectorAll("svg.pal:not(.mini)").forEach(function (s) { s.classList.toggle("talk", on); }); }
-  function speak(text, force) {
+  // recorded human voice lines (English), played through Web Audio so they also work after the first tap
+  var clipBuf = {};
+  function voiceGender() { var g = (store && store.settings && store.settings.voiceGender) || (function () { try { return localStorage.getItem("stash-gender"); } catch (e) { return null; } })(); return g === "f" ? "f" : "m"; }
+  function loadClip(name) {
+    var key = voiceGender() + "/" + name;
+    if (clipBuf[key]) return clipBuf[key];
+    var ctx = audio();
+    clipBuf[key] = !ctx || !window.fetch ? Promise.reject() : fetch("voice/" + key + ".mp3").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); });
+    clipBuf[key].catch(function () { delete clipBuf[key]; });
+    return clipBuf[key];
+  }
+  function playClips(keys, fallback) {
+    var ctx = audio(); if (!ctx) { fallback(); return; }
+    Promise.all(keys.map(loadClip)).then(function (bufs) {
+      var at = ctx.currentTime + 0.02, dur = 0;
+      bufs.forEach(function (b) { var s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(at + dur); dur += b.duration + 0.12; });
+      talking(true); setTimeout(function () { talking(false); }, dur * 1000);
+    }).catch(fallback);
+  }
+  function speak(text, force, clips) {
     if (voiceMode === "off") return;
-    if (voiceMode === "babble") { babble(text); return; }
+    var lang = String(force || langCode()).split("-")[0];
+    if (clips && lang === "en") { playClips([].concat(clips), function () { tts(text, force); }); return; }
+    tts(text, force);
+  }
+  function tts(text, force) {
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { babble(text); return; }
     try {
       var clean = String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, "").trim();
@@ -905,14 +973,14 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       speechSynthesis.speak(u);
     } catch (e) { talking(false); }
   }
-  function soundBtn() { $("btn-sound").textContent = voiceMode === "babble" ? "🎵" : voiceMode === "voice" ? "🗣️" : "🔇"; $("btn-sound").setAttribute("aria-label", U(voiceMode === "babble" ? "mBabble" : voiceMode === "voice" ? "mVoice" : "mOff")); }
+  function soundBtn() { $("btn-sound").textContent = voiceMode === "off" ? "🔇" : "🔊"; $("btn-sound").setAttribute("aria-label", U(voiceMode === "off" ? "mOff" : "mVoice")); }
   soundBtn();
   $("btn-sound").addEventListener("click", function () {
-    voiceMode = voiceMode === "babble" ? "voice" : voiceMode === "voice" ? "off" : "babble"; soundOn = voiceMode !== "off";
+    voiceMode = voiceMode === "off" ? "on" : "off"; soundOn = voiceMode !== "off";
     try { localStorage.setItem("stash-voice-mode", voiceMode); } catch (e) {}
     if (window.speechSynthesis) speechSynthesis.cancel();
-    soundBtn(); toast(U(voiceMode === "babble" ? "mBabble" : voiceMode === "voice" ? "mVoice" : "mOff"));
-    if (voiceMode !== "off") speak(T("sound"));
+    soundBtn(); toast(U(voiceMode === "off" ? "mOff" : "mVoice"));
+    if (voiceMode !== "off") speak(T("sound"), null, "sound");
   });
   var hits = 0, healT = 0;
   function hitBuddy(ev) {
@@ -923,7 +991,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     setTimeout(function () { p.classList.remove("hit"); }, 430);
     p.classList.toggle("b1", hits >= 2); p.classList.toggle("b2", hits >= 4); p.classList.toggle("b3", hits >= 6);
     var ow = T("ow"), line = hits >= 6 ? T("bandaid") + " 🩹" : ow[(hits - 1) % ow.length];
-    say(line); speak(line);
+    say(line); speak(line, null, hits >= 6 ? "bandaid" : "ow-" + ((hits - 1) % 5));
     burst(ev && ev.clientX ? ev.clientX : innerWidth / 2, ev && ev.clientY ? ev.clientY : 200, "star");
     healT = setTimeout(heal, hits >= 2 ? 3200 : 1400);
   }
@@ -931,12 +999,12 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var p = $("pal");
     if (hits < 2) { hits = 0; moodHold = false; render(); return; }
     var r = p.getBoundingClientRect();
-    p.classList.add("healing"); say(T("healing") + " ✨"); speak(T("healing"));
+    p.classList.add("healing"); say(T("healing") + " ✨"); speak(T("healing"), null, "healing");
     burst(r.left + r.width / 2, r.top + r.height * .55, "heal");
     setTimeout(function () { p.classList.remove("b1", "b2", "b3"); }, 450);
     setTimeout(function () {
       p.classList.remove("healing"); hits = 0;
-      mood("happy", true); say(T("healed") + " 😅"); speak(T("healed"));
+      mood("happy", true); say(T("healed") + " 😅"); speak(T("healed"), null, "healed");
       setTimeout(function () { moodHold = false; render(); }, 2600);
     }, 1200);
   }
@@ -1202,7 +1270,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       b.appendChild(el("span", "em", o.em)); b.appendChild(el("span", null, open ? o.name : "🔒 Lv " + (o.lv + 1)));
       b.addEventListener("click", function () {
         if (!open) return;
-        applyOutfit(o, crowned); dance(2200); say(T("outfit") + " " + o.em); speak(T("outfit"));
+        applyOutfit(o, crowned); dance(2200); say(T("outfit") + " " + o.em); speak(T("outfit"), null, "outfit");
         S.saveSettings(Object.assign({}, store.settings, { outfit: o.id })).catch(function () {});
       });
       ox.appendChild(b);
@@ -1275,7 +1343,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     partyOpen = true;
     $("party-emoji").textContent = emoji; $("party-title").textContent = title; $("party-text").textContent = text; $("party-unlock").textContent = unlock;
     $("party").hidden = false; $("party").classList.remove("out");
-    speak(/crushed/i.test(title) ? T("goal") : T("level"));
+    speak(/crushed/i.test(title) ? T("goal") : T("level"), null, /crushed/i.test(title) ? "goal" : "level");
     $("party-share").onclick = function () { shareCard(shareText); };
     mood("happy", true); dance(4000);
     var n = 0; (function rain() { if (n++ < 5 && !$("party").hidden) { burst(innerWidth * (.2 + Math.random() * .6), innerHeight * .3, "save"); setTimeout(rain, 380); } })();
@@ -1325,8 +1393,9 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var closed = false;
     var close = function () {
       if (closed) return; closed = true; audio();
-      var hi = nm ? T("hello", { n: nm, b: buddyName() }) : T("helloAnon", { b: buddyName() });
-      speak(hi); say(hi + " 👋"); moodHold = true; setTimeout(function () { moodHold = false; render(); }, 3500);
+      var hi = greeting(nm), intro = buddyName() === "V" ? U("imBuddy", { b: "V" }) : "";
+      var clips = ["greet-" + partOfDay() + (String(nm).toLowerCase() === "nati" ? "-nati" : "")].concat(buddyName() === "V" ? ["im-v"] : []);
+      speak(hi + (intro ? " " + intro : ""), null, clips); say(hi); moodHold = true; setTimeout(function () { moodHold = false; render(); }, 3500);
       setTimeout(roam, 1500);
       $("hello").classList.add("out");
       setTimeout(function () { $("hello").hidden = true; if (partyQueue) { var q = partyQueue; partyQueue = null; party.apply(null, q); } }, 520);
@@ -1590,7 +1659,6 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     setTimeout(function () {
       chatAdd("v", r[0]);
       mood(r[1] === "sad" ? "sad" : "happy", r[1] === "happy"); say(r[0].split("\n")[0]);
-      speak(r[0].split("\n")[0]);
       moodHold = true; clearTimeout(chatReply.t); chatReply.t = setTimeout(function () { moodHold = false; render(); }, 6000);
     }, 380);
   }
@@ -1658,8 +1726,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       viewPeriod = periodOf(body.date);
       var box = $("pal").getBoundingClientRect();
       moodHold = true; setTimeout(function () { moodHold = false; render(); }, 3500);
-      if (sheetType === "saving" || sheetType === "income") { mood("happy", true); dance(3200); say((sheetType === "saving" ? T("saved") : T("income")) + " +" + fmt(amt) + (sheetType === "saving" ? " 🎉" : " 💸")); speak(sheetType === "saving" ? T("saved") : T("income")); burst(box.left + box.width / 2, box.top + box.height / 2, "save"); }
-      else { mood("sad"); say(T("spent") + " −" + fmt(amt) + " 😢"); speak(T("spent")); burst(box.left + box.width / 2, box.top + box.height * .6, "tear"); }
+      if (sheetType === "saving" || sheetType === "income") { mood("happy", true); dance(3200); say((sheetType === "saving" ? T("saved") : T("income")) + " +" + fmt(amt) + (sheetType === "saving" ? " 🎉" : " 💸")); speak(sheetType === "saving" ? T("saved") : T("income"), null, sheetType === "saving" ? "saved" : "income"); burst(box.left + box.width / 2, box.top + box.height / 2, "save"); }
+      else { mood("sad"); say(T("spent") + " −" + fmt(amt) + " 😢"); speak(T("spent"), null, "spent"); burst(box.left + box.width / 2, box.top + box.height * .6, "tear"); }
       render();
     }).catch(function () {}).then(function () { $("a-submit").disabled = false; });
   });
@@ -1683,7 +1751,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("setup-title").textContent = U(editing ? "settings" : "setup");
     $("setup-cancel").hidden = !editing;
     if (editing || wasHidden) {
-      $("s-name").value = st.name || ""; $("s-buddy").value = st.buddy || ""; fillLangs(st.lang || savedLang() || "auto"); fillVoices(st.voiceName || ""); $("s-style").value = st.voiceStyle || "natural"; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
+      $("s-name").value = st.name || ""; $("s-buddy").value = st.buddy || ""; fillLangs(st.lang || savedLang() || "auto"); $("s-gender").value = st.voiceGender || voiceGender(); fillVoices(st.voiceName || ""); $("s-style").value = st.voiceStyle || "natural"; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
       $("s-startdate").value = st.startDate || todayStr(); $("s-cash").value = st.startCash || "";
       $("s-start").value = st.startSaved || ""; $("s-goal").value = st.goal || ""; $("s-goalname").value = st.goalName || "";
       $("bills").textContent = ""; (st.bills || []).forEach(billRow); if (!(st.bills || []).length) { billRow({ name: "Rent" }); billRow({ name: "Food" }); }
@@ -1707,7 +1775,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     ev.preventDefault();
     var old = store.settings || {}, pd = Math.min(31, Math.max(1, Math.round(Number($("s-payday").value) || 1)));
     var sd = $("s-startdate").value || todayStr(), cash = Math.round((Number($("s-cash").value) || 0) * 100) / 100;
-    var doc = { name: $("s-name").value.trim(), buddy: $("s-buddy").value.trim(), lang: $("s-lang").value === "auto" ? "" : $("s-lang").value, voiceName: $("s-voice").value, voiceStyle: $("s-style").value, income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
+    var doc = { name: $("s-name").value.trim(), buddy: $("s-buddy").value.trim(), lang: $("s-lang").value === "auto" ? "" : $("s-lang").value, voiceName: $("s-voice").value, voiceStyle: $("s-style").value, voiceGender: $("s-gender").value, income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
     document.querySelectorAll("#bills .bill").forEach(function (r) { var n = r.querySelector(".b-name").value.trim(), a = Number(r.querySelector(".b-amt").value) || 0; if (n && a > 0) doc.bills.push({ name: n, amount: Math.round(a * 100) / 100 }); });
     try { if (doc.lang) localStorage.setItem("stash-lang", doc.lang); else localStorage.removeItem("stash-lang"); } catch (e) {}
     var hadStart = store.entries.some(function (e) { return e.id === "auto-start"; });
