@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261201134650">
+<meta name="stash-version" content="20261201140834">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1855,13 +1855,23 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
   // ---------- small talk + money knowledge (EN + DE, others fall back to EN) ----------
   var TALK = {
     en: {
+      compare: ["This pay period you've spent {now} so far. Last period you spent {prev} in total. {verdict}"],
+      cmpBetter: "You're spending less than last time. Nice 👏", cmpWorse: "You're already above last period, so take it easy until payday 👀", cmpNone: "There's no earlier period to compare with yet.",
+      biggest: ["Your biggest expense this period: {amt} for {what} on {date}."], biggestNone: ["No expenses this period yet 👏"],
+      forecast: ["At your current pace ({pace} a day), you'll end this period with about {proj}. {verdict}"],
+      fcGood: "You're on track 💚", fcTight: "That's tight. Try to slow down a little.", fcBad: "That would put you over budget. Cutting back to {safe} a day keeps you safe.",
+      whatif: ["If you save {x} a month, you'll reach your goal of {goal} in about {m} months ({d}). Right now you're saving about {cur} a month."], whatifNoGoal: ["If you save {x} a month, that's {y} in a year and {y5} in 5 years 🌱 Set a goal in Settings and I'll tell you exactly when you'll reach it."],
+      cut: ["Your biggest category this period is {cat} with {amt}. Cutting it by 20% saves you about {save} a month, or {year} a year."], cutNone: ["You haven't spent much this period, so there's nothing to cut yet 👏 Check your bills too: {bills} a month."],
+      bills: ["Your monthly bills ({n}): {list}. Total: {total}, that's {p}% of your income."], billsNone: ["You haven't added any bills yet. Add them in Settings."],
+      rate: ["You're saving about {cur} a month, that's {p}% of your income. {verdict}"], rateGood: "That's great, 20% or more is a strong savings rate 💪", rateOk: "A good target is 20%. Try moving {gap} more to savings on payday.",
+      income: ["Your monthly income is {income}. After bills ({bills}) you have {free} for spending and saving."],
       hello: ["Hey {n}! 👋 How's your day going?", "Hi {n}! Good to see you. What's on your mind?", "Hey hey {n}! Want to check your money or just chat?"],
       howru: ["I'm good, thanks for asking! 😊 Your money is {mood}. How are you?", "Doing great! Watching your stash grow 🌱 How about you?"],
       fine: ["Love to hear that! 💚 Anything I can help with: budget, a purchase, your goal?", "Nice! Want a quick look at where your money stands?"],
       down: ["I'm sorry you're feeling that way 💚 Money stress is really common. Let's take it one step at a time. Right now you have {left} left until {end}. Want me to make a simple plan?", "That sounds hard. You're not alone. Small steps count: even €2 a day is €60 a month. Want a tip to save a bit more?"],
       thanks: ["Anytime! 💚", "You're welcome! I'm always here.", "Happy to help, {n}! 🌱"],
       bye: ["See you later {n}! Keep stacking 💚", "Bye! I'll keep an eye on your money 👀"],
-      who: ["I'm {b}, your money assistant 🌱 I can tell you what you have left, if you can afford something, where your money goes, how fast you'll reach your goal, and I can explain money stuff like emergency funds, debt or investing. Just ask!"],
+      who: ["I'm {b}, your money assistant 🌱 I can tell you what you have left, if you can afford something, where your money goes, how fast you'll reach your goal, compare this month with last month, forecast if you'll make it to payday, find where to cut back, run \"what if I save 100 a month?\" and explain money stuff like emergency funds, debt or investing. Just ask!"],
       joke: ["Why did the coin stay home? It didn't want to be spent 🪙😄", "I tried saving money by not buying a wallet. Now my money's everywhere 😅", "My favorite exercise? Running the numbers 🏃📊", "Money talks. Mine just says goodbye 👋😂"],
       left: ["You have {left} left until {end}. That's about {perday} a day if you spend it evenly."],
       saved: ["You've saved {saved} in total so far 💚 {goalline}"],
@@ -1885,6 +1895,16 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
       goalHas: "Your goal is {goal}, you're {p}% there.", goalNo: "Set a goal in Settings and I'll track it for you."
     },
     de: {
+      compare: ["In diesem Zeitraum hast du bisher {now} ausgegeben. Im letzten Zeitraum waren es insgesamt {prev}. {verdict}"],
+      cmpBetter: "Du gibst weniger aus als letztes Mal. Stark 👏", cmpWorse: "Du liegst schon über dem letzten Zeitraum, also bis zum Zahltag etwas ruhiger 👀", cmpNone: "Es gibt noch keinen früheren Zeitraum zum Vergleichen.",
+      biggest: ["Deine größte Ausgabe in diesem Zeitraum: {amt} für {what} am {date}."], biggestNone: ["Noch keine Ausgaben in diesem Zeitraum 👏"],
+      forecast: ["Bei deinem aktuellen Tempo ({pace} pro Tag) hast du am Ende des Zeitraums etwa {proj} übrig. {verdict}"],
+      fcGood: "Du bist auf Kurs 💚", fcTight: "Das wird knapp. Versuch etwas langsamer zu machen.", fcBad: "Damit wärst du über dem Budget. Mit {safe} pro Tag bleibst du sicher.",
+      whatif: ["Wenn du {x} im Monat sparst, erreichst du dein Ziel von {goal} in etwa {m} Monaten ({d}). Gerade sparst du etwa {cur} im Monat."], whatifNoGoal: ["Wenn du {x} im Monat sparst, sind das {y} im Jahr und {y5} in 5 Jahren 🌱 Leg ein Ziel in den Einstellungen fest, dann sage ich dir genau, wann du es erreichst."],
+      cut: ["Deine größte Kategorie in diesem Zeitraum ist {cat} mit {amt}. 20 % weniger spart dir etwa {save} im Monat, also {year} im Jahr."], cutNone: ["Du hast in diesem Zeitraum wenig ausgegeben, da gibt es nichts zu kürzen 👏 Schau auch auf deine Rechnungen: {bills} im Monat."],
+      bills: ["Deine monatlichen Rechnungen ({n}): {list}. Gesamt: {total}, das sind {p} % deines Einkommens."], billsNone: ["Du hast noch keine Rechnungen eingetragen. Füg sie in den Einstellungen hinzu."],
+      rate: ["Du sparst etwa {cur} im Monat, das sind {p} % deines Einkommens. {verdict}"], rateGood: "Super, 20 % oder mehr ist eine starke Sparquote 💪", rateOk: "Ein gutes Ziel sind 20 %. Leg am Zahltag {gap} mehr zur Seite.",
+      income: ["Dein monatliches Einkommen ist {income}. Nach Rechnungen ({bills}) hast du {free} zum Ausgeben und Sparen."],
       hello: ["Hey {n}! 👋 Wie läuft dein Tag?", "Hi {n}! Schön, dich zu sehen. Was liegt an?", "Hey {n}! Willst du dein Geld checken oder einfach quatschen?"],
       howru: ["Mir geht's gut, danke! 😊 Dein Geld sieht {mood} aus. Und dir?", "Super! Ich schaue deinem Erspartem beim Wachsen zu 🌱 Und dir?"],
       fine: ["Schön zu hören! 💚 Kann ich dir helfen: Budget, ein Kauf, dein Ziel?", "Nice! Soll ich dir zeigen, wie es um dein Geld steht?"],
@@ -1916,6 +1936,14 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
     }
   };
   var TALKRX = [
+    ["whatif", /(what if|if i save|wenn ich .*spar|falls ich .*spar|save \d+ (a|per|every) month|\d+ (a|per|im|pro) mon)/i],
+    ["compare", /(last month|last period|compared|vergleich|letzten monat|letzter monat|how am i doing|wie mache ich mich|wie läuft'?s)/i],
+    ["biggest", /(biggest|largest|most expensive|größte|teuerste|höchste ausgabe)/i],
+    ["forecast", /(forecast|on track|make it to payday|end of (the )?month|prognose|auf kurs|reicht (es|das|mein geld)|will i (have|make)|schaffe ich)/i],
+    ["cut", /(where can i (cut|save)|cut back|spend less|weniger ausgeben|wo kann ich sparen|kürzen)/i],
+    ["bills", /(my bills|list .*bills|what are my bills|fixed costs|meine rechnungen|fixkosten)/i],
+    ["rate", /(savings rate|saving rate|sparquote|how much do i save|wie viel spare ich)/i],
+    ["income", /(my income|how much do i earn|what do i earn|mein einkommen|was verdiene ich|wie viel verdiene ich)/i],
     ["thanks", /^(thanks|thank you|thx|ty|danke|dankeschön|merci|gracias|obrigad|grazie|dank je|dzięki|tack|teşekkür|спасибо|谢谢|ありがとう|고마워|감사|धन्यवाद|شكرا|አመሰግናለሁ)/i],
     ["bye", /^(bye|goodbye|see you|later|ciao|tschüss|tschau|bis später|bis dann|adiós|au revoir|tchau)/i],
     ["howru", /(how are you|how r u|how's it going|hows it going|what's up|whats up|sup\b|wie geht'?s|wie geht es dir|na du|ça va|como estás|cómo estás|tudo bem|come stai)/i],
@@ -1956,6 +1984,54 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
       em: fmt(Math.round(d.bills * 3)), small: fmt(Math.max(20, Math.round(d.income * 0.05))), n50: fmt(Math.round(d.income * .5)), n30: fmt(Math.round(d.income * .3)), n20: fmt(Math.round(d.income * .2)), r35: fmt(Math.round(d.income * .35)),
       mood: d.left < 0 ? TK("moodBad") : d.left < d.income * 0.1 ? TK("moodOk") : TK("moodGood") };
     o.goalline = goal ? fillT(TK("goalHas"), { goal: st.goalName || fmt(goal), p: Math.min(100, Math.round(Math.max(0, t) / goal * 100)) }) : TK("goalNo");
+    var exp = function (k) { var s = 0; store.entries.forEach(function (e) { if (e.type === "expense" && !e.auto && !/^auto-/.test(String(e.id || "")) && periodOf(e.date) === k) s += Number(e.amount) || 0; }); return Math.round(s * 100) / 100; };
+    var nowSpent = exp(d.cp), daysIn = Math.max(7, Math.round((toDate(todayStr()) - toDate(periodStart(d.cp))) / 86400000) + 1);
+    if (key === "compare") {
+      var pk = addMonths(d.cp, -1), prev = exp(pk), had = store.entries.some(function (e) { return periodOf(e.date) === pk; });
+      lastTalk = key;
+      if (!had) return [fillT(pick(TK("compare")), { now: fmt(nowSpent), prev: fmt(0), verdict: "" }).split(". ")[0] + ". " + TK("cmpNone"), "ok"];
+      return [fillT(pick(TK("compare")), { now: fmt(nowSpent), prev: fmt(prev), verdict: TK(nowSpent <= prev ? "cmpBetter" : "cmpWorse") }), nowSpent <= prev ? "happy" : "ok"];
+    }
+    if (key === "biggest") {
+      var big = null; store.entries.forEach(function (e) { if (e.type === "expense" && !/^auto-/.test(String(e.id || "")) && periodOf(e.date) === d.cp && (!big || Number(e.amount) > Number(big.amount))) big = e; });
+      lastTalk = key;
+      if (!big) return [pick(TK("biggestNone")), "happy"];
+      return [fillT(pick(TK("biggest")), { amt: fmt(Number(big.amount)), what: big.note || (CATKEY[big.category] ? U(CATKEY[big.category]) : big.category || "?"), date: nice(big.date, { day: "numeric", month: "short" }) }), "ok"];
+    }
+    if (key === "forecast") {
+      var pace = nowSpent / daysIn, proj = Math.round(d.left - pace * Math.max(0, days - 1)), safe = Math.max(0, Math.floor(d.left / days));
+      lastTalk = key;
+      var vk = proj >= d.income * 0.1 ? "fcGood" : proj >= 0 ? "fcTight" : "fcBad";
+      return [fillT(pick(TK("forecast")), { pace: fmt(Math.round(pace)), proj: fmt(proj), verdict: fillT(TK(vk), { safe: fmt(safe) }) }), vk === "fcBad" ? "sad" : vk === "fcTight" ? "ok" : "happy"];
+    }
+    if (key === "whatif") {
+      var xm = (String(txt).match(/(\d+(?:[.,]\d{1,2})?)/) || [])[1]; var x = xm ? parseFloat(xm.replace(",", ".")) : 0;
+      lastTalk = key;
+      if (!(x > 0)) return [TK("fallback")[0], "ok"];
+      if (!goal) return [fillT(pick(TK("whatifNoGoal")), { x: fmt(x), y: fmt(x * 12), y5: fmt(x * 60) }), "happy"];
+      var rem = Math.max(0, goal - t), mths = Math.max(1, Math.ceil(rem / x)), when = new Date(); when.setMonth(when.getMonth() + mths);
+      return [fillT(pick(TK("whatif")), { x: fmt(x), goal: st.goalName || fmt(goal), m: mths, d: when.toLocaleDateString(locale(), { month: "long", year: "numeric" }), cur: fmt(Math.max(0, Math.round(d.monthly))) }), "happy"];
+    }
+    if (key === "cut") {
+      var sums = {}; store.entries.forEach(function (e) { if (e.type === "expense" && !/^auto-/.test(String(e.id || "")) && periodOf(e.date) === d.cp) { var c = e.category || "Other"; sums[c] = (sums[c] || 0) + (Number(e.amount) || 0); } });
+      var topc = Object.keys(sums).sort(function (a, b) { return sums[b] - sums[a]; })[0];
+      lastTalk = key;
+      if (!topc || sums[topc] < 20) return [fillT(pick(TK("cutNone")), { bills: fmt(d.bills) }), "happy"];
+      var sv = Math.round(sums[topc] * 0.2);
+      return [fillT(pick(TK("cut")), { cat: CATKEY[topc] ? U(CATKEY[topc]) : topc, amt: fmt(Math.round(sums[topc])), save: fmt(sv), year: fmt(sv * 12) }), "ok"];
+    }
+    if (key === "bills") {
+      var bl = (st.bills || []).filter(function (b) { return Number(b.amount) > 0; });
+      lastTalk = key;
+      if (!bl.length) return [pick(TK("billsNone")), "ok"];
+      return [fillT(pick(TK("bills")), { n: bl.length, list: bl.map(function (b) { return (b.name || "?") + " " + fmt(Number(b.amount)); }).join(", "), total: fmt(d.bills), p: d.income ? Math.round(d.bills / d.income * 100) : 0 }), "ok"];
+    }
+    if (key === "rate") {
+      var cur = Math.max(0, Math.round(d.monthly)), pr2 = d.income ? Math.round(cur / d.income * 100) : 0;
+      lastTalk = key;
+      return [fillT(pick(TK("rate")), { cur: fmt(cur), p: pr2, verdict: fillT(TK(pr2 >= 20 ? "rateGood" : "rateOk"), { gap: fmt(Math.max(0, Math.round(d.income * 0.2 - cur))) }) }), pr2 >= 20 ? "happy" : "ok"];
+    }
+    if (key === "income") { lastTalk = key; return [fillT(pick(TK("income")), { income: fmt(d.income), bills: fmt(d.bills), free: fmt(Math.max(0, d.income - d.bills)) }), "happy"]; }
     if (key === "rent") {
       var rb = (st.bills || []).filter(function (b) { return /rent|miete|loyer|alquiler/i.test(b.name || ""); })[0];
       if (!rb) return [fillT(pick(TK("rent")), o).split(". You pay")[0].split(". Du zahlst")[0] + ".", "ok"];
@@ -1985,7 +2061,7 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
   function detectIntent(txt) {
     var num = (String(txt).match(/(\d+(?:[.,]\d{1,2})?)/) || [])[1];
     for (var i = 0; i < INTENTS.length; i++) if (INTENTS[i][1].test(txt)) return [INTENTS[i][0], num ? parseFloat(num.replace(",", ".")) : 0];
-    if (num && /(50.?30.?20|spen[dt]|ausgegeben|saved|gespart)/i.test(txt)) return ["fallback", 0];
+    if (num && /(50.?30.?20|spen[dt]|ausgegeben|saved|gespart|what if|if i save|wenn ich|a month|per month|im monat|pro monat)/i.test(txt)) return ["fallback", 0];
     if (num) return ["afford", parseFloat(num.replace(",", "."))];
     return [/(afford|leisten|offrir|permitir|comprar|permettere|betalen|stać|råd|alabilir|позвол|买得起|買って|사도|खरीद|شراء|መግዛት)/i.test(txt) ? "afford" : "fallback", 0];
   }
@@ -2000,7 +2076,7 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
       var hasCoach = intent !== "fallback" && intent !== "afford";
       var tk = talkAnswer(raw);
       if (tk && tk[0].charAt(0) === "@") { intent = tk[0].slice(1); tk = null; }
-      var specific = /^(emergency|rule|debt|invest|rent|subs|impulse|saveMore|down|joke|who|thanks|bye)$/.test(lastTalkKey(raw));
+      var specific = /^(emergency|rule|debt|invest|rent|subs|impulse|saveMore|down|joke|who|thanks|bye|whatif|compare|biggest|forecast|cut|bills|rate|income)$/.test(lastTalkKey(raw));
       if (tk && (!hasCoach || specific)) r = tk; else if (tk && hasCoach) lastTalk = "";
     }
     if (!r && intent === "fallback") { var fb = TK("fallback"); r = [pick(fb), "ok"]; }
@@ -2008,12 +2084,6 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
     chatWaitAmount = intent === "afford" && !(num > 0);
     setTimeout(function () {
       chatAdd("v", r[0]);
-      if (voiceMode !== "off") {
-        var spoken = r[0].replace(/\n+/g, ". ").replace(/[•·→]/g, " ");
-        ttsDone = function () { if (lastByVoice && !$("chat").hidden) setTimeout(listen, 350); };
-        tts(spoken);
-        if (!window.speechSynthesis) ttsDone = null;
-      }
       mood(r[1] === "sad" ? "sad" : "happy", r[1] === "happy"); say(r[0].split("\n")[0]);
       moodHold = true; clearTimeout(chatReply.t); chatReply.t = setTimeout(function () { moodHold = false; render(); }, 6000);
     }, 380);
