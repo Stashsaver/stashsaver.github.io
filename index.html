@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261201200150">
+<meta name="stash-version" content="20261201212237">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -842,7 +842,9 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
   var roamT = 0, roamX = 0, roamZ = 1, roamGen = 0, curAnim = null, atHome = false, lastNap = Date.now();
   function roamPos(x, z, dy) { return "translate(" + Math.round(x) + "px," + (Math.round((1 - z) * -46) + (dy || 0)) + "px) scale(" + z.toFixed(2) + ")"; }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function stageMax() { var r = $("roamer"), stg = $("stage"); return Math.max(0, stg.clientWidth - r.offsetWidth); }
+  function stageMax() { var r = $("roamer"), stg = $("stage"); return Math.max(stageMin(), stg.clientWidth - r.offsetWidth); }
+  // keep Sprout to the right of the AI Assistant sign so it never hides him
+  function stageMin() { var s = $("aisign"); return s ? Math.max(0, s.offsetLeft + s.offsetWidth - 16) : 0; }
   function animR(frames, opt) {
     return new Promise(function (res) {
       var r = $("roamer"); if (!r.animate) { r.style.transform = frames[frames.length - 1].transform; res(); return; }
@@ -855,7 +857,7 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
   }
   function moveTo(x, z, o) {
     o = o || {}; var p = $("pal"), r = $("roamer");
-    x = Math.max(0, Math.min(stageMax(), x)); z = Math.max(0.62, Math.min(1.18, z));
+    x = Math.max(stageMin(), Math.min(stageMax(), x)); z = Math.max(0.62, Math.min(1.18, z));
     var dx = x - roamX, dist = Math.abs(dx) + Math.abs(z - roamZ) * 260; if (dist < 4) return Promise.resolve();
     var dur = o.dur || Math.max(450, dist / (o.speed || 120) * 1000), fr = [{ transform: roamPos(roamX, roamZ) }];
     if (o.arc) fr.push({ transform: roamPos((roamX + x) / 2, Math.max(0.62, Math.min(1.18, (roamZ + z) / 2 + o.arc))), offset: 0.5 });
@@ -892,10 +894,11 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
       return wait(250).then(function () { return moveTo(cx - $("roamer").offsetWidth / 2 + 9, 0.95, { speed: 230, ease: "ease-in" }); }).then(function () {
         if (fall) fall.cancel(); c.hidden = true; return hop(1, 16); }).then(function () { if (Math.random() < 0.5) say("🪙✨"); return wait(600); });
     },
-    sign: function () { var p = $("pal"); return moveTo(70, 0.82, { speed: 130 }).then(function () { p.classList.add("left"); return hop(1, 10); }).then(function () { if (Math.random() < 0.4) say(U("signHint")); return wait(1800); }).then(function () { p.classList.remove("left"); }); },
+    sign: function () { var p = $("pal"); return moveTo(stageMin(), 0.82, { speed: 130 }).then(function () { p.classList.add("left"); return hop(1, 10); }).then(function () { if (Math.random() < 0.4) say(U("signHint")); return wait(1800); }).then(function () { p.classList.remove("left"); }); },
     knock: function () { return moveTo(doorX() - 20, 0.8, { speed: 120 }).then(function () { var h = $("house"); h.classList.add("knock"); return wait(450).then(function () { h.classList.remove("knock"); return wait(500); }); }).then(function () { return B.look(); }); },
     nap: function () { lastNap = Date.now(); return goHome(false).then(function () { return wait(14000 + Math.random() * 16000); }).then(function () { if (atHome) return comeOut(false); }); }
   };
+  (function () { roamX = stageMin(); var r = $("roamer"); if (r) r.style.transform = roamPos(roamX, roamZ); })();
   var W = [["wander", 26], ["zigzag", 12], ["hops", 9], ["look", 11], ["spin", 5], ["bigJump", 6], ["toYou", 7], ["sneak", 6], ["coin", 9], ["knock", 4], ["nap", 5], ["sign", 4]];
   function pickB() { var tot = 0, i; for (i = 0; i < W.length; i++) tot += W[i][1]; var x = Math.random() * tot; for (i = 0; i < W.length; i++) { x -= W[i][1]; if (x <= 0) return W[i][0]; } return "wander"; }
   function goHome(greet) {
@@ -955,7 +958,7 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
   }
   drawHouse();
   $("house").addEventListener("click", function (e) { e.stopPropagation(); houseTap(); });
-  addEventListener("resize", function () { var r = $("roamer"), stg = $("stage"); if (!r || !stg) return; var max = Math.max(0, stg.clientWidth - r.offsetWidth); if (roamX > max) { roamX = max; r.style.transitionDuration = "0s"; r.style.transform = roamPos(max, roamZ); } });
+  addEventListener("resize", function () { var r = $("roamer"), stg = $("stage"); if (!r || !stg) return; var max = Math.max(0, stg.clientWidth - r.offsetWidth); if (roamX > max) { roamX = max; r.style.transitionDuration = "0s"; r.style.transform = roamPos(max, roamZ); } if (roamX < stageMin()) { roamX = stageMin(); r.style.transform = roamPos(roamX, roamZ); } });
   // ---------- V's languages ----------
   var LANGS = {
     en: { label: "English", voice: "en-US", hello: "Hey {n}, how are you? I'm {b}.", helloAnon: "Hey there, how are you? I'm {b}.", ow: ["Ow!", "Hey!", "Ouch!", "That hurt!", "Not the face!"], bandaid: "Okay, I need a band-aid!", healing: "Healing…", healed: "All better! Be nice now.", saved: "Yes! Nice saving!", income: "Nice! Money came in!", spent: "Ouch… money spent.", outfit: "Looking fresh!", level: "Level up!", goal: "Goal crushed!", sound: "Sound on!", stack: "You're stacking 💚", good: "Looking good ✨", keep: "Keep it going 🔥", over: "We're over budget 😢", tight: "Careful, money's getting tight 👀", almost: "Almost time. Let's stack 💚", setup: "Hi! Set me up and let's stack 💚" },
