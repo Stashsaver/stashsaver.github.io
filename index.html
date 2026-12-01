@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261201091203">
+<meta name="stash-version" content="20261201121037">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -155,6 +155,14 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 .pal.mini, .pal.mini * { animation: none !important; transition: none !important; }
 .langsheet { position: fixed; inset: 0; z-index: 50; display: grid; place-items: end center; background: rgba(0,0,0,.78); padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .langsheet-inner { width: 100%; max-width: 520px; max-height: 82vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 12px; }
+.chat-btn { grid-column: 1 / -1; padding: 14px; font-size: 1rem; font-weight: 700; border-radius: 14px; background: linear-gradient(180deg, #0f1a18, #0b1110); border-color: rgba(94,234,212,.35); color: var(--save); }
+.chat-inner { max-height: 88vh; grid-template-rows: auto minmax(0, 1fr) auto auto; height: min(88vh, 720px); }
+.chatlog { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; min-height: 0; }
+.msg { max-width: 85%; padding: 10px 13px; border-radius: 16px; white-space: pre-line; font-size: 0.95rem; line-height: 1.45; overflow-wrap: anywhere; }
+.msg.v { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.msg.me { align-self: flex-end; background: var(--save); color: var(--save-ink); font-weight: 600; border-bottom-right-radius: 6px; }
+#chatchips { max-height: 112px; overflow-y: auto; }
+.chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .camrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .cambtn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px; border: 1px dashed rgba(94,234,212,.45); background: rgba(94,234,212,.06); color: var(--save); font-weight: 700; cursor: pointer; }
 .cambtn:focus-within { outline: 2px solid var(--save); outline-offset: 2px; }
@@ -314,6 +322,14 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <img id="pv-img" alt="" style="width:100%;height:auto;border-radius:12px">
   </div>
 </div>
+<div class="langsheet" id="chat" hidden role="dialog" aria-modal="true" aria-labelledby="chat-title">
+  <div class="langsheet-inner chat-inner">
+    <div class="top"><h2 id="chat-title">💬</h2><button type="button" class="small ghost" id="chat-close" data-i18n="close">Close</button></div>
+    <div class="chatlog" id="chatlog" aria-live="polite"></div>
+    <div class="chips" id="chatchips"></div>
+    <form id="chat-form" class="chat-form"><input id="chat-in" autocomplete="off" maxlength="200" aria-label="Message"><button type="submit" class="primary" id="chat-send">Send</button></form>
+  </div>
+</div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <main>
@@ -387,6 +403,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   <div class="actions">
     <button type="button" class="save-btn" id="btn-save"><span data-i18n="iSaved">＋ I saved</span></button>
     <button type="button" class="spend-btn" id="btn-spend" data-i18n="iSpent">− I spent</button>
+    <button type="button" class="chat-btn" id="btn-chat">💬 Chat with V</button>
   </div>
 
   <!-- add sheet -->
@@ -864,7 +881,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   $("btn-lang").addEventListener("click", openLangs);
   $("lang-close").addEventListener("click", function () { $("langsheet").hidden = true; });
   $("langsheet").addEventListener("click", function (e) { if (e.target === $("langsheet")) $("langsheet").hidden = true; });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("langsheet").hidden = true; $("photoview").hidden = true; } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("langsheet").hidden = true; $("photoview").hidden = true; $("chat").hidden = true; } });
   $("s-voice").addEventListener("change", testVoice);
   $("s-style").addEventListener("change", testVoice);
   function talking(on) { document.querySelectorAll("svg.pal:not(.mini)").forEach(function (s) { s.classList.toggle("talk", on); }); }
@@ -1094,7 +1111,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       } else { countTo(0); $("strip").hidden = true; $("big-label").textContent = U("leftPlain"); $("pending").textContent = U("starts", { d: nice(st.startDate, { day: "numeric", month: "long" }) }); }
     } else { countTo(0); $("strip").hidden = true; $("pending").textContent = ""; }
 
-    $("pal-name").textContent = buddyName(); langBtn(); applyUI();
+    $("pal-name").textContent = buddyName(); langBtn(); applyUI(); $("btn-chat").textContent = C("btn", { b: buddyName() });
     var bm = baseMood();
     if (!$("pal").classList.contains("jump") && !moodHold && Date.now() >= tryUntil) { mood(bm[0]); say(bm[1]); }
 
@@ -1391,6 +1408,219 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   }
   $("pv-close").addEventListener("click", function () { $("photoview").hidden = true; });
   $("photoview").addEventListener("click", function (e) { if (e.target === $("photoview")) $("photoview").hidden = true; });
+
+  // ---------- V's money coach (free, no AI service: answers come from your own numbers) ----------
+  var COACH = {
+    en: { btn: "💬 Chat with {b}", title: "Chat with {b}", hi: "Hi {n}! I'm your money coach 💚 Ask me about your budget, or tap a question below.", q_plan: "Make me a budget plan", q_goal: "When will I reach my goal?", q_afford: "Can I afford something?", q_where: "Where does my money go?", q_day: "How much can I spend per day?", q_tip: "Give me a saving tip", ph: "Ask V… e.g. can I afford 80?", send: "Send",
+      plan: "Here's a simple plan for your {i} a month:\n• Bills: {b} ({bp}%)\n• Save: {s} a month (20%)\n• Food & fun: {w}, about {wk} a week", planHigh: "⚠️ Your bills take {bp}% of your income. Try to get them under 50%. Even cancelling one small subscription helps.",
+      goal: "You need {r} more to reach {g}. Saving about {m} a month, you'll get there around {d} 🎯", goalNone: "You haven't set a goal yet. Add one in Settings, like 1,000 for a trip ✈️", goalDone: "You already reached your goal! 👑 Set a new one in Settings.", goalStuck: "Right now nothing is left at the end of the month, so your goal won't move. Let's cut one expense first 💪",
+      ask: "How much is it? Type a number, like 80.", yes: "Yes 👍 After buying it you'd still have {l} left until {d}.", tight: "You can, but then only {l} is left until {d}. Maybe wait until payday? 🤔", no: "Not right now 😬 You'd be {o} over budget. Saving {w} a week, you can buy it in about {n} weeks.",
+      where: "This period your money went to:\n{list}", whereNone: "No spending yet this period. Nice! 💚", day: "You can spend about {a} per day until {e} and still save 20%.", dayNone: "Nothing is left this period, so try a no-spend day today 💪", fallback: "I'm still learning 🤖 Try a question below, or ask “can I afford 50?”",
+      tips: ["Wait 24 hours before buying anything over 30. Most of the time you won't want it anymore.", "Cook at home 3 extra days a week. That's often 60–100 saved a month.", "Move your savings on payday, before you spend. Saving first always wins.", "Check your subscriptions. Cancel one you haven't used in a month.", "Use cash for going out. When it's gone, the night is over 😄", "Round up: save the difference every time you spend 7.40, put away 2.60."] },
+    de: { btn: "💬 Mit {b} chatten", title: "Chat mit {b}", hi: "Hi {n}! Ich bin dein Geld-Coach 💚 Frag mich zu deinem Budget oder tippe unten auf eine Frage.", q_plan: "Mach mir einen Budgetplan", q_goal: "Wann erreiche ich mein Ziel?", q_afford: "Kann ich mir etwas leisten?", q_where: "Wofür geht mein Geld drauf?", q_day: "Wie viel kann ich pro Tag ausgeben?", q_tip: "Gib mir einen Spartipp", ph: "Frag V… z. B. kann ich mir 80 leisten?", send: "Senden",
+      plan: "Ein einfacher Plan für deine {i} im Monat:\n• Rechnungen: {b} ({bp} %)\n• Sparen: {s} im Monat (20 %)\n• Essen & Spaß: {w}, etwa {wk} pro Woche", planHigh: "⚠️ Deine Rechnungen sind {bp} % deines Einkommens. Versuch, unter 50 % zu kommen. Schon ein gekündigtes Abo hilft.",
+      goal: "Dir fehlen noch {r} bis {g}. Wenn du etwa {m} im Monat sparst, schaffst du es um {d} 🎯", goalNone: "Du hast noch kein Ziel. Leg eins in den Einstellungen an, z. B. 1.000 für eine Reise ✈️", goalDone: "Du hast dein Ziel schon erreicht! 👑 Leg ein neues in den Einstellungen an.", goalStuck: "Gerade bleibt am Monatsende nichts übrig, also bewegt sich dein Ziel nicht. Lass uns zuerst eine Ausgabe streichen 💪",
+      ask: "Wie viel kostet es? Gib eine Zahl ein, z. B. 80.", yes: "Ja 👍 Danach hättest du bis {d} noch {l} übrig.", tight: "Geht, aber dann bleiben bis {d} nur {l}. Vielleicht bis zum Zahltag warten? 🤔", no: "Gerade nicht 😬 Du wärst {o} über dem Budget. Mit {w} pro Woche sparen kannst du es in etwa {n} Wochen kaufen.",
+      where: "In diesem Zeitraum ging dein Geld an:\n{list}", whereNone: "In diesem Zeitraum noch keine Ausgaben. Stark! 💚", day: "Du kannst bis {e} etwa {a} pro Tag ausgeben und trotzdem 20 % sparen.", dayNone: "In diesem Zeitraum ist nichts übrig. Wie wär's heute mit einem Null-Ausgaben-Tag? 💪", fallback: "Ich lerne noch 🤖 Tippe auf eine Frage unten oder frag „kann ich mir 50 leisten?“",
+      tips: ["Warte 24 Stunden, bevor du etwas über 30 kaufst. Meistens willst du es dann nicht mehr.", "Koch 3 Tage mehr pro Woche zu Hause. Das spart oft 60–100 im Monat.", "Leg dein Sparen am Zahltag zur Seite, bevor du ausgibst. Zuerst sparen gewinnt immer.", "Check deine Abos. Kündige eins, das du seit einem Monat nicht genutzt hast.", "Nimm zum Ausgehen Bargeld mit. Wenn es weg ist, ist der Abend vorbei 😄", "Aufrunden: Gibst du 7,40 aus, leg 2,60 zur Seite."] },
+    fr: { btn: "💬 Parler à {b}", title: "Discussion avec {b}", hi: "Salut {n} ! Je suis ton coach argent 💚 Pose-moi une question sur ton budget, ou touche une question ci-dessous.", q_plan: "Fais-moi un budget", q_goal: "Quand vais-je atteindre mon objectif ?", q_afford: "Est-ce que je peux m'offrir quelque chose ?", q_where: "Où part mon argent ?", q_day: "Combien puis-je dépenser par jour ?", q_tip: "Donne-moi une astuce d'épargne", ph: "Demande à V… ex. je peux m'offrir 80 ?", send: "Envoyer",
+      plan: "Un plan simple pour tes {i} par mois :\n• Factures : {b} ({bp} %)\n• Épargne : {s} par mois (20 %)\n• Courses & loisirs : {w}, environ {wk} par semaine", planHigh: "⚠️ Tes factures prennent {bp} % de tes revenus. Essaie de passer sous 50 %. Résilier un petit abonnement aide déjà.",
+      goal: "Il te manque {r} pour atteindre {g}. En épargnant environ {m} par mois, tu y seras vers {d} 🎯", goalNone: "Tu n'as pas encore d'objectif. Ajoute-en un dans les Réglages, par ex. 1 000 pour un voyage ✈️", goalDone: "Tu as déjà atteint ton objectif ! 👑 Fixe-en un nouveau dans les Réglages.", goalStuck: "Pour l'instant il ne reste rien en fin de mois, donc ton objectif n'avance pas. Coupons d'abord une dépense 💪",
+      ask: "Ça coûte combien ? Tape un nombre, par ex. 80.", yes: "Oui 👍 Après l'achat, il te resterait {l} jusqu'au {d}.", tight: "C'est possible, mais il ne resterait que {l} jusqu'au {d}. Peut-être attendre la paie ? 🤔", no: "Pas maintenant 😬 Tu dépasserais le budget de {o}. En épargnant {w} par semaine, tu pourras l'acheter dans environ {n} semaines.",
+      where: "Sur cette période, ton argent est parti dans :\n{list}", whereNone: "Aucune dépense sur cette période. Bravo ! 💚", day: "Tu peux dépenser environ {a} par jour jusqu'au {e} tout en épargnant 20 %.", dayNone: "Il ne reste rien sur cette période. Et si aujourd'hui c'était une journée sans dépense ? 💪", fallback: "J'apprends encore 🤖 Touche une question ci-dessous ou demande « je peux m'offrir 50 ? »",
+      tips: ["Attends 24 heures avant tout achat de plus de 30. Souvent, l'envie passe.", "Cuisine à la maison 3 jours de plus par semaine. Souvent 60 à 100 d'économisés par mois.", "Mets ton épargne de côté le jour de paie, avant de dépenser.", "Vérifie tes abonnements. Résilie celui que tu n'as pas utilisé depuis un mois.", "Sors avec du liquide. Quand il n'y en a plus, la soirée est finie 😄", "Arrondis : pour une dépense de 7,40, mets 2,60 de côté."] },
+    es: { btn: "💬 Habla con {b}", title: "Chat con {b}", hi: "¡Hola {n}! Soy tu coach de dinero 💚 Pregúntame sobre tu presupuesto o toca una pregunta abajo.", q_plan: "Hazme un presupuesto", q_goal: "¿Cuándo llegaré a mi meta?", q_afford: "¿Puedo permitirme algo?", q_where: "¿En qué se me va el dinero?", q_day: "¿Cuánto puedo gastar al día?", q_tip: "Dame un consejo de ahorro", ph: "Pregunta a V… ej. ¿puedo gastar 80?", send: "Enviar",
+      plan: "Un plan sencillo para tus {i} al mes:\n• Facturas: {b} ({bp} %)\n• Ahorro: {s} al mes (20 %)\n• Comida y ocio: {w}, unos {wk} a la semana", planHigh: "⚠️ Tus facturas son el {bp} % de tus ingresos. Intenta bajar del 50 %. Cancelar una suscripción pequeña ya ayuda.",
+      goal: "Te faltan {r} para llegar a {g}. Ahorrando unos {m} al mes, lo lograrás hacia {d} 🎯", goalNone: "Aún no tienes meta. Añade una en Ajustes, por ejemplo 1.000 para un viaje ✈️", goalDone: "¡Ya alcanzaste tu meta! 👑 Pon una nueva en Ajustes.", goalStuck: "Ahora mismo no sobra nada a fin de mes, así que tu meta no avanza. Recortemos primero un gasto 💪",
+      ask: "¿Cuánto cuesta? Escribe un número, por ejemplo 80.", yes: "Sí 👍 Después te quedarían {l} hasta el {d}.", tight: "Puedes, pero solo te quedarían {l} hasta el {d}. ¿Y si esperas al día de cobro? 🤔", no: "Ahora no 😬 Te pasarías {o} del presupuesto. Ahorrando {w} a la semana, podrás comprarlo en unas {n} semanas.",
+      where: "En este periodo tu dinero se fue en:\n{list}", whereNone: "Aún no hay gastos en este periodo. ¡Bien! 💚", day: "Puedes gastar unos {a} al día hasta el {e} y aun así ahorrar el 20 %.", dayNone: "No queda nada en este periodo. ¿Probamos hoy un día sin gastos? 💪", fallback: "Todavía estoy aprendiendo 🤖 Toca una pregunta abajo o pregunta «¿puedo gastar 50?»",
+      tips: ["Espera 24 horas antes de comprar algo de más de 30. Casi siempre se te pasan las ganas.", "Cocina en casa 3 días más a la semana. Suelen ser 60–100 ahorrados al mes.", "Aparta tu ahorro el día de cobro, antes de gastar.", "Revisa tus suscripciones. Cancela una que no uses desde hace un mes.", "Sal con efectivo. Cuando se acaba, se acaba la noche 😄", "Redondea: si gastas 7,40, aparta 2,60."] },
+    "pt-BR": { btn: "💬 Fale com o {b}", title: "Chat com o {b}", hi: "Oi {n}! Sou seu coach de dinheiro 💚 Pergunte sobre seu orçamento ou toque numa pergunta abaixo.", q_plan: "Monte um orçamento pra mim", q_goal: "Quando vou bater minha meta?", q_afford: "Posso comprar algo?", q_where: "Pra onde vai meu dinheiro?", q_day: "Quanto posso gastar por dia?", q_tip: "Me dê uma dica de economia", ph: "Pergunte ao V… ex. posso gastar 80?", send: "Enviar",
+      plan: "Um plano simples para seus {i} por mês:\n• Contas: {b} ({bp}%)\n• Guardar: {s} por mês (20%)\n• Comida e lazer: {w}, cerca de {wk} por semana", planHigh: "⚠️ Suas contas são {bp}% da sua renda. Tente ficar abaixo de 50%. Cancelar uma assinatura pequena já ajuda.",
+      goal: "Faltam {r} para chegar a {g}. Guardando uns {m} por mês, você chega lá por volta de {d} 🎯", goalNone: "Você ainda não tem meta. Crie uma nas Configurações, tipo 1.000 para uma viagem ✈️", goalDone: "Você já bateu sua meta! 👑 Crie uma nova nas Configurações.", goalStuck: "Agora não sobra nada no fim do mês, então sua meta não anda. Vamos cortar um gasto primeiro 💪",
+      ask: "Quanto custa? Digite um número, tipo 80.", yes: "Sim 👍 Depois ainda sobrariam {l} até {d}.", tight: "Dá, mas sobrariam só {l} até {d}. Que tal esperar o pagamento? 🤔", no: "Agora não 😬 Você passaria {o} do orçamento. Guardando {w} por semana, dá para comprar em umas {n} semanas.",
+      where: "Neste período seu dinheiro foi para:\n{list}", whereNone: "Nenhum gasto neste período ainda. Boa! 💚", day: "Você pode gastar uns {a} por dia até {e} e ainda guardar 20%.", dayNone: "Não sobrou nada neste período. Que tal um dia sem gastos hoje? 💪", fallback: "Ainda estou aprendendo 🤖 Toque numa pergunta abaixo ou pergunte “posso gastar 50?”",
+      tips: ["Espere 24 horas antes de comprar algo acima de 30. Quase sempre a vontade passa.", "Cozinhe em casa 3 dias a mais por semana. Costuma economizar 60–100 por mês.", "Guarde a economia no dia do pagamento, antes de gastar.", "Revise suas assinaturas. Cancele uma que não usa há um mês.", "Saia com dinheiro vivo. Acabou o dinheiro, acabou a noite 😄", "Arredonde: gastou 7,40? Guarde 2,60."] },
+    it: { btn: "💬 Chatta con {b}", title: "Chat con {b}", hi: "Ciao {n}! Sono il tuo coach dei soldi 💚 Chiedimi del tuo budget o tocca una domanda qui sotto.", q_plan: "Fammi un piano di budget", q_goal: "Quando raggiungerò il mio obiettivo?", q_afford: "Posso permettermi qualcosa?", q_where: "Dove vanno i miei soldi?", q_day: "Quanto posso spendere al giorno?", q_tip: "Dammi un consiglio per risparmiare", ph: "Chiedi a V… es. posso spendere 80?", send: "Invia",
+      plan: "Un piano semplice per i tuoi {i} al mese:\n• Spese fisse: {b} ({bp}%)\n• Risparmio: {s} al mese (20%)\n• Cibo e svago: {w}, circa {wk} a settimana", planHigh: "⚠️ Le spese fisse sono il {bp}% del tuo reddito. Prova a scendere sotto il 50%. Anche disdire un piccolo abbonamento aiuta.",
+      goal: "Ti mancano {r} per arrivare a {g}. Risparmiando circa {m} al mese, ci arrivi verso {d} 🎯", goalNone: "Non hai ancora un obiettivo. Aggiungine uno nelle Impostazioni, tipo 1.000 per un viaggio ✈️", goalDone: "Hai già raggiunto l'obiettivo! 👑 Impostane uno nuovo.", goalStuck: "Al momento a fine mese non resta nulla, quindi l'obiettivo non si muove. Tagliamo prima una spesa 💪",
+      ask: "Quanto costa? Scrivi un numero, tipo 80.", yes: "Sì 👍 Dopo ti resterebbero {l} fino al {d}.", tight: "Puoi, ma ti resterebbero solo {l} fino al {d}. Magari aspetta la paga? 🤔", no: "Non adesso 😬 Saresti {o} oltre il budget. Risparmiando {w} a settimana, potrai comprarlo in circa {n} settimane.",
+      where: "In questo periodo i tuoi soldi sono andati in:\n{list}", whereNone: "Nessuna spesa in questo periodo. Ottimo! 💚", day: "Puoi spendere circa {a} al giorno fino al {e} e risparmiare comunque il 20%.", dayNone: "In questo periodo non resta nulla. Che ne dici di un giorno senza spese oggi? 💪", fallback: "Sto ancora imparando 🤖 Tocca una domanda qui sotto o chiedi «posso spendere 50?»",
+      tips: ["Aspetta 24 ore prima di comprare qualcosa sopra i 30. Spesso la voglia passa.", "Cucina a casa 3 giorni in più a settimana. Spesso sono 60–100 risparmiati al mese.", "Metti da parte il risparmio il giorno di paga, prima di spendere.", "Controlla gli abbonamenti. Disdici quello che non usi da un mese.", "Esci con i contanti. Finiti quelli, finita la serata 😄", "Arrotonda: spendi 7,40? Metti da parte 2,60."] },
+    nl: { btn: "💬 Chat met {b}", title: "Chat met {b}", hi: "Hoi {n}! Ik ben je geldcoach 💚 Vraag me iets over je budget of tik hieronder op een vraag.", q_plan: "Maak een budgetplan voor me", q_goal: "Wanneer haal ik mijn doel?", q_afford: "Kan ik iets betalen?", q_where: "Waar gaat mijn geld heen?", q_day: "Hoeveel kan ik per dag uitgeven?", q_tip: "Geef me een spaartip", ph: "Vraag V… bv. kan ik 80 uitgeven?", send: "Stuur",
+      plan: "Een simpel plan voor je {i} per maand:\n• Rekeningen: {b} ({bp}%)\n• Sparen: {s} per maand (20%)\n• Eten & plezier: {w}, ongeveer {wk} per week", planHigh: "⚠️ Je rekeningen zijn {bp}% van je inkomen. Probeer onder de 50% te komen. Eén klein abonnement opzeggen helpt al.",
+      goal: "Je hebt nog {r} nodig voor {g}. Met ongeveer {m} per maand sparen ben je er rond {d} 🎯", goalNone: "Je hebt nog geen doel. Voeg er een toe bij Instellingen, bv. 1.000 voor een reis ✈️", goalDone: "Je hebt je doel al gehaald! 👑 Stel een nieuw doel in.", goalStuck: "Er blijft nu niks over aan het eind van de maand, dus je doel komt niet dichterbij. Laten we eerst één uitgave schrappen 💪",
+      ask: "Hoeveel kost het? Typ een getal, bv. 80.", yes: "Ja 👍 Daarna heb je tot {d} nog {l} over.", tight: "Kan, maar dan heb je tot {d} nog maar {l}. Misschien wachten tot betaaldag? 🤔", no: "Nu even niet 😬 Je zou {o} boven budget zitten. Met {w} per week sparen kun je het over ongeveer {n} weken kopen.",
+      where: "Deze periode ging je geld naar:\n{list}", whereNone: "Nog geen uitgaven deze periode. Top! 💚", day: "Je kunt tot {e} ongeveer {a} per dag uitgeven en toch 20% sparen.", dayNone: "Er is niks over deze periode. Vandaag een no-spend dag? 💪", fallback: "Ik leer nog 🤖 Tik op een vraag hieronder of vraag ‘kan ik 50 uitgeven?’",
+      tips: ["Wacht 24 uur voor je iets boven de 30 koopt. Meestal wil je het dan niet meer.", "Kook 3 dagen extra per week thuis. Dat scheelt vaak 60–100 per maand.", "Zet je spaargeld op betaaldag apart, vóór je uitgeeft.", "Check je abonnementen. Zeg er één op die je een maand niet gebruikt hebt.", "Ga uit met contant geld. Op is op, en dan is de avond klaar 😄", "Rond af: geef je 7,40 uit, zet dan 2,60 opzij."] },
+    pl: { btn: "💬 Czat z {b}", title: "Czat z {b}", hi: "Cześć {n}! Jestem twoim trenerem finansów 💚 Zapytaj o budżet albo dotknij pytania poniżej.", q_plan: "Zrób mi plan budżetu", q_goal: "Kiedy osiągnę cel?", q_afford: "Czy stać mnie na coś?", q_where: "Na co idą moje pieniądze?", q_day: "Ile mogę wydać dziennie?", q_tip: "Daj mi poradę na oszczędzanie", ph: "Zapytaj V… np. czy stać mnie na 80?", send: "Wyślij",
+      plan: "Prosty plan dla twoich {i} miesięcznie:\n• Rachunki: {b} ({bp}%)\n• Oszczędzanie: {s} miesięcznie (20%)\n• Jedzenie i rozrywka: {w}, ok. {wk} tygodniowo", planHigh: "⚠️ Rachunki to {bp}% twoich dochodów. Spróbuj zejść poniżej 50%. Nawet rezygnacja z jednej małej subskrypcji pomaga.",
+      goal: "Brakuje ci {r} do celu {g}. Odkładając ok. {m} miesięcznie, osiągniesz go około {d} 🎯", goalNone: "Nie masz jeszcze celu. Dodaj go w Ustawieniach, np. 1000 na wyjazd ✈️", goalDone: "Cel osiągnięty! 👑 Ustaw nowy w Ustawieniach.", goalStuck: "Teraz na koniec miesiąca nic nie zostaje, więc cel stoi w miejscu. Najpierw obetnijmy jeden wydatek 💪",
+      ask: "Ile to kosztuje? Wpisz liczbę, np. 80.", yes: "Tak 👍 Po zakupie zostanie ci {l} do {d}.", tight: "Możesz, ale zostanie tylko {l} do {d}. Może poczekać do wypłaty? 🤔", no: "Nie teraz 😬 Przekroczysz budżet o {o}. Odkładając {w} tygodniowo, kupisz to za ok. {n} tyg.",
+      where: "W tym okresie pieniądze poszły na:\n{list}", whereNone: "W tym okresie jeszcze żadnych wydatków. Super! 💚", day: "Możesz wydawać ok. {a} dziennie do {e} i nadal odkładać 20%.", dayNone: "W tym okresie nic nie zostało. Może dziś dzień bez wydatków? 💪", fallback: "Wciąż się uczę 🤖 Dotknij pytania poniżej albo zapytaj „czy stać mnie na 50?”",
+      tips: ["Odczekaj 24 godziny przed zakupem powyżej 30. Zwykle ochota mija.", "Gotuj w domu 3 dni więcej w tygodniu. To często 60–100 oszczędności miesięcznie.", "Odkładaj w dniu wypłaty, zanim zaczniesz wydawać.", "Sprawdź subskrypcje. Zrezygnuj z tej, której nie używasz od miesiąca.", "Wychodź z gotówką. Skończy się, koniec imprezy 😄", "Zaokrąglaj: wydajesz 7,40? Odłóż 2,60."] },
+    sv: { btn: "💬 Chatta med {b}", title: "Chatt med {b}", hi: "Hej {n}! Jag är din pengacoach 💚 Fråga om din budget eller tryck på en fråga nedan.", q_plan: "Gör en budgetplan åt mig", q_goal: "När når jag mitt mål?", q_afford: "Har jag råd med något?", q_where: "Vart tar mina pengar vägen?", q_day: "Hur mycket kan jag spendera per dag?", q_tip: "Ge mig ett spartips", ph: "Fråga V… t.ex. har jag råd med 80?", send: "Skicka",
+      plan: "En enkel plan för dina {i} i månaden:\n• Räkningar: {b} ({bp} %)\n• Spara: {s} i månaden (20 %)\n• Mat & nöje: {w}, ungefär {wk} i veckan", planHigh: "⚠️ Räkningarna tar {bp} % av din inkomst. Försök komma under 50 %. Att säga upp en liten prenumeration hjälper.",
+      goal: "Du behöver {r} till för {g}. Sparar du runt {m} i månaden är du där runt {d} 🎯", goalNone: "Du har inget mål än. Lägg till ett i Inställningar, t.ex. 1 000 till en resa ✈️", goalDone: "Du har redan nått ditt mål! 👑 Sätt ett nytt i Inställningar.", goalStuck: "Just nu blir inget över i slutet av månaden, så målet står still. Vi stryker en utgift först 💪",
+      ask: "Vad kostar det? Skriv en siffra, t.ex. 80.", yes: "Ja 👍 Efteråt har du {l} kvar till {d}.", tight: "Det går, men då har du bara {l} kvar till {d}. Vänta kanske till lönen? 🤔", no: "Inte just nu 😬 Du skulle vara {o} över budget. Sparar du {w} i veckan kan du köpa det om ungefär {n} veckor.",
+      where: "Den här perioden gick dina pengar till:\n{list}", whereNone: "Inga utgifter än den här perioden. Snyggt! 💚", day: "Du kan spendera ungefär {a} per dag till {e} och ändå spara 20 %.", dayNone: "Inget är kvar den här perioden. Testa en köpfri dag idag 💪", fallback: "Jag lär mig fortfarande 🤖 Tryck på en fråga nedan eller fråga ”har jag råd med 50?”",
+      tips: ["Vänta 24 timmar innan du köper något över 30. Oftast vill du inte ha det längre.", "Laga mat hemma 3 dagar till i veckan. Det sparar ofta 60–100 i månaden.", "Flytta sparandet på lönedagen, innan du spenderar.", "Kolla dina prenumerationer. Säg upp en du inte använt på en månad.", "Gå ut med kontanter. När de är slut är kvällen slut 😄", "Avrunda: handlar du för 7,40, spara 2,60."] },
+    tr: { btn: "💬 {b} ile sohbet et", title: "{b} ile sohbet", hi: "Selam {n}! Ben para koçunum 💚 Bütçeni sor ya da aşağıdan bir soruya dokun.", q_plan: "Bana bir bütçe planı yap", q_goal: "Hedefime ne zaman ulaşırım?", q_afford: "Bir şey alabilir miyim?", q_where: "Param nereye gidiyor?", q_day: "Günde ne kadar harcayabilirim?", q_tip: "Bir birikim ipucu ver", ph: "V'ye sor… örn. 80'lik bir şey alabilir miyim?", send: "Gönder",
+      plan: "Aylık {i} için basit bir plan:\n• Faturalar: {b} (%{bp})\n• Birikim: ayda {s} (%20)\n• Yemek ve eğlence: {w}, haftada yaklaşık {wk}", planHigh: "⚠️ Faturaların gelirinin %{bp}'i. %50'nin altına inmeye çalış. Küçük bir aboneliği iptal etmek bile yardımcı olur.",
+      goal: "{g} için {r} daha lazım. Ayda yaklaşık {m} biriktirirsen {d} civarında ulaşırsın 🎯", goalNone: "Henüz bir hedefin yok. Ayarlar'dan ekle, mesela seyahat için 1.000 ✈️", goalDone: "Hedefine zaten ulaştın! 👑 Ayarlar'dan yeni bir hedef koy.", goalStuck: "Şu an ay sonunda hiçbir şey kalmıyor, hedefin ilerlemiyor. Önce bir harcamayı keselim 💪",
+      ask: "Ne kadar? Bir sayı yaz, mesela 80.", yes: "Evet 👍 Aldıktan sonra {d} tarihine kadar {l} kalır.", tight: "Alabilirsin ama {d} tarihine kadar sadece {l} kalır. Maaşı beklesen? 🤔", no: "Şu an olmaz 😬 Bütçeyi {o} aşarsın. Haftada {w} biriktirirsen yaklaşık {n} haftada alabilirsin.",
+      where: "Bu dönem paran şuraya gitti:\n{list}", whereNone: "Bu dönem henüz harcama yok. Süper! 💚", day: "{e} tarihine kadar günde yaklaşık {a} harcayıp yine de %20 biriktirebilirsin.", dayNone: "Bu dönem hiç para kalmadı. Bugün harcamasız bir gün dene 💪", fallback: "Hâlâ öğreniyorum 🤖 Aşağıdan bir soruya dokun ya da “50'lik bir şey alabilir miyim?” diye sor",
+      tips: ["30'un üstünde bir şey almadan önce 24 saat bekle. Çoğu zaman istemezsin.", "Haftada 3 gün daha evde yemek yap. Ayda genelde 60–100 kazandırır.", "Maaş gününde harcamadan önce birikimini ayır.", "Aboneliklerini kontrol et. Bir aydır kullanmadığını iptal et.", "Dışarı nakitle çık. Para bitince gece de biter 😄", "Yuvarla: 7,40 harcarsan 2,60 kenara koy."] },
+    ru: { btn: "💬 Чат с {b}", title: "Чат с {b}", hi: "Привет, {n}! Я твой денежный коуч 💚 Спроси о бюджете или нажми на вопрос ниже.", q_plan: "Составь мне бюджет", q_goal: "Когда я достигну цели?", q_afford: "Могу ли я себе это позволить?", q_where: "Куда уходят мои деньги?", q_day: "Сколько можно тратить в день?", q_tip: "Дай совет по экономии", ph: "Спроси V… напр. могу потратить 80?", send: "Отправить",
+      plan: "Простой план для твоих {i} в месяц:\n• Счета: {b} ({bp}%)\n• Копить: {s} в месяц (20%)\n• Еда и развлечения: {w}, около {wk} в неделю", planHigh: "⚠️ Счета съедают {bp}% дохода. Постарайся опуститься ниже 50%. Даже отмена одной подписки помогает.",
+      goal: "До цели {g} не хватает {r}. Откладывая около {m} в месяц, ты достигнешь её примерно к {d} 🎯", goalNone: "Цели пока нет. Добавь её в настройках, например 1000 на поездку ✈️", goalDone: "Цель уже достигнута! 👑 Поставь новую в настройках.", goalStuck: "Сейчас к концу месяца ничего не остаётся, и цель не двигается. Давай сначала уберём одну трату 💪",
+      ask: "Сколько стоит? Напиши число, например 80.", yes: "Да 👍 После покупки до {d} останется {l}.", tight: "Можно, но до {d} останется всего {l}. Может, подождать зарплаты? 🤔", no: "Пока нет 😬 Бюджет будет превышен на {o}. Откладывая {w} в неделю, купишь примерно через {n} нед.",
+      where: "В этом периоде деньги ушли на:\n{list}", whereNone: "Трат в этом периоде пока нет. Отлично! 💚", day: "Можно тратить около {a} в день до {e} и всё равно откладывать 20%.", dayNone: "В этом периоде ничего не осталось. Попробуй сегодня день без трат 💪", fallback: "Я ещё учусь 🤖 Нажми на вопрос ниже или спроси «могу потратить 50?»",
+      tips: ["Подожди 24 часа перед покупкой дороже 30. Чаще всего желание пройдёт.", "Готовь дома на 3 дня в неделю больше. Это часто 60–100 экономии в месяц.", "Откладывай в день зарплаты, ещё до трат.", "Проверь подписки. Отмени ту, которой не пользовался месяц.", "Ходи гулять с наличными. Кончились — вечер окончен 😄", "Округляй: потратил 7,40 — отложи 2,60."] },
+    zh: { btn: "💬 和{b}聊天", title: "和{b}聊天", hi: "嗨 {n}！我是你的理财教练 💚 问我任何预算问题，或点下面的问题。", q_plan: "帮我做个预算计划", q_goal: "我什么时候能达成目标？", q_afford: "我买得起吗？", q_where: "我的钱都花哪儿了？", q_day: "我每天能花多少？", q_tip: "给我一个省钱建议", ph: "问问 V… 比如：我能花 80 吗？", send: "发送",
+      plan: "按你每月 {i} 的简单计划：\n• 账单：{b}（{bp}%）\n• 存钱：每月 {s}（20%）\n• 吃饭和娱乐：{w}，每周约 {wk}", planHigh: "⚠️ 账单占你收入的 {bp}%。尽量降到 50% 以下，取消一个小订阅就有帮助。",
+      goal: "离 {g} 还差 {r}。每月存约 {m}，大约在 {d} 达成 🎯", goalNone: "你还没有目标。在设置里加一个吧，比如旅行 1000 ✈️", goalDone: "你已经达成目标了！👑 在设置里定个新目标吧。", goalStuck: "现在月底没有结余，目标不会前进。我们先砍掉一项开支 💪",
+      ask: "多少钱？输入一个数字，比如 80。", yes: "可以 👍 买完到 {d} 还剩 {l}。", tight: "可以，但到 {d} 只剩 {l}。要不要等发薪日？🤔", no: "现在不行 😬 会超预算 {o}。每周存 {w}，大约 {n} 周后就能买。",
+      where: "本期你的钱花在：\n{list}", whereNone: "本期还没有支出，很棒！💚", day: "到 {e} 前每天可以花约 {a}，同时还能存下 20%。", dayNone: "本期已经没有结余了，今天试试零消费吧 💪", fallback: "我还在学习 🤖 点下面的问题，或问“我能花 50 吗？”",
+      tips: ["买超过 30 的东西前先等 24 小时，多数时候你就不想要了。", "每周多在家做饭 3 天，每月常能省 60–100。", "发薪日先把要存的钱转走，再去花。", "检查订阅，取消一个一个月没用的。", "出去玩带现金，花完就回家 😄", "凑整存：花了 7.40，就存 2.60。"] },
+    ja: { btn: "💬 {b}とチャット", title: "{b}とチャット", hi: "やあ{n}！きみのお金のコーチだよ 💚 予算のことを聞いてね。下の質問をタップしてもOK。", q_plan: "予算プランを作って", q_goal: "目標はいつ達成できる？", q_afford: "これ買っても大丈夫？", q_where: "お金はどこに消えてる？", q_day: "1日いくら使える？", q_tip: "節約のコツを教えて", ph: "Vに聞く… 例：80使っていい？", send: "送信",
+      plan: "月{i}のシンプルなプラン：\n• 支払い：{b}（{bp}%）\n• 貯金：月{s}（20%）\n• 食費・遊び：{w}、週に約{wk}", planHigh: "⚠️ 支払いが収入の{bp}%です。50%未満を目指そう。小さなサブスクを1つ解約するだけでも効果あり。",
+      goal: "{g}まであと{r}。月に約{m}貯めれば、{d}ごろに達成できるよ 🎯", goalNone: "まだ目標がないよ。設定で追加しよう。たとえば旅行に1,000 ✈️", goalDone: "もう目標達成！👑 設定で新しい目標を決めよう。", goalStuck: "今は月末に何も残らないから、目標が進まないよ。まず出費を1つ減らそう 💪",
+      ask: "いくら？数字を入れてね。例：80", yes: "いいよ 👍 買っても{d}まで{l}残るよ。", tight: "買えるけど、{d}まで{l}しか残らないよ。給料日まで待つ？🤔", no: "今はやめとこう 😬 予算を{o}オーバーしちゃう。週に{w}貯めれば、約{n}週間で買えるよ。",
+      where: "今期のお金の行き先：\n{list}", whereNone: "今期はまだ支出なし。すごい！💚", day: "{e}まで1日約{a}使っても、20%貯金できるよ。", dayNone: "今期はもう残りがないよ。今日はノースペンドデーにしよう 💪", fallback: "まだ勉強中 🤖 下の質問をタップするか「50使っていい？」と聞いてね",
+      tips: ["30を超える買い物は24時間待とう。たいてい欲しくなくなるよ。", "週に3日多く自炊しよう。月60〜100浮くことも。", "給料日に、使う前に貯金分を移そう。", "サブスクを見直そう。1か月使ってないものは解約。", "遊びは現金で。なくなったらおしまい 😄", "端数貯金：7.40使ったら2.60を貯金。"] },
+    ko: { btn: "💬 {b}와 채팅", title: "{b}와 채팅", hi: "안녕 {n}! 나는 너의 돈 코치야 💚 예산에 대해 물어보거나 아래 질문을 눌러 봐.", q_plan: "예산 계획 짜 줘", q_goal: "목표는 언제 달성해?", q_afford: "이거 사도 될까?", q_where: "내 돈은 어디로 가?", q_day: "하루에 얼마 쓸 수 있어?", q_tip: "절약 팁 알려 줘", ph: "V에게 물어봐… 예: 80 써도 돼?", send: "보내기",
+      plan: "월 {i} 기준 간단한 계획:\n• 고정비: {b} ({bp}%)\n• 저축: 월 {s} (20%)\n• 식비·여가: {w}, 주당 약 {wk}", planHigh: "⚠️ 고정비가 수입의 {bp}%야. 50% 아래로 줄여 보자. 작은 구독 하나만 해지해도 도움이 돼.",
+      goal: "{g}까지 {r} 남았어. 매달 약 {m}씩 모으면 {d}쯤 달성해 🎯", goalNone: "아직 목표가 없어. 설정에서 추가해 봐. 예: 여행 1,000 ✈️", goalDone: "벌써 목표 달성! 👑 설정에서 새 목표를 정해 봐.", goalStuck: "지금은 월말에 남는 돈이 없어서 목표가 안 움직여. 먼저 지출 하나를 줄이자 💪",
+      ask: "얼마야? 숫자를 입력해 줘. 예: 80", yes: "응 👍 사도 {d}까지 {l} 남아.", tight: "살 순 있지만 {d}까지 {l}밖에 안 남아. 월급날까지 기다려 볼까? 🤔", no: "지금은 안 돼 😬 예산을 {o} 넘어. 매주 {w}씩 모으면 약 {n}주 뒤에 살 수 있어.",
+      where: "이번 기간 돈이 나간 곳:\n{list}", whereNone: "이번 기간엔 아직 지출이 없어. 최고! 💚", day: "{e}까지 하루 약 {a}씩 써도 20%를 저축할 수 있어.", dayNone: "이번 기간엔 남은 돈이 없어. 오늘은 무지출 데이 어때? 💪", fallback: "아직 배우는 중이야 🤖 아래 질문을 누르거나 '50 써도 돼?'라고 물어봐",
+      tips: ["30 넘는 물건은 24시간 기다렸다 사. 대부분 마음이 바뀌어.", "일주일에 3일 더 집밥을 먹어 봐. 한 달에 60~100은 아껴.", "월급날, 쓰기 전에 저축부터 옮겨.", "구독을 점검해. 한 달 안 쓴 건 해지.", "놀러 갈 땐 현금만. 다 쓰면 끝 😄", "잔돈 저축: 7.40을 썼다면 2.60을 저축."] },
+    hi: { btn: "💬 {b} से बात करें", title: "{b} से बात", hi: "हाय {n}! मैं आपका मनी कोच हूँ 💚 अपने बजट के बारे में पूछें या नीचे कोई सवाल दबाएँ।", q_plan: "मेरा बजट प्लान बनाओ", q_goal: "मैं अपना लक्ष्य कब पाऊँगा?", q_afford: "क्या मैं यह खरीद सकता हूँ?", q_where: "मेरा पैसा कहाँ जाता है?", q_day: "मैं रोज़ कितना खर्च कर सकता हूँ?", q_tip: "बचत का एक टिप दो", ph: "V से पूछें… जैसे क्या मैं 80 खर्च करूँ?", send: "भेजें",
+      plan: "आपकी {i} मासिक आय के लिए आसान प्लान:\n• बिल: {b} ({bp}%)\n• बचत: हर महीने {s} (20%)\n• खाना और मज़ा: {w}, यानी हफ़्ते में लगभग {wk}", planHigh: "⚠️ आपके बिल आय का {bp}% हैं। इन्हें 50% से नीचे लाने की कोशिश करें। एक छोटा सब्सक्रिप्शन बंद करना भी मदद करता है।",
+      goal: "{g} तक पहुँचने में {r} बाकी हैं। हर महीने लगभग {m} बचाकर आप {d} के आसपास पहुँच जाएँगे 🎯", goalNone: "अभी कोई लक्ष्य नहीं है। सेटिंग्स में जोड़ें, जैसे यात्रा के लिए 1,000 ✈️", goalDone: "आपने लक्ष्य पा लिया! 👑 सेटिंग्स में नया लक्ष्य रखें।", goalStuck: "अभी महीने के अंत में कुछ नहीं बचता, इसलिए लक्ष्य आगे नहीं बढ़ रहा। पहले एक खर्च घटाएँ 💪",
+      ask: "कितने का है? कोई संख्या लिखें, जैसे 80।", yes: "हाँ 👍 खरीदने के बाद भी {d} तक {l} बचेंगे।", tight: "खरीद सकते हैं, पर {d} तक सिर्फ़ {l} बचेंगे। सैलरी तक रुकें? 🤔", no: "अभी नहीं 😬 आप बजट से {o} ऊपर चले जाएँगे। हर हफ़्ते {w} बचाकर लगभग {n} हफ़्तों में खरीद सकते हैं।",
+      where: "इस अवधि में पैसा यहाँ गया:\n{list}", whereNone: "इस अवधि में अभी कोई खर्च नहीं। बढ़िया! 💚", day: "{e} तक आप रोज़ लगभग {a} खर्च कर सकते हैं और फिर भी 20% बचा सकते हैं।", dayNone: "इस अवधि में कुछ नहीं बचा। आज बिना खर्च का दिन आज़माएँ 💪", fallback: "मैं अभी सीख रहा हूँ 🤖 नीचे कोई सवाल दबाएँ या पूछें “क्या मैं 50 खर्च करूँ?”",
+      tips: ["30 से ज़्यादा की चीज़ खरीदने से पहले 24 घंटे रुकें। अक्सर मन बदल जाता है।", "हफ़्ते में 3 दिन और घर पर खाना बनाएँ। महीने में अक्सर 60–100 बचते हैं।", "सैलरी वाले दिन खर्च से पहले बचत अलग कर दें।", "अपने सब्सक्रिप्शन देखें। जो महीने भर इस्तेमाल न हुआ, उसे बंद करें।", "बाहर नकद लेकर जाएँ। पैसा खत्म, शाम खत्म 😄", "राउंड अप करें: 7.40 खर्च किया तो 2.60 बचाएँ।"] },
+    ar: { btn: "💬 تحدّث مع {b}", title: "محادثة مع {b}", hi: "مرحبًا {n}! أنا مدرّبك المالي 💚 اسألني عن ميزانيتك أو اضغط على سؤال بالأسفل.", q_plan: "ضع لي خطة ميزانية", q_goal: "متى أصل إلى هدفي؟", q_afford: "هل أستطيع شراء شيء؟", q_where: "أين يذهب مالي؟", q_day: "كم أستطيع أن أصرف يوميًا؟", q_tip: "أعطني نصيحة للادخار", ph: "اسأل V… مثلًا: هل أستطيع صرف 80؟", send: "إرسال",
+      plan: "خطة بسيطة لدخلك الشهري {i}:\n• الفواتير: {b} ({bp}%)\n• الادخار: {s} شهريًا (20%)\n• الطعام والترفيه: {w}، أي نحو {wk} أسبوعيًا", planHigh: "⚠️ فواتيرك تأخذ {bp}% من دخلك. حاول أن تنزل تحت 50%. إلغاء اشتراك صغير واحد يساعد.",
+      goal: "ينقصك {r} للوصول إلى {g}. بادخار نحو {m} شهريًا ستصل تقريبًا في {d} 🎯", goalNone: "لا يوجد هدف بعد. أضف هدفًا في الإعدادات، مثل 1000 لرحلة ✈️", goalDone: "لقد حققت هدفك! 👑 ضع هدفًا جديدًا في الإعدادات.", goalStuck: "حاليًا لا يتبقى شيء في نهاية الشهر، لذا لا يتقدم هدفك. لنقطع مصروفًا واحدًا أولًا 💪",
+      ask: "كم سعره؟ اكتب رقمًا، مثل 80.", yes: "نعم 👍 بعد الشراء سيتبقى لك {l} حتى {d}.", tight: "ممكن، لكن سيتبقى {l} فقط حتى {d}. ربما تنتظر الراتب؟ 🤔", no: "ليس الآن 😬 ستتجاوز الميزانية بـ {o}. بادخار {w} أسبوعيًا يمكنك شراؤه بعد نحو {n} أسابيع.",
+      where: "في هذه الفترة ذهب مالك إلى:\n{list}", whereNone: "لا مصاريف في هذه الفترة بعد. رائع! 💚", day: "يمكنك صرف نحو {a} يوميًا حتى {e} مع ادخار 20%.", dayNone: "لم يتبقَّ شيء في هذه الفترة. جرّب يومًا بلا مصاريف اليوم 💪", fallback: "ما زلت أتعلم 🤖 اضغط سؤالًا بالأسفل أو اسأل «هل أستطيع صرف 50؟»",
+      tips: ["انتظر 24 ساعة قبل شراء أي شيء فوق 30. غالبًا ستتراجع.", "اطبخ في البيت 3 أيام إضافية أسبوعيًا. غالبًا توفر 60–100 شهريًا.", "حوّل مدخراتك يوم الراتب قبل أن تصرف.", "راجع اشتراكاتك وألغِ ما لم تستخدمه منذ شهر.", "اخرج بالنقد فقط. حين ينفد ينتهي المشوار 😄", "قرّب للأعلى: صرفت 7.40؟ ادّخر 2.60."] },
+    am: { btn: "💬 ከ{b} ጋር ያውሩ", title: "ከ{b} ጋር ውይይት", hi: "ሰላም {n}! የገንዘብ አሰልጣኝዎ ነኝ 💚 ስለ በጀትዎ ይጠይቁ ወይም ከታች ጥያቄ ይጫኑ።", q_plan: "የበጀት እቅድ አዘጋጅልኝ", q_goal: "ግቤ ላይ መቼ እደርሳለሁ?", q_afford: "ይህን መግዛት እችላለሁ?", q_where: "ገንዘቤ የት ይሄዳል?", q_day: "በቀን ምን ያህል ማውጣት እችላለሁ?", q_tip: "የቁጠባ ምክር ስጠኝ", ph: "V ይጠይቁ… ለምሳሌ 80 ማውጣት እችላለሁ?", send: "ላክ",
+      plan: "ለወርሃዊ {i} ቀላል እቅድ፦\n• ሂሳቦች፦ {b} ({bp}%)\n• ቁጠባ፦ በወር {s} (20%)\n• ምግብና መዝናኛ፦ {w}፣ በሳምንት {wk} ገደማ", planHigh: "⚠️ ሂሳቦችዎ የገቢዎ {bp}% ናቸው። ከ50% በታች ለማውረድ ይሞክሩ። አንድ ትንሽ ምዝገባ መሰረዝ እንኳ ይረዳል።",
+      goal: "ለ{g} {r} ይቀርዎታል። በወር {m} ገደማ ቢቆጥቡ በ{d} አካባቢ ይደርሳሉ 🎯", goalNone: "ገና ግብ የለዎትም። በቅንብሮች ውስጥ ይጨምሩ፣ ለምሳሌ ለጉዞ 1,000 ✈️", goalDone: "ግብዎን አሳክተዋል! 👑 በቅንብሮች አዲስ ግብ ያስቀምጡ።", goalStuck: "አሁን በወሩ መጨረሻ የሚቀር ገንዘብ የለም፣ ስለዚህ ግብዎ አይንቀሳቀስም። መጀመሪያ አንድ ወጪ እንቀንስ 💪",
+      ask: "ዋጋው ስንት ነው? ቁጥር ይጻፉ፣ ለምሳሌ 80።", yes: "አዎ 👍 ከገዙ በኋላም እስከ {d} {l} ይቀርዎታል።", tight: "ይቻላል፣ ግን እስከ {d} {l} ብቻ ይቀራል። እስከ ደመወዝ ቀን ቢጠብቁስ? 🤔", no: "አሁን አይሆንም 😬 በጀቱን በ{o} ያልፋሉ። በሳምንት {w} ቢቆጥቡ በ{n} ሳምንት ገደማ መግዛት ይችላሉ።",
+      where: "በዚህ ጊዜ ገንዘብዎ የሄደው፦\n{list}", whereNone: "በዚህ ጊዜ ገና ወጪ የለም። ጎበዝ! 💚", day: "እስከ {e} በቀን {a} ገደማ አውጥተው አሁንም 20% መቆጠብ ይችላሉ።", dayNone: "በዚህ ጊዜ የቀረ ገንዘብ የለም። ዛሬ ያለ ወጪ ቀን ይሞክሩ 💪", fallback: "ገና እየተማርኩ ነው 🤖 ከታች ጥያቄ ይጫኑ ወይም “50 ማውጣት እችላለሁ?” ብለው ይጠይቁ",
+      tips: ["ከ30 በላይ የሆነ ነገር ከመግዛትዎ በፊት 24 ሰዓት ይጠብቁ። ብዙ ጊዜ ፍላጎቱ ያልፋል።", "በሳምንት 3 ቀን ተጨማሪ ቤት ውስጥ ያብስሉ። በወር ብዙ ጊዜ 60–100 ይቆጥባል።", "በደመወዝ ቀን ከማውጣትዎ በፊት ቁጠባውን ያስቀምጡ።", "ምዝገባዎችዎን ይፈትሹ። ለአንድ ወር ያልተጠቀሙበትን ይሰርዙ።", "ለመዝናኛ ጥሬ ገንዘብ ብቻ ይያዙ። ሲያልቅ ምሽቱም ያልቃል 😄", "ያጠጋጉ፦ 7.40 ካወጡ 2.60 ይቆጥቡ።"] }
+  };
+  COACH["es-419"] = COACH.es;
+  function C(key, vars) {
+    var L = COACH[langCode()] || COACH.en, v = L[key] != null ? L[key] : COACH.en[key];
+    if (typeof v === "string" && vars) Object.keys(vars).forEach(function (k) { v = v.split("{" + k + "}").join(vars[k]); });
+    return v;
+  }
+  function coachData() {
+    var st = store.settings || {}, cp = curPeriod(), cf = flow(cp), income = Number(st.income) || 0;
+    var bills = (st.bills || []).reduce(function (s, b) { return s + (Number(b.amount) || 0); }, 0);
+    var hasPay = cf.in > 0, left = hasPay ? cf.left : income - bills - cf.out, endKey = hasPay ? cp : addMonths(cp, 1);
+    var rests = store.entries.filter(function (e) { return e.rest; }).map(function (e) { return e.type === "saving" ? Number(e.amount) : -Number(e.amount); });
+    var monthly = rests.length ? rests.reduce(function (a, b) { return a + b; }, 0) / rests.length : Math.max(0, income - bills - cf.out);
+    return { st: st, income: income, bills: bills, left: Math.round(left * 100) / 100, end: periodEnd(endKey), monthly: monthly, cf: cf, cp: cp };
+  }
+  function coachAnswer(intent, num) {
+    var d = coachData(), st = d.st;
+    if (intent === "plan") {
+      var save = Math.round(d.income * 0.2), want = Math.max(0, Math.round(d.income - d.bills - save)), bp = d.income ? Math.round(d.bills / d.income * 100) : 0;
+      var out = C("plan", { i: fmt(d.income), b: fmt(d.bills), bp: bp, s: fmt(save), w: fmt(want), wk: fmt(Math.round(want / 4.3)) });
+      return [out + (bp > 50 ? "\n\n" + C("planHigh", { bp: bp }) : ""), bp > 50 ? "ok" : "happy"];
+    }
+    if (intent === "goal") {
+      var goal = Number(st.goal) || 0, t = total();
+      if (!goal) return [C("goalNone"), "ok"];
+      if (t >= goal) return [C("goalDone"), "happy"];
+      if (d.monthly <= 0) return [C("goalStuck"), "sad"];
+      var months = Math.ceil((goal - t) / d.monthly), when = new Date(); when.setMonth(when.getMonth() + months);
+      return [C("goal", { r: fmt(Math.round(goal - t)), g: st.goalName || fmt(goal), m: fmt(Math.round(d.monthly)), d: when.toLocaleDateString(locale(), { month: "long", year: "numeric" }) }), "happy"];
+    }
+    if (intent === "afford") {
+      if (!(num > 0)) return [C("ask"), "ok"];
+      var after = Math.round((d.left - num) * 100) / 100, endN = nice(d.end, { day: "numeric", month: "short" });
+      if (after >= Math.max(50, d.income * 0.1)) return [C("yes", { l: fmt(after), d: endN }), "happy"];
+      if (after >= 0) return [C("tight", { l: fmt(after), d: endN }), "ok"];
+      var wk = Math.max(10, Math.round(Math.max(0, d.monthly) / 4.3)), weeks = Math.ceil(num / wk);
+      return [C("no", { o: fmt(-after), w: fmt(wk), n: weeks }), "sad"];
+    }
+    if (intent === "where") {
+      var sums = {};
+      store.entries.forEach(function (e) { if (e.type === "expense" && periodOf(e.date) === d.cp) { var k = CATKEY[e.category] ? U(CATKEY[e.category]) : (e.category || U("spent")); sums[k] = (sums[k] || 0) + (Number(e.amount) || 0); } });
+      var top = Object.keys(sums).sort(function (a, b) { return sums[b] - sums[a]; }).slice(0, 5);
+      if (!top.length) return [C("whereNone"), "happy"];
+      return [C("where", { list: top.map(function (k) { return "• " + k + ": " + fmt(Math.round(sums[k] * 100) / 100); }).join("\n") }), "ok"];
+    }
+    if (intent === "day") {
+      var days = Math.max(1, Math.round((toDate(d.end) - toDate(todayStr())) / 86400000) + 1), per = (d.left * 0.8) / days;
+      if (per <= 0) return [C("dayNone"), "sad"];
+      return [C("day", { a: fmt(Math.floor(per)), e: nice(d.end, { day: "numeric", month: "short" }) }), "happy"];
+    }
+    if (intent === "tip") { var tips = C("tips"); return [tips[Math.floor(Math.random() * tips.length)] + " 💡", "happy"]; }
+    return [C("fallback"), "ok"];
+  }
+  var INTENTS = [
+    ["goal", /(goal|ziel|objectif|meta|obiettivo|doel|\bcel\b|mål|hedef|цел|目标|目標|목표|लक्ष्य|هدف|ግብ)/i],
+    ["day", /(per day|a day|daily|pro tag|am tag|par jour|al día|por día|por dia|al giorno|per dag|dziennie|om dagen|per dag|günde|günlük|в день|每天|1日|하루|रोज़|يوميًا|يوميا|በቀን)/i],
+    ["where", /(where|wohin|wofür|où|dónde|en qué|onde|pra onde|dove|waar|gdzie|na co|vart|nereye|куда|哪|どこ|어디|कहाँ|أين|የት)/i],
+    ["tip", /(tip|tipp|conseil|astuce|consejo|dica|consiglio|porad|ipucu|совет|建议|省钱|コツ|팁|सलाह|टिप|نصيحة|ምክር)/i],
+    ["plan", /(plan|budget|presupuesto|orçamento|bilancio|budżet|bütçe|бюджет|预算|予算|예산|बजट|ميزانية|በጀት)/i]
+  ];
+  function detectIntent(txt) {
+    var num = (String(txt).match(/(\d+(?:[.,]\d{1,2})?)/) || [])[1];
+    for (var i = 0; i < INTENTS.length; i++) if (INTENTS[i][1].test(txt)) return [INTENTS[i][0], num ? parseFloat(num.replace(",", ".")) : 0];
+    if (num) return ["afford", parseFloat(num.replace(",", "."))];
+    return [/(afford|leisten|offrir|permitir|comprar|permettere|betalen|stać|råd|alabilir|позвол|买得起|買って|사도|खरीद|شراء|መግዛት)/i.test(txt) ? "afford" : "fallback", 0];
+  }
+  var chatWaitAmount = false;
+  function chatAdd(who, text) {
+    var box = $("chatlog"), m = el("div", "msg " + who); m.setAttribute("dir", "auto"); m.textContent = text;
+    box.appendChild(m); box.scrollTop = box.scrollHeight;
+  }
+  function chatReply(intent, num) {
+    var r = coachAnswer(intent, num);
+    chatWaitAmount = intent === "afford" && !(num > 0);
+    setTimeout(function () {
+      chatAdd("v", r[0]);
+      mood(r[1] === "sad" ? "sad" : "happy", r[1] === "happy"); say(r[0].split("\n")[0]);
+      speak(r[0].split("\n")[0]);
+      moodHold = true; clearTimeout(chatReply.t); chatReply.t = setTimeout(function () { moodHold = false; render(); }, 6000);
+    }, 380);
+  }
+  function chatChips() {
+    var c = $("chatchips"); c.textContent = "";
+    ["plan", "goal", "afford", "where", "day", "tip"].forEach(function (k) {
+      var b = el("button", null, C("q_" + k)); b.type = "button";
+      b.addEventListener("click", function () { chatAdd("me", C("q_" + k)); chatReply(k, 0); });
+      c.appendChild(b);
+    });
+  }
+  function openChat() {
+    if (!isComplete(store.settings)) { openSetup(false); return; }
+    $("chat-title").textContent = C("title", { b: buddyName() });
+    $("chat-in").placeholder = C("ph"); $("chat-send").textContent = C("send");
+    chatChips();
+    if (!$("chatlog").childNodes.length) chatAdd("v", C("hi", { n: (store.settings && store.settings.name) || "👋", b: buddyName() }));
+    $("chat").hidden = false; $("chat-in").focus();
+  }
+  $("btn-chat").addEventListener("click", openChat);
+  $("chat-close").addEventListener("click", function () { $("chat").hidden = true; });
+  $("chat").addEventListener("click", function (e) { if (e.target === $("chat")) $("chat").hidden = true; });
+  $("chat-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = $("chat-in").value.trim(); if (!v) return;
+    $("chat-in").value = ""; chatAdd("me", v);
+    var r = detectIntent(v);
+    if (chatWaitAmount && r[1] > 0) r = ["afford", r[1]];
+    chatReply(r[0], r[1]);
+  });
 
   // ---------- add sheet ----------
   var CATS = ["Food", "Going out", "Shopping", "Transport", "Business", "Gifts", "Other"];
