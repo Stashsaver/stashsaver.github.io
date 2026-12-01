@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261130225926">
+<meta name="stash-version" content="20261201091203">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -737,6 +737,24 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   Object.assign(UI["hi"], { scan: "📷 रसीद स्कैन करें", photo: "📷 फ़ोटो जोड़ें", reading: "रसीद पढ़ रहा हूँ…", found: "{a} मिला। जाँचें और “जोड़ें” दबाएँ।", notFound: "कुल रकम नहीं पढ़ पाया। रकम लिखें।", webOnly: "रसीद स्कैन Stash वेबसाइट पर काम करता है।" });
   Object.assign(UI["ar"], { scan: "📷 مسح الإيصال", photo: "📷 إضافة صورة", reading: "أقرأ الإيصال…", found: "وجدت {a}. تحقّق واضغط «إضافة».", notFound: "لم أستطع قراءة المجموع. اكتب المبلغ.", webOnly: "مسح الإيصالات يعمل في موقع Stash." });
   Object.assign(UI["am"], { scan: "📷 ደረሰኝ ስካን", photo: "📷 ፎቶ ጨምር", reading: "ደረሰኙን እያነበብኩ ነው…", found: "{a} ተገኝቷል። ያረጋግጡና “ጨምር” ይጫኑ።", notFound: "ጠቅላላውን ማንበብ አልቻልኩም። መጠኑን ይጻፉ።", webOnly: "ደረሰኝ ስካን በStash ድረ-ገጽ ላይ ይሰራል።" });
+  Object.assign(UI["en"], { mBabble: "🎵 V sounds", mVoice: "🗣️ Real voice", mOff: "🔇 Sound off" });
+  Object.assign(UI["de"], { mBabble: "🎵 V-Sounds", mVoice: "🗣️ Echte Stimme", mOff: "🔇 Ton aus" });
+  Object.assign(UI["fr"], { mBabble: "🎵 Sons de V", mVoice: "🗣️ Vraie voix", mOff: "🔇 Son coupé" });
+  Object.assign(UI["es"], { mBabble: "🎵 Sonidos de V", mVoice: "🗣️ Voz real", mOff: "🔇 Sin sonido" });
+  Object.assign(UI["pt-BR"], { mBabble: "🎵 Sons do V", mVoice: "🗣️ Voz real", mOff: "🔇 Sem som" });
+  Object.assign(UI["it"], { mBabble: "🎵 Suoni di V", mVoice: "🗣️ Voce vera", mOff: "🔇 Audio disattivato" });
+  Object.assign(UI["nl"], { mBabble: "🎵 V-geluidjes", mVoice: "🗣️ Echte stem", mOff: "🔇 Geluid uit" });
+  Object.assign(UI["pl"], { mBabble: "🎵 Dźwięki V", mVoice: "🗣️ Prawdziwy głos", mOff: "🔇 Dźwięk wyłączony" });
+  Object.assign(UI["sv"], { mBabble: "🎵 V-ljud", mVoice: "🗣️ Riktig röst", mOff: "🔇 Ljud av" });
+  Object.assign(UI["tr"], { mBabble: "🎵 V sesleri", mVoice: "🗣️ Gerçek ses", mOff: "🔇 Ses kapalı" });
+  Object.assign(UI["ru"], { mBabble: "🎵 Звуки V", mVoice: "🗣️ Настоящий голос", mOff: "🔇 Звук выключен" });
+  Object.assign(UI["zh"], { mBabble: "🎵 V 的声音", mVoice: "🗣️ 真人语音", mOff: "🔇 静音" });
+  Object.assign(UI["ja"], { mBabble: "🎵 Vのサウンド", mVoice: "🗣️ 音声で話す", mOff: "🔇 サウンドオフ" });
+  Object.assign(UI["ko"], { mBabble: "🎵 V 효과음", mVoice: "🗣️ 실제 목소리", mOff: "🔇 소리 끔" });
+  Object.assign(UI["hi"], { mBabble: "🎵 V की आवाज़ें", mVoice: "🗣️ असली आवाज़", mOff: "🔇 आवाज़ बंद" });
+  Object.assign(UI["ar"], { mBabble: "🎵 أصوات V", mVoice: "🗣️ صوت حقيقي", mOff: "🔇 الصوت مغلق" });
+  Object.assign(UI["am"], { mBabble: "🎵 የV ድምፆች", mVoice: "🗣️ እውነተኛ ድምፅ", mOff: "🔇 ድምፅ ጠፍቷል" });
+  Object.assign(UI["es-419"], { mBabble: UI.es.mBabble, mVoice: UI.es.mVoice, mOff: UI.es.mOff });
   Object.assign(UI["es-419"], { scan: UI.es.scan, photo: "📷 Agregar foto", reading: UI.es.reading, found: "Encontré {a}. Revísalo y toca Agregar.", notFound: UI.es.notFound, webOnly: UI.es.webOnly });
 
   function U(key, vars) {
@@ -759,7 +777,32 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   }
 
   // ---------- voice ----------
-  var soundOn = (function () { try { return localStorage.getItem("stash-sound") !== "off"; } catch (e) { return true; } })(), voiceCache = {};
+  var voiceMode = (function () { try { var m = localStorage.getItem("stash-voice-mode"); if (m) return m; return localStorage.getItem("stash-sound") === "off" ? "off" : "babble"; } catch (e) { return "babble"; } })(), voiceCache = {};
+  var soundOn = voiceMode !== "off";
+  // cute "V sounds": short pitched blips per syllable, generated on the fly (no files)
+  var actx = null;
+  function audio() { try { if (!actx) { var A = window.AudioContext || window.webkitAudioContext; if (A) actx = new A(); } if (actx && actx.state === "suspended") actx.resume(); } catch (e) {} return actx; }
+  function babble(text) {
+    var ctx = audio(); if (!ctx) return;
+    var clean = String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, "").trim();
+    var syl = Math.max(2, Math.min(16, Math.round(Array.from(clean).length / 3)));
+    var t0 = ctx.currentTime + 0.03, base = 330, step = 0.085;
+    talking(true);
+    for (var i = 0; i < syl; i++) {
+      var o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+      o.type = i % 3 === 2 ? "sine" : "triangle";
+      var up = /[!?！？]$/.test(clean) && i >= syl - 2 ? 1.25 : 1;
+      o.frequency.setValueAtTime(base * (0.9 + Math.random() * 0.45) * up, t0 + i * step);
+      o.frequency.exponentialRampToValueAtTime(base * (0.8 + Math.random() * 0.3) * up, t0 + i * step + 0.07);
+      f.type = "bandpass"; f.frequency.value = 1100 + Math.random() * 900; f.Q.value = 1.2;
+      g.gain.setValueAtTime(0.0001, t0 + i * step);
+      g.gain.exponentialRampToValueAtTime(0.18, t0 + i * step + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * step + 0.075);
+      o.connect(f); f.connect(g); g.connect(ctx.destination);
+      o.start(t0 + i * step); o.stop(t0 + i * step + 0.09);
+    }
+    setTimeout(function () { talking(false); }, (syl * step + 0.1) * 1000);
+  }
   function pickVoice(code) {
     if (!window.speechSynthesis) return null;
     if (voiceCache[code] !== undefined) return voiceCache[code];
@@ -768,7 +811,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var exact = all.filter(function (v) { return norm(v) === want; }), near = all.filter(function (v) { return norm(v).indexOf(pre) === 0; });
     var pool = exact.length ? exact : near, best = null;
     if (pre === "en") { var pref = ["Samantha", "Google US English", "Karen", "Moira", "Tessa", "Microsoft Aria", "Microsoft Jenny", "Zira"]; for (var i = 0; i < pref.length && !best; i++) best = pool.filter(function (v) { return v.name.indexOf(pref[i]) >= 0; })[0] || null; }
-    best = best || pool.filter(function (v) { return v.localService; })[0] || pool[0] || null;
+    best = pool.filter(function (v) { return /premium|enhanced|neural|natural|siri/i.test(v.name); })[0] || best || pool.filter(function (v) { return v.localService; })[0] || pool[0] || null;
     if (all.length) voiceCache[code] = best;
     return best;
   }
@@ -826,14 +869,16 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   $("s-style").addEventListener("change", testVoice);
   function talking(on) { document.querySelectorAll("svg.pal:not(.mini)").forEach(function (s) { s.classList.toggle("talk", on); }); }
   function speak(text, force) {
-    if (!soundOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    if (voiceMode === "off") return;
+    if (voiceMode === "babble") { babble(text); return; }
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { babble(text); return; }
     try {
       var clean = String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, "").trim();
       if (!clean) return;
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(clean); var code = force && LANGS[force] ? force : langCode(); u.lang = (LANGS[code] || LANGS.en).voice;
       var st = (store && store.settings) || {}, style = voicePreview.style || st.voiceStyle || "natural";
-      var STY = { natural: [1, 1], deep: [.72, .95], playful: [1.35, 1.05] }[style] || [1, 1];
+      var STY = { natural: [1, .95], deep: [.8, .92], playful: [1.2, 1] }[style] || [1, .95];
       u.pitch = STY[0]; u.rate = STY[1];
       var want = voicePreview.name != null ? voicePreview.name : st.voiceName, v = null;
       if (want) v = speechSynthesis.getVoices().filter(function (x) { return x.name === want; })[0] || null;
@@ -843,9 +888,15 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       speechSynthesis.speak(u);
     } catch (e) { talking(false); }
   }
-  function soundBtn() { $("btn-sound").textContent = soundOn ? "🔊" : "🔇"; $("btn-sound").setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on"); }
+  function soundBtn() { $("btn-sound").textContent = voiceMode === "babble" ? "🎵" : voiceMode === "voice" ? "🗣️" : "🔇"; $("btn-sound").setAttribute("aria-label", U(voiceMode === "babble" ? "mBabble" : voiceMode === "voice" ? "mVoice" : "mOff")); }
   soundBtn();
-  $("btn-sound").addEventListener("click", function () { soundOn = !soundOn; try { localStorage.setItem("stash-sound", soundOn ? "on" : "off"); } catch (e) {} soundBtn(); if (soundOn) speak(T("sound")); else if (window.speechSynthesis) speechSynthesis.cancel(); });
+  $("btn-sound").addEventListener("click", function () {
+    voiceMode = voiceMode === "babble" ? "voice" : voiceMode === "voice" ? "off" : "babble"; soundOn = voiceMode !== "off";
+    try { localStorage.setItem("stash-voice-mode", voiceMode); } catch (e) {}
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    soundBtn(); toast(U(voiceMode === "babble" ? "mBabble" : voiceMode === "voice" ? "mVoice" : "mOff"));
+    if (voiceMode !== "off") speak(T("sound"));
+  });
   var hits = 0, healT = 0;
   function hitBuddy(ev) {
     var p = $("pal");
@@ -1256,7 +1307,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("hello-sub").textContent = U("imBuddy", { b: buddyName() }) + " " + $("hello-sub").textContent;
     var closed = false;
     var close = function () {
-      if (closed) return; closed = true;
+      if (closed) return; closed = true; audio();
       var hi = nm ? T("hello", { n: nm, b: buddyName() }) : T("helloAnon", { b: buddyName() });
       speak(hi); say(hi + " 👋"); moodHold = true; setTimeout(function () { moodHold = false; render(); }, 3500);
       setTimeout(roam, 1500);
