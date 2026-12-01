@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261201124237">
+<meta name="stash-version" content="20261201130048">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -155,6 +155,29 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 .pal.mini, .pal.mini * { animation: none !important; transition: none !important; }
 .langsheet { position: fixed; inset: 0; z-index: 50; display: grid; place-items: end center; background: rgba(0,0,0,.78); padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .langsheet-inner { width: 100%; max-width: 520px; max-height: 82vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 12px; }
+.switch { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--fg); }
+.switch input { width: 20px; height: 20px; accent-color: var(--save); flex: none; }
+.milestones { display: grid; gap: 8px; }
+.ms { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }
+.ms .ck { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem; border: 1.5px solid var(--line); color: var(--muted); }
+.ms.done .ck { background: var(--save); border-color: var(--save); color: var(--save-ink); font-weight: 800; }
+.ms.next { border-color: rgba(94,234,212,.45); }
+.ms b { font: 700 0.95rem var(--mono); }
+.ms .msbar { grid-column: 2 / -1; height: 6px; border-radius: 99px; background: #15191e; overflow: hidden; }
+.ms .msbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--save), var(--gold)); border-radius: 99px; }
+/* V as an abstract spark (professional mode) */
+.pal.spark .spin { transform-box: fill-box; transform-origin: center; animation: sparkspin 22s linear infinite; }
+.pal.spark .pulse { transform-box: fill-box; transform-origin: center; }
+.pal.spark.happy .pulse { animation: breathe 3.2s ease-in-out infinite; }
+.pal.spark.talk .pulse { animation: sparktalk .17s ease-in-out infinite alternate; }
+.pal.spark.dance .spin { animation-duration: 2.6s; }
+.pal.spark.sad .body { filter: saturate(.3) brightness(.75); transition: filter .6s; }
+.pal.spark.sad .spin { animation-duration: 70s; }
+.pal.spark .core { transform-box: fill-box; transform-origin: center; animation: corepulse 2.4s ease-in-out infinite; }
+@keyframes sparkspin { to { transform: rotate(360deg); } }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes sparktalk { from { transform: scale(.94); } to { transform: scale(1.08); } }
+@keyframes corepulse { 0%, 100% { opacity: 1; } 50% { opacity: .75; } }
 .chat-btn { grid-column: 1 / -1; padding: 14px; font-size: 1rem; font-weight: 700; border-radius: 14px; background: linear-gradient(180deg, #0f1a18, #0b1110); border-color: rgba(94,234,212,.35); color: var(--save); }
 .chat-inner { max-height: 88vh; grid-template-rows: auto minmax(0, 1fr) auto auto; height: min(88vh, 720px); }
 .chatlog { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; min-height: 0; }
@@ -283,7 +306,7 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: #000; font-weight: 600; padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; z-index: 35; max-width: calc(100% - 32px); }
 @media (prefers-reduced-motion: reduce) {
-  .brand .logo .coin, .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
+  .pal.spark .spin, .pal.spark .pulse, .pal.spark .core, .brand .logo .coin, .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
   .pal.sad .tear { opacity: 1; }
   .xp i { transition: none; }
 }
@@ -361,8 +384,9 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
         <label><span data-i18n="cash">Money you have right now (€)</span><input id="s-cash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 300"></label>
         <label><span data-i18n="already">Already in savings (€, optional)</span><input id="s-start" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
         <label><span data-i18n="goalL">Savings goal (€, optional)</span><input id="s-goal" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 1000"></label>
-        <label><span data-i18n="goalFor">What's the goal for? (optional)</span><input id="s-goalname" maxlength="40" placeholder="e.g. Trip to Ethiopia ✈️"></label>
+        <label><span data-i18n="goalFor">What's the goal for? (optional)</span><input id="s-goalname" maxlength="40" placeholder="e.g. Emergency fund"></label>
       </div>
+      <label class="switch"><input type="checkbox" id="s-playful"><span data-i18n="playful">Playful mode (outfits, levels, fun reactions)</span></label>
       <div style="display:grid;gap:8px">
         <span class="label" data-i18n="bills">Monthly bills</span>
         <div id="bills" style="display:grid;gap:8px"></div>
@@ -456,6 +480,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   <!-- rewards -->
   <section class="card">
     <div style="display:grid;gap:4px"><h2 data-i18n="rewards">Rewards</h2><p class="muted" data-i18n="rewardsDesc">Save more to level up, unlock new looks for your buddy and collect badges.</p></div>
+    <div class="milestones" id="milestones"></div>
+    <div id="playful-extras" style="display:grid;gap:14px">
     <span class="label" data-i18n="looks">Your buddy's look</span>
     <div class="skins" id="skins"></div>
     <span class="label" data-i18n="allLv">All levels</span>
@@ -464,6 +490,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     <div class="outfits" id="outfits"></div>
     <span class="label" data-i18n="gear">Gear</span>
     <div class="badges" id="gear"></div>
+    </div>
     <span class="label" data-i18n="badges">Badges</span>
     <div class="badges" id="badges"></div>
     <button type="button" id="btn-share" style="justify-self:start" data-i18n="share">Share my stash 📸</button>
@@ -541,8 +568,33 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     '<g class="acc acc-glasses" style="display:none"><rect x="33" y="47" width="25" height="17" rx="6" fill="#0b0f19"/><rect x="62" y="47" width="25" height="17" rx="6" fill="#0b0f19"/><path d="M58 54 h4" stroke="#0b0f19" stroke-width="3"/><path d="M37 51 l7 -1.5 M66 51 l7 -1.5" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g>' +
     '<g class="acc acc-chain" style="display:none"><path d="M38 92 Q60 112 82 92" stroke="#f5c86b" stroke-width="4" fill="none" stroke-dasharray="2 3" stroke-linecap="round"/><circle cx="60" cy="102" r="7" fill="#f5c86b" stroke="#a8741a" stroke-width="1.5"/><text x="60" y="105.5" font-size="9" text-anchor="middle" font-weight="800" font-family="sans-serif" fill="#7a5410">€</text></g>' +
     '<g class="acc acc-crown" style="display:none"><path d="M40 27 L45 8 L55 19 L60 3 L65 19 L75 8 L80 27 Z" fill="#f5c86b" stroke="#a8741a" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="17" r="2.6" fill="#ff7fa3"/><circle cx="47" cy="22" r="1.8" fill="#5eead4"/><circle cx="73" cy="22" r="1.8" fill="#5eead4"/></g></g></g>';
-  $("pal").innerHTML = PAL; $("pal-hello").innerHTML = PAL.replace('id="pg"', 'id="pg2"').replace("url(#pg)", "url(#pg2)");
-  (function () { var hm = $("pal-hello").querySelector(".mouth"); hm.setAttribute("d", "M44 74 Q60 95 76 74 Z"); hm.setAttribute("fill", "#032019"); })();
+  function sparkSVG(id) {
+    var rays = [[0, 34], [36, 27], [72, 35], [108, 29], [144, 33], [180, 26], [216, 36], [252, 30], [288, 32], [324, 28]];
+    var r = rays.map(function (a) { return '<rect x="-5.6" y="' + (-(7 + a[1])) + '" width="11.2" height="' + a[1] + '" rx="5.6" transform="rotate(' + a[0] + ')"/>'; }).join("");
+    return '<defs><radialGradient id="' + id + '" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="44"><stop offset="0" stop-color="#d1fae5"/><stop offset=".45" stop-color="#5eead4"/><stop offset="1" stop-color="#0d9488"/></radialGradient>' +
+      '<radialGradient id="' + id + 'c" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#e0a93b"/></radialGradient></defs>' +
+      '<ellipse class="shadow" cx="60" cy="114" rx="26" ry="3.5" fill="#5eead4" opacity=".14"/>' +
+      '<g class="run"><g class="body"><g transform="translate(60 62)"><g class="pulse"><g class="spin" fill="url(#' + id + ')">' + r + '</g>' +
+      '<circle class="core" r="9.5" fill="url(#' + id + 'c)"/></g></g></g></g>';
+  }
+  var palMode = "";
+  function isPlayful() { return !!(store && store.settings && store.settings.playful); }
+  function buildPal() {
+    var want = isPlayful() ? "face" : "spark";
+    if (palMode === want) return;
+    palMode = want;
+    var cls = $("pal").getAttribute("class").replace(/\bspark\b/g, "").trim();
+    if (want === "face") {
+      $("pal").innerHTML = PAL; $("pal-hello").innerHTML = PAL.replace('id="pg"', 'id="pg2"').replace("url(#pg)", "url(#pg2)");
+      $("pal").setAttribute("class", cls); $("pal-hello").setAttribute("class", $("pal-hello").getAttribute("class").replace(/\bspark\b/g, "").trim());
+      var hm = $("pal-hello").querySelector(".mouth"); if (hm) { hm.setAttribute("d", "M44 74 Q60 95 76 74 Z"); hm.setAttribute("fill", "#032019"); }
+    } else {
+      $("pal").innerHTML = sparkSVG("spk"); $("pal-hello").innerHTML = sparkSVG("spk2");
+      $("pal").setAttribute("class", cls + " spark"); $("pal-hello").setAttribute("class", $("pal-hello").getAttribute("class").replace(/\bspark\b/g, "").trim() + " spark");
+    }
+  }
+  buildPal();
+
   var MOUTH = { happy: "M44 74 Q60 95 76 74 Z", ok: "M48 80 Q60 84 72 80", sad: "M46 88 Q60 74 74 88" };
   var SKINS = [
     { id: "mint", name: "Mint", lv: 0, c: ["#b8fbe9", "#4fd8bf", "#127a68"] },
@@ -553,12 +605,12 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   ];
   function applySkin(id) {
     var s = SKINS.filter(function (x) { return x.id === id; })[0] || SKINS[0];
-    document.querySelectorAll("svg.pal radialGradient").forEach(function (g) {
+    document.querySelectorAll("svg.pal:not(.spark):not(.mini) radialGradient").forEach(function (g) {
       var st = g.querySelectorAll("stop"); st[0].setAttribute("stop-color", s.c[0]); st[1].setAttribute("stop-color", s.c[1]); st[2].setAttribute("stop-color", s.c[2]);
     });
-    document.querySelectorAll("svg.pal .limb").forEach(function (l) { l.setAttribute("stroke", s.c[2]); });
-    document.querySelectorAll("svg.pal .hand").forEach(function (h) { h.setAttribute("fill", s.c[1]); });
-    document.querySelectorAll("svg.pal .foot").forEach(function (f) { f.setAttribute("fill", s.c[2]); });
+    document.querySelectorAll("svg.pal:not(.spark) .limb").forEach(function (l) { l.setAttribute("stroke", s.c[2]); });
+    document.querySelectorAll("svg.pal:not(.spark) .hand").forEach(function (h) { h.setAttribute("fill", s.c[1]); });
+    document.querySelectorAll("svg.pal:not(.spark) .foot").forEach(function (f) { f.setAttribute("fill", s.c[2]); });
   }
   var OUTFITS = [
     { id: "none", name: "Classic", em: "✨", lv: 0 },
@@ -618,8 +670,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var o = OUTFITS.filter(function (x) { return x.lv === i; })[0] || OUTFITS[0], crown = i >= 8, t = total();
     var p = $("pal");
     p.querySelectorAll(".fit").forEach(function (g) { g.style.display = g.classList.contains("fit-" + o.id) && !(crown && g.classList.contains("hatpart")) ? "inline" : "none"; });
-    p.querySelector(".acc-glasses").style.display = i >= 3 ? "inline" : "none";
-    p.querySelector(".acc-crown").style.display = crown ? "inline" : "none";
+    var ag = p.querySelector(".acc-glasses"), ac = p.querySelector(".acc-crown");
+    if (ag) ag.style.display = i >= 3 ? "inline" : "none"; if (ac) ac.style.display = crown ? "inline" : "none";
     tryUntil = Date.now() + 5000; moodHold = true; mood("happy", true); dance(2400);
     say(t >= LV[i][0] ? o.em + " " + o.name + " · Lv " + (i + 1) + " " + LV[i][1] : "🔒 " + o.em + " " + o.name + " · " + fmt(LV[i][0] - Math.max(0, t)) + " to go");
     document.getElementById("hero").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -643,8 +695,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     var p = $("pal");
     p.classList.remove("happy", "sad", "ok", "jump");
     var mo = p.querySelector(".mouth");
-    mo.setAttribute("d", MOUTH[m] || MOUTH.ok);
-    mo.setAttribute("fill", m === "happy" ? "#032019" : "none");
+    if (mo) { mo.setAttribute("d", MOUTH[m] || MOUTH.ok); mo.setAttribute("fill", m === "happy" ? "#032019" : "none"); }
     p.classList.add(m === "happy" || m === "sad" ? m : "ok");
     if (jump && !reduce) { void p.getBoundingClientRect(); p.classList.add("jump"); setTimeout(function () { p.classList.remove("jump"); }, 750); }
   }
@@ -724,7 +775,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   }
   // ---------- app text in every language ----------
   var UI = {
-    en: { setup: "Set up your stash", settings: "Settings", intro: "The game starts the day you choose, with the money you have right now. On payday your salary comes in and your bills go out by themselves. At the end of every month, whatever is left becomes your score.", name: "Your name", buddy: "Your buddy's name", lang: "Language", voice: "Voice", style: "Voice style", natural: "Natural", deep: "Deep", playful: "Playful", test: "▶ Test voice", income: "Monthly income after tax (€)", payday: "Payday (day of the month)", from: "Start counting from", cash: "Money you have right now (€)", already: "Already in savings (€, optional)", goalL: "Savings goal (€, optional)", goalFor: "What's the goal for? (optional)", bills: "Monthly bills", addBill: "+ Add bill", billsTotal: "Bills: {a} a month", privacy: "🔒 Your money data stays on your device. Stash only counts anonymous visits (no cookies, no names, no amounts).", cancel: "Cancel", save: "Save", close: "Close", iSaved: "＋ I saved", iSpent: "− I spent", shSpent: "I spent", shSaved: "I saved extra", shIncome: "Extra money in", shWithdraw: "I took from savings", whatFor: "What for (optional)", date: "Date", gotExtra: "Got extra money?", tookOut: "Took money out?", back: "Back", add: "Add", addScore: "Add to my score", c_food: "Food", c_out: "Going out", c_shop: "Shopping", c_trans: "Transport", c_biz: "Business", c_gift: "Gifts", c_other: "Other", leftUntil: "You'll have left · until {d}", leftAfter: "You'll have left · after payday {d}", leftPlain: "You'll have left", spentPeriod: "Spent this period", billsSpend: "Bills + spending", score: "Score (saved)", pendLeft: "On {d} this {a} moves into your score 🐷", pendOver: "You're {a} over budget. It comes off your score on {d}.", pendPay: "Your salary and bills come in on payday, {d}. Add anything you spend with “I spent”.", starts: "Your game starts on {d}", toNext: "{a} to {lv}", max: "Max level", goalOf: "{a} of {t}", crushed: "crushed it 👑", there: "{p}% there", goal: "Goal", period: "Pay period", in: "In", spent: "Spent", saved: "Saved", left: "Left", empty: "Nothing yet. Tap “I spent” when you buy something.", emptySetup: "Set up your stash above to start.", loading: "Loading…", r_salary: "Salary", r_extra: "Extra income", r_start: "Starting money", r_left: "Left over → score", r_over: "Over budget", r_saved: "Saved", r_took: "Took from savings", del: "Delete", keepIt: "Keep", hist: "Score, last 6 pay periods", rewards: "Rewards", rewardsDesc: "Save more to level up, unlock new looks for your buddy and collect badges.", allLv: "All of {b}'s levels · tap one to try it on", outfits: "Outfits · a new one every level", looks: "Your buddy's look", gear: "Gear your buddy wins", badges: "Badges", unlocked: "Unlocked ✓", wearing: "Wearing it ✓", share: "Share my stash 📸", shareWin: "Share my win", go: "Let's go", goSound: "Let's go 🔊", welcome: "Welcome to Stash. Your personal money assistant.", imBuddy: "I'm {b}, your savings buddy.", langTitle: "🌐 Language", langPick: "Pick a language. The app and {b} will switch to it.", auto: "Automatic", savedToast: "Saved. Let's stack 💚", device: "Your stash is saved on this device.", f_that: "That's {x}", f_first: "Save €3.50 and that's your first coffee ☕", f_track: "Let's get back on track 💪", i_phone: "a new iPhone 📱", i_trip: "a weekend trip ✈️", i_sneak: "new sneakers 👟", i_dinner: "a nice dinner out 🍝", i_netflix: "a month of Netflix 📺", i_doner: "a döner 🥙", i_coffee: "a coffee ☕", noVoice: "No voice for this language on this device yet. {b} will show the words." },
+    en: { setup: "Set up your stash", settings: "Settings", intro: "The game starts the day you choose, with the money you have right now. On payday your salary comes in and your bills go out by themselves. At the end of every month, whatever is left becomes your score.", name: "Your name", buddy: "Your buddy's name", lang: "Language", voice: "Voice", style: "Voice style", natural: "Natural", deep: "Deep", playful: "Playful", test: "▶ Test voice", income: "Monthly income after tax (€)", payday: "Payday (day of the month)", from: "Start counting from", cash: "Money you have right now (€)", already: "Already in savings (€, optional)", goalL: "Savings goal (€, optional)", goalFor: "What's the goal for? (optional)", bills: "Monthly bills", addBill: "+ Add bill", billsTotal: "Bills: {a} a month", privacy: "🔒 Your money data stays on your device. Stash only counts anonymous visits (no cookies, no names, no amounts).", cancel: "Cancel", save: "Save", close: "Close", iSaved: "＋ I saved", iSpent: "− I spent", shSpent: "I spent", shSaved: "I saved extra", shIncome: "Extra money in", shWithdraw: "I took from savings", whatFor: "What for (optional)", date: "Date", gotExtra: "Got extra money?", tookOut: "Took money out?", back: "Back", add: "Add", addScore: "Add to my score", c_food: "Food", c_out: "Going out", c_shop: "Shopping", c_trans: "Transport", c_biz: "Business", c_gift: "Gifts", c_other: "Other", leftUntil: "You'll have left · until {d}", leftAfter: "You'll have left · after payday {d}", leftPlain: "You'll have left", spentPeriod: "Spent this period", billsSpend: "Bills + spending", score: "Score (saved)", pendLeft: "On {d} this {a} moves into your score 🐷", pendOver: "You're {a} over budget. It comes off your score on {d}.", pendPay: "Your salary and bills come in on payday, {d}. Add anything you spend with “I spent”.", starts: "Your game starts on {d}", toNext: "{a} to {lv}", max: "Max level", goalOf: "{a} of {t}", crushed: "crushed it 👑", there: "{p}% there", goal: "Goal", period: "Pay period", in: "In", spent: "Spent", saved: "Saved", left: "Left", empty: "Nothing yet. Tap “I spent” when you buy something.", emptySetup: "Set up your stash above to start.", loading: "Loading…", r_salary: "Salary", r_extra: "Extra income", r_start: "Starting money", r_left: "Left over → score", r_over: "Over budget", r_saved: "Saved", r_took: "Took from savings", del: "Delete", keepIt: "Keep", hist: "Score, last 6 pay periods", rewards: "Rewards", rewardsDesc: "Save more to level up, unlock new looks for your buddy and collect badges.", allLv: "All of {b}'s levels · tap one to try it on", outfits: "Outfits · a new one every level", looks: "Your buddy's look", gear: "Gear your buddy wins", badges: "Badges", unlocked: "Unlocked ✓", wearing: "Wearing it ✓", share: "Share my stash 📸", shareWin: "Share my win", go: "Let's go", goSound: "Let's go 🔊", welcome: "Welcome to Stash. Your personal money assistant.", imBuddy: "I'm {b}, your savings buddy.", langTitle: "🌐 Language", langPick: "Pick a language. The app and {b} will switch to it.", auto: "Automatic", savedToast: "Saved ✓", device: "Your stash is saved on this device.", f_that: "That's {x}", f_first: "Save €3.50 and that's your first coffee ☕", f_track: "Let's get back on track 💪", i_phone: "a new iPhone 📱", i_trip: "a weekend trip ✈️", i_sneak: "new sneakers 👟", i_dinner: "a nice dinner out 🍝", i_netflix: "a month of Netflix 📺", i_doner: "a döner 🥙", i_coffee: "a coffee ☕", noVoice: "No voice for this language on this device yet. {b} will show the words." },
     de: { setup: "Richte dein Stash ein", settings: "Einstellungen", intro: "Das Spiel startet an dem Tag, den du wählst, mit dem Geld, das du gerade hast. Am Zahltag kommt dein Gehalt rein und deine Rechnungen gehen automatisch raus. Am Monatsende wird alles, was übrig ist, zu deinem Score.", name: "Dein Name", buddy: "Name deines Buddys", lang: "Sprache", voice: "Stimme", style: "Stimmstil", natural: "Natürlich", deep: "Tief", playful: "Verspielt", test: "▶ Stimme testen", income: "Monatliches Nettoeinkommen (€)", payday: "Zahltag (Tag im Monat)", from: "Zählen ab", cash: "Geld, das du gerade hast (€)", already: "Schon gespart (€, optional)", goalL: "Sparziel (€, optional)", goalFor: "Wofür sparst du? (optional)", bills: "Monatliche Rechnungen", addBill: "+ Rechnung hinzufügen", billsTotal: "Rechnungen: {a} pro Monat", privacy: "🔒 Deine Finanzdaten bleiben auf deinem Gerät. Stash zählt nur anonyme Besuche (keine Cookies, keine Namen, keine Beträge).", cancel: "Abbrechen", save: "Speichern", close: "Schließen", iSaved: "＋ Gespart", iSpent: "− Ausgegeben", shSpent: "Ich habe ausgegeben", shSaved: "Extra gespart", shIncome: "Extra Geld bekommen", shWithdraw: "Vom Ersparten genommen", whatFor: "Wofür (optional)", date: "Datum", gotExtra: "Extra Geld bekommen?", tookOut: "Geld entnommen?", back: "Zurück", add: "Hinzufügen", addScore: "Zum Score hinzufügen", c_food: "Essen", c_out: "Ausgehen", c_shop: "Shopping", c_trans: "Verkehr", c_biz: "Business", c_gift: "Geschenke", c_other: "Sonstiges", leftUntil: "Dir bleibt · bis {d}", leftAfter: "Dir bleibt · nach dem Zahltag {d}", leftPlain: "Dir bleibt", spentPeriod: "In diesem Zeitraum ausgegeben", billsSpend: "Rechnungen + Ausgaben", score: "Score (gespart)", pendLeft: "Am {d} kommen diese {a} auf deinen Score 🐷", pendOver: "Du bist {a} über dem Budget. Das wird am {d} von deinem Score abgezogen.", pendPay: "Gehalt und Rechnungen kommen am Zahltag, {d}. Trag Ausgaben mit „Ausgegeben“ ein.", starts: "Dein Spiel startet am {d}", toNext: "{a} bis {lv}", max: "Max-Level", goalOf: "{a} von {t}", crushed: "geschafft 👑", there: "{p} % geschafft", goal: "Ziel", period: "Zeitraum", in: "Rein", spent: "Ausgegeben", saved: "Gespart", left: "Übrig", empty: "Noch nichts. Tippe auf „Ausgegeben“, wenn du etwas kaufst.", emptySetup: "Richte oben dein Stash ein, um loszulegen.", loading: "Lädt…", r_salary: "Gehalt", r_extra: "Extra Einnahme", r_start: "Startgeld", r_left: "Übrig → Score", r_over: "Über Budget", r_saved: "Gespart", r_took: "Vom Ersparten genommen", del: "Löschen", keepIt: "Behalten", hist: "Score, letzte 6 Zeiträume", rewards: "Belohnungen", rewardsDesc: "Spar mehr, steig im Level auf, schalte neue Looks frei und sammle Abzeichen.", allLv: "Alle Level von {b} · tippe zum Anprobieren", outfits: "Outfits · jedes Level ein neues", looks: "Look deines Buddys", gear: "Ausrüstung für deinen Buddy", badges: "Abzeichen", unlocked: "Freigeschaltet ✓", wearing: "Trägt es ✓", share: "Mein Stash teilen 📸", shareWin: "Meinen Erfolg teilen", go: "Los geht's", goSound: "Los geht's 🔊", welcome: "Willkommen bei Stash. Spar Geld, steig im Level auf.", imBuddy: "Ich bin {b}, dein Spar-Buddy.", langTitle: "🌐 Sprache", langPick: "Wähle eine Sprache. Die App und {b} wechseln dazu.", auto: "Automatisch", savedToast: "Gespeichert. Los, sparen 💚", device: "Dein Stash ist auf diesem Gerät gespeichert.", f_that: "Das reicht für {x}", f_first: "Spar 3,50 € und das ist dein erster Kaffee ☕", f_track: "Zurück in die Spur 💪", i_phone: "ein neues iPhone 📱", i_trip: "ein Wochenendtrip ✈️", i_sneak: "neue Sneaker 👟", i_dinner: "ein schönes Abendessen 🍝", i_netflix: "ein Monat Netflix 📺", i_doner: "ein Döner 🥙", i_coffee: "ein Kaffee ☕", noVoice: "Auf diesem Gerät gibt es noch keine Stimme für diese Sprache. {b} zeigt die Wörter an." },
     fr: { setup: "Configure ton Stash", settings: "Réglages", intro: "Le jeu commence le jour que tu choisis, avec l'argent que tu as maintenant. Le jour de paie, ton salaire arrive et tes factures partent automatiquement. À la fin de chaque mois, ce qui reste devient ton score.", name: "Ton prénom", buddy: "Nom de ton compagnon", lang: "Langue", voice: "Voix", style: "Style de voix", natural: "Naturel", deep: "Grave", playful: "Joueur", test: "▶ Tester la voix", income: "Revenu mensuel net (€)", payday: "Jour de paie (jour du mois)", from: "Commencer à compter le", cash: "Argent dont tu disposes maintenant (€)", already: "Déjà épargné (€, facultatif)", goalL: "Objectif d'épargne (€, facultatif)", goalFor: "Pour quoi ? (facultatif)", bills: "Factures mensuelles", addBill: "+ Ajouter une facture", billsTotal: "Factures : {a} par mois", privacy: "🔒 Tes données restent sur ton appareil. Stash compte seulement des visites anonymes (pas de cookies, pas de noms, pas de montants).", cancel: "Annuler", save: "Enregistrer", close: "Fermer", iSaved: "＋ J'ai épargné", iSpent: "− J'ai dépensé", shSpent: "J'ai dépensé", shSaved: "Épargne en plus", shIncome: "Argent en plus", shWithdraw: "J'ai pris dans l'épargne", whatFor: "Pour quoi (facultatif)", date: "Date", gotExtra: "De l'argent en plus ?", tookOut: "Retiré de l'épargne ?", back: "Retour", add: "Ajouter", addScore: "Ajouter à mon score", c_food: "Courses", c_out: "Sorties", c_shop: "Shopping", c_trans: "Transport", c_biz: "Business", c_gift: "Cadeaux", c_other: "Autre", leftUntil: "Il te restera · jusqu'au {d}", leftAfter: "Il te restera · après la paie du {d}", leftPlain: "Il te restera", spentPeriod: "Dépensé sur la période", billsSpend: "Factures + dépenses", score: "Score (épargné)", pendLeft: "Le {d}, ces {a} iront dans ton score 🐷", pendOver: "Tu dépasses le budget de {a}. Ce sera retiré de ton score le {d}.", pendPay: "Ton salaire et tes factures arrivent le jour de paie, le {d}. Ajoute tes dépenses avec « J'ai dépensé ».", starts: "Ton jeu commence le {d}", toNext: "{a} avant {lv}", max: "Niveau max", goalOf: "{a} sur {t}", crushed: "objectif atteint 👑", there: "{p} % atteint", goal: "Objectif", period: "Période de paie", in: "Entrées", spent: "Dépensé", saved: "Épargné", left: "Reste", empty: "Rien pour l'instant. Touche « J'ai dépensé » quand tu achètes quelque chose.", emptySetup: "Configure ton Stash ci-dessus pour commencer.", loading: "Chargement…", r_salary: "Salaire", r_extra: "Revenu en plus", r_start: "Argent de départ", r_left: "Reste → score", r_over: "Budget dépassé", r_saved: "Épargné", r_took: "Pris dans l'épargne", del: "Supprimer", keepIt: "Garder", hist: "Score, 6 dernières périodes", rewards: "Récompenses", rewardsDesc: "Épargne plus pour monter de niveau, débloquer de nouveaux looks et collectionner des badges.", allLv: "Tous les niveaux de {b} · touche pour essayer", outfits: "Tenues · une nouvelle à chaque niveau", looks: "Le look de ton compagnon", gear: "Accessoires à gagner", badges: "Badges", unlocked: "Débloqué ✓", wearing: "Porté ✓", share: "Partager mon Stash 📸", shareWin: "Partager ma victoire", go: "C'est parti", goSound: "C'est parti 🔊", welcome: "Bienvenue sur Stash. Épargne et monte de niveau.", imBuddy: "Je suis {b}, ton compagnon d'épargne.", langTitle: "🌐 Langue", langPick: "Choisis une langue. L'appli et {b} vont passer à cette langue.", auto: "Automatique", savedToast: "Enregistré. On épargne 💚", device: "Ton Stash est enregistré sur cet appareil.", f_that: "Ça fait {x}", f_first: "Épargne 3,50 € et c'est ton premier café ☕", f_track: "On se remet sur les rails 💪", i_phone: "un nouvel iPhone 📱", i_trip: "un week-end en voyage ✈️", i_sneak: "des baskets neuves 👟", i_dinner: "un bon dîner au resto 🍝", i_netflix: "un mois de Netflix 📺", i_doner: "un kebab 🥙", i_coffee: "un café ☕", noVoice: "Pas encore de voix pour cette langue sur cet appareil. {b} affichera les mots." },
     es: { setup: "Configura tu Stash", settings: "Ajustes", intro: "El juego empieza el día que elijas, con el dinero que tienes ahora. El día de cobro entra tu sueldo y tus facturas se pagan solas. Al final de cada mes, lo que sobre se convierte en tu puntuación.", name: "Tu nombre", buddy: "Nombre de tu compañero", lang: "Idioma", voice: "Voz", style: "Estilo de voz", natural: "Natural", deep: "Grave", playful: "Divertida", test: "▶ Probar voz", income: "Ingreso mensual neto (€)", payday: "Día de cobro (día del mes)", from: "Empezar a contar desde", cash: "Dinero que tienes ahora (€)", already: "Ya ahorrado (€, opcional)", goalL: "Meta de ahorro (€, opcional)", goalFor: "¿Para qué es la meta? (opcional)", bills: "Facturas mensuales", addBill: "+ Añadir factura", billsTotal: "Facturas: {a} al mes", privacy: "🔒 Tus datos de dinero se quedan en tu dispositivo. Stash solo cuenta visitas anónimas (sin cookies, sin nombres, sin cantidades).", cancel: "Cancelar", save: "Guardar", close: "Cerrar", iSaved: "＋ Ahorré", iSpent: "− Gasté", shSpent: "Gasté", shSaved: "Ahorré extra", shIncome: "Dinero extra", shWithdraw: "Saqué de mis ahorros", whatFor: "¿En qué? (opcional)", date: "Fecha", gotExtra: "¿Te entró dinero extra?", tookOut: "¿Sacaste dinero?", back: "Volver", add: "Añadir", addScore: "Sumar a mi puntuación", c_food: "Comida", c_out: "Salir", c_shop: "Compras", c_trans: "Transporte", c_biz: "Negocio", c_gift: "Regalos", c_other: "Otros", leftUntil: "Te quedará · hasta el {d}", leftAfter: "Te quedará · tras el cobro del {d}", leftPlain: "Te quedará", spentPeriod: "Gastado en este periodo", billsSpend: "Facturas + gastos", score: "Puntuación (ahorrado)", pendLeft: "El {d}, estos {a} pasan a tu puntuación 🐷", pendOver: "Te pasas {a} del presupuesto. Se restará de tu puntuación el {d}.", pendPay: "Tu sueldo y tus facturas llegan el día de cobro, el {d}. Añade lo que gastes con «Gasté».", starts: "Tu juego empieza el {d}", toNext: "{a} para {lv}", max: "Nivel máximo", goalOf: "{a} de {t}", crushed: "¡conseguido! 👑", there: "{p} % conseguido", goal: "Meta", period: "Periodo de cobro", in: "Entra", spent: "Gastado", saved: "Ahorrado", left: "Queda", empty: "Nada todavía. Toca «Gasté» cuando compres algo.", emptySetup: "Configura tu Stash arriba para empezar.", loading: "Cargando…", r_salary: "Sueldo", r_extra: "Ingreso extra", r_start: "Dinero inicial", r_left: "Sobrante → puntuación", r_over: "Fuera de presupuesto", r_saved: "Ahorrado", r_took: "Sacado de ahorros", del: "Borrar", keepIt: "Mantener", hist: "Puntuación, últimos 6 periodos", rewards: "Premios", rewardsDesc: "Ahorra más para subir de nivel, desbloquear looks nuevos y coleccionar insignias.", allLv: "Todos los niveles de {b} · toca uno para probártelo", outfits: "Ropa · una nueva en cada nivel", looks: "Look de tu compañero", gear: "Accesorios que gana tu compañero", badges: "Insignias", unlocked: "Desbloqueado ✓", wearing: "Lo lleva puesto ✓", share: "Compartir mi Stash 📸", shareWin: "Compartir mi logro", go: "Vamos", goSound: "Vamos 🔊", welcome: "Bienvenido a Stash. Ahorra dinero y sube de nivel.", imBuddy: "Soy {b}, tu compañero de ahorro.", langTitle: "🌐 Idioma", langPick: "Elige un idioma. La app y {b} cambiarán a ese idioma.", auto: "Automático", savedToast: "Guardado. ¡A ahorrar! 💚", device: "Tu Stash se guarda en este dispositivo.", f_that: "Eso es {x}", f_first: "Ahorra 3,50 € y será tu primer café ☕", f_track: "Volvamos al buen camino 💪", i_phone: "un iPhone nuevo 📱", i_trip: "un viaje de fin de semana ✈️", i_sneak: "zapatillas nuevas 👟", i_dinner: "una buena cena fuera 🍝", i_netflix: "un mes de Netflix 📺", i_doner: "un kebab 🥙", i_coffee: "un café ☕", noVoice: "Este dispositivo aún no tiene voz para este idioma. {b} mostrará las palabras." },
@@ -833,6 +884,24 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   Object.assign(UI["ar"], {"intro": "يبدأ Stash في اليوم الذي تختاره، بالمال الذي معك الآن. في يوم الراتب يصل راتبك وتُخصم فواتيرك تلقائيًا. وفي نهاية كل فترة يُضاف ما تبقّى إلى مدخراتك.", "starts": "تبدأ المتابعة في {d}", "score": "إجمالي المدخرات", "pendLeft": "في {d} تنتقل هذه {a} إلى مدخراتك.", "pendOver": "تجاوزت الميزانية بمقدار {a}. سيُخصم من مدخراتك في {d}.", "r_left": "المتبقي ← المدخرات", "addScore": "أضف إلى المدخرات", "hist": "المدخرات، آخر 6 فترات", "welcome": "مرحبًا بك في Stash، مساعدك المالي الشخصي.", "imBuddy": "أنا {b}، مساعدك المالي."});
   Object.assign(UI["am"], {"intro": "Stash እርስዎ በመረጡት ቀን አሁን ባለዎት ገንዘብ ይጀምራል። በደመወዝ ቀን ደመወዝዎ ይገባል፣ ሂሳቦችዎም በራሳቸው ይከፈላሉ። በየጊዜው መጨረሻ የቀረው ገንዘብ ወደ ቁጠባዎ ይጨመራል።", "starts": "ክትትሉ በ{d} ይጀምራል", "score": "ጠቅላላ ቁጠባ", "pendLeft": "በ{d} ይህ {a} ወደ ቁጠባዎ ይገባል።", "pendOver": "በጀቱን በ{a} አልፈዋል። በ{d} ከቁጠባዎ ይቀነሳል።", "r_left": "ቀሪ → ቁጠባ", "addScore": "ወደ ቁጠባ ጨምር", "hist": "ቁጠባ፣ ያለፉት 6 ጊዜያት", "welcome": "እንኳን ወደ Stash በደህና መጡ። የግል የገንዘብ ረዳትዎ።", "imBuddy": "እኔ {b} ነኝ፣ የገንዘብ ረዳትዎ።"});
   Object.assign(UI["es-419"], UI.es && { intro: UI.es.intro, starts: UI.es.starts, score: UI.es.score, pendLeft: UI.es.pendLeft, pendOver: UI.es.pendOver, r_left: UI.es.r_left, addScore: "Agregar a ahorros", hist: UI.es.hist, welcome: UI.es.welcome, imBuddy: UI.es.imBuddy });
+  Object.assign(UI["en"], {"playful": "Playful mode (outfits, levels, fun reactions)", "milestonesT": "Milestones", "nextMs": "Next milestone: {a}", "toGo": "{a} to go", "msTitle": "Milestone reached", "msText": "You've saved {a} in total. Keep going.", "allDone": "All milestones reached"});
+  Object.assign(UI["de"], {"playful": "Verspielter Modus (Outfits, Level, lustige Reaktionen)", "milestonesT": "Meilensteine", "nextMs": "Nächster Meilenstein: {a}", "toGo": "noch {a}", "msTitle": "Meilenstein erreicht", "msText": "Du hast insgesamt {a} gespart. Weiter so.", "allDone": "Alle Meilensteine erreicht"});
+  Object.assign(UI["fr"], {"playful": "Mode ludique (tenues, niveaux, réactions fun)", "milestonesT": "Étapes", "nextMs": "Prochaine étape : {a}", "toGo": "encore {a}", "msTitle": "Étape atteinte", "msText": "Tu as épargné {a} au total. Continue.", "allDone": "Toutes les étapes atteintes"});
+  Object.assign(UI["es"], {"playful": "Modo divertido (ropa, niveles, reacciones)", "milestonesT": "Hitos", "nextMs": "Próximo hito: {a}", "toGo": "faltan {a}", "msTitle": "Hito alcanzado", "msText": "Has ahorrado {a} en total. Sigue así.", "allDone": "Todos los hitos alcanzados"});
+  Object.assign(UI["pt-BR"], {"playful": "Modo divertido (roupas, níveis, reações)", "milestonesT": "Marcos", "nextMs": "Próximo marco: {a}", "toGo": "faltam {a}", "msTitle": "Marco alcançado", "msText": "Você já guardou {a} no total. Continue assim.", "allDone": "Todos os marcos alcançados"});
+  Object.assign(UI["it"], {"playful": "Modalità giocosa (outfit, livelli, reazioni)", "milestonesT": "Traguardi", "nextMs": "Prossimo traguardo: {a}", "toGo": "mancano {a}", "msTitle": "Traguardo raggiunto", "msText": "Hai risparmiato {a} in totale. Continua così.", "allDone": "Tutti i traguardi raggiunti"});
+  Object.assign(UI["nl"], {"playful": "Speelse modus (outfits, levels, grappige reacties)", "milestonesT": "Mijlpalen", "nextMs": "Volgende mijlpaal: {a}", "toGo": "nog {a}", "msTitle": "Mijlpaal bereikt", "msText": "Je hebt in totaal {a} gespaard. Ga zo door.", "allDone": "Alle mijlpalen bereikt"});
+  Object.assign(UI["pl"], {"playful": "Tryb zabawy (stroje, poziomy, zabawne reakcje)", "milestonesT": "Kamienie milowe", "nextMs": "Następny cel: {a}", "toGo": "zostało {a}", "msTitle": "Kamień milowy osiągnięty", "msText": "Odłożono już {a}. Tak trzymaj.", "allDone": "Wszystkie kamienie milowe osiągnięte"});
+  Object.assign(UI["sv"], {"playful": "Lekfullt läge (kläder, nivåer, roliga reaktioner)", "milestonesT": "Milstolpar", "nextMs": "Nästa milstolpe: {a}", "toGo": "{a} kvar", "msTitle": "Milstolpe nådd", "msText": "Du har sparat {a} totalt. Fortsätt så.", "allDone": "Alla milstolpar nådda"});
+  Object.assign(UI["tr"], {"playful": "Eğlenceli mod (kıyafetler, seviyeler, tepkiler)", "milestonesT": "Kilometre taşları", "nextMs": "Sonraki hedef: {a}", "toGo": "{a} kaldı", "msTitle": "Kilometre taşına ulaşıldı", "msText": "Toplam {a} biriktirdin. Böyle devam.", "allDone": "Tüm kilometre taşlarına ulaşıldı"});
+  Object.assign(UI["ru"], {"playful": "Игровой режим (наряды, уровни, весёлые реакции)", "milestonesT": "Этапы", "nextMs": "Следующий этап: {a}", "toGo": "осталось {a}", "msTitle": "Этап пройден", "msText": "Всего накоплено {a}. Так держать.", "allDone": "Все этапы пройдены"});
+  Object.assign(UI["zh"], {"playful": "趣味模式（服装、等级、有趣互动）", "milestonesT": "里程碑", "nextMs": "下一个里程碑：{a}", "toGo": "还差 {a}", "msTitle": "达成里程碑", "msText": "你已累计存下 {a}，继续加油。", "allDone": "已达成全部里程碑"});
+  Object.assign(UI["ja"], {"playful": "遊びモード（衣装・レベル・楽しいリアクション）", "milestonesT": "マイルストーン", "nextMs": "次のマイルストーン：{a}", "toGo": "あと{a}", "msTitle": "マイルストーン達成", "msText": "合計{a}貯まりました。この調子で。", "allDone": "すべて達成しました"});
+  Object.assign(UI["ko"], {"playful": "재미 모드 (의상, 레벨, 재미있는 반응)", "milestonesT": "마일스톤", "nextMs": "다음 마일스톤: {a}", "toGo": "{a} 남음", "msTitle": "마일스톤 달성", "msText": "총 {a}를 모았어요. 계속 가요.", "allDone": "모든 마일스톤 달성"});
+  Object.assign(UI["hi"], {"playful": "मज़ेदार मोड (कपड़े, लेवल, मज़ेदार रिएक्शन)", "milestonesT": "माइलस्टोन", "nextMs": "अगला माइलस्टोन: {a}", "toGo": "{a} बाकी", "msTitle": "माइलस्टोन पूरा", "msText": "आपने कुल {a} बचा लिए हैं। ऐसे ही चलते रहें।", "allDone": "सभी माइलस्टोन पूरे"});
+  Object.assign(UI["ar"], {"playful": "الوضع المرح (أزياء، مستويات، ردود فعل)", "milestonesT": "المراحل", "nextMs": "المرحلة التالية: {a}", "toGo": "متبقٍ {a}", "msTitle": "تم بلوغ مرحلة", "msText": "ادّخرت {a} حتى الآن. استمر.", "allDone": "بلغت كل المراحل"});
+  Object.assign(UI["am"], {"playful": "የጨዋታ ሁነታ (ልብሶች፣ ደረጃዎች፣ አዝናኝ ምላሾች)", "milestonesT": "ምዕራፎች", "nextMs": "ቀጣዩ ምዕራፍ፦ {a}", "toGo": "{a} ቀርቷል", "msTitle": "ምዕራፍ ተሳክቷል", "msText": "በጠቅላላ {a} ቆጥበዋል። ይቀጥሉ።", "allDone": "ሁሉም ምዕራፎች ተሳክተዋል"});
+  Object.assign(UI["es-419"], { playful: UI.es.playful, milestonesT: UI.es.milestonesT, nextMs: UI.es.nextMs, toGo: UI.es.toGo, msTitle: UI.es.msTitle, msText: UI.es.msText, allDone: UI.es.allDone });
   function partOfDay() { var h = new Date().getHours(); return h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "afternoon" : h >= 17 && h < 22 ? "evening" : "night"; }
   function greeting(name) { var k = { morning: "gMorning", afternoon: "gAfternoon", evening: "gEvening", night: "gNight" }[partOfDay()], s = U(k); return name ? s.split("{n}").join(name) : s.replace(/[,，、،]?\s*\{n\}/, ""); }
   Object.assign(UI["es-419"], { scan: UI.es.scan, photo: "📷 Agregar foto", reading: UI.es.reading, found: "Encontré {a}. Revísalo y toca Agregar.", notFound: UI.es.notFound, webOnly: UI.es.webOnly });
@@ -1032,7 +1101,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       setTimeout(function () { moodHold = false; render(); }, 2600);
     }, 1200);
   }
-  $("pal").addEventListener("click", hitBuddy);
+  $("pal").addEventListener("click", function (ev) { if (isPlayful()) hitBuddy(ev); else openChat(); });
 
   // ---------- effects ----------
   var cv = $("fx"), cx = cv.getContext("2d"), parts = [], raf = 0;
@@ -1178,10 +1247,11 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("btn-save").disabled = $("btn-spend").disabled = !ready;
     var t = total();
     var li = level(Math.max(0, t)), next = LV[li + 1];
-    $("badge").textContent = "Lv " + (li + 1) + " · " + LV[li][1];
+    buildPal();
+    $("badge").textContent = isPlayful() ? "Lv " + (li + 1) + " · " + LV[li][1] : (next ? U("nextMs", { a: fmt(next[0]) }) : U("allDone"));
     var pct = next ? Math.max(0, Math.min(100, (t - LV[li][0]) / (next[0] - LV[li][0]) * 100)) : 100;
     $("xp-fill").style.width = pct + "%"; $("xp").setAttribute("aria-valuenow", Math.round(pct));
-    $("to-next").textContent = next ? U("toNext", { a: fmt(Math.max(0, next[0] - t)), lv: next[1] }) : U("max");
+    $("to-next").textContent = isPlayful() ? (next ? U("toNext", { a: fmt(Math.max(0, next[0] - t)), lv: next[1] }) : U("max")) : (next ? U("toGo", { a: fmt(Math.max(0, next[0] - t)) }) : "");
     var goal = ready ? Number(st.goal) || 0 : 0;
     $("goal-text").hidden = !goal;
     if (goal) $("goal-text").textContent = (st.goalName ? st.goalName : U("goal")) + " · " + U("goalOf", { a: fmt(Math.max(0, t)), t: fmt(goal) }) + " · " + (t >= goal ? U("crushed") : U("there", { p: Math.round(Math.max(0, t) / goal * 100) }));
@@ -1267,7 +1337,22 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 
   // ---------- rewards ----------
   function renderRewards(t, li, ready) {
-    var st = store.settings || {};
+    var st = store.settings || {}, fun = isPlayful();
+    $("playful-extras").hidden = !fun;
+    var rh = document.querySelector('[data-i18n="rewards"]'), rd = document.querySelector('[data-i18n="rewardsDesc"]');
+    if (rh) rh.setAttribute("data-i18n", fun ? "rewards" : "milestonesT"); if (rd) rd.hidden = !fun;
+    var msb = $("milestones"); msb.textContent = "";
+    var nextIdx = LV.slice(1).findIndex(function (lv) { return t < lv[0]; }); if (nextIdx < 0) nextIdx = LV.length - 2;
+    LV.slice(1).forEach(function (lv, k) {
+      if (k < nextIdx - 2 || k > nextIdx + 2) return;
+      var amt = lv[0], done = t >= amt, isNext = !done && (k === 0 || t >= LV[k][0]);
+      var r = el("div", "ms" + (done ? " done" : "") + (isNext ? " next" : ""));
+      r.appendChild(el("span", "ck", done ? "✓" : ""));
+      r.appendChild(el("b", "num", fmt(amt)));
+      r.appendChild(el("span", "muted num", done ? "" : isNext ? U("toGo", { a: fmt(Math.max(0, amt - t)) }) : ""));
+      if (isNext) { var bb = el("div", "msbar"), bi = el("i"); var from = k === 0 ? 0 : LV[k][0]; bi.style.width = Math.max(0, Math.min(100, (t - from) / (amt - from) * 100)) + "%"; bb.appendChild(bi); r.appendChild(bb); }
+      msb.appendChild(r);
+    });
     var cur = SKINS.filter(function (s) { return s.id === st.skin && li >= s.lv; })[0] || SKINS[0];
     applySkin(cur.id);
     var box = $("skins"); box.textContent = "";
@@ -1321,10 +1406,10 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       ["🏦", "€1,000 club", "Reach a score of €1,000", t >= 1000],
       ["🎯", "Goal crushed", goal ? "Reach your " + fmt(goal) + " goal" : "Set a goal in Settings", goalsDone > 0 || (goal > 0 && t >= goal)],
       ["🏆", "Double goal", "Crush 2 savings goals", goalsDone >= 2],
-      ["👑", "Legend", "Reach level 9", li >= 8]
+      fun ? ["👑", "Legend", "Reach level 9", li >= 8] : null
     ];
     var bx = $("badges"); bx.textContent = "";
-    list.forEach(function (x) {
+    list.filter(Boolean).forEach(function (x) {
       var d = el("div", "bdg " + (x[3] ? "got" : "locked"));
       d.appendChild(el("span", "ic", x[0]));
       var tx = el("div"); tx.appendChild(el("b", null, x[1])); tx.appendChild(el("small", null, x[3] ? U("unlocked") : x[2]));
@@ -1353,6 +1438,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
       var un = OUTFITS.filter(function (o) { return o.lv === li; }).map(function (o) { return o.name + " outfit " + o.em; })
         .concat(SKINS.filter(function (s) { return s.lv === li; }).map(function (s) { return s.name + " look"; }))
         .concat(GEAR.filter(function (g) { return g.id !== "crown" && g.has(li, 0) && !g.has(li - 1, 0); }).map(function (g) { return g.name; }));
+      if (!isPlayful()) { track("level-" + (li + 1), "Reached milestone " + LV[li][0]); party("🎯", U("msTitle"), U("msText", { a: fmt(LV[li][0]) }), "", U("msText", { a: fmt(LV[li][0]) })); return; }
       var newFit = OUTFITS.filter(function (o) { return o.lv === li; })[0];
       if (newFit) S.saveSettings(Object.assign({}, st, { outfit: newFit.id })).catch(function () {});
       track("level-" + (li + 1), "Reached level " + (li + 1));
@@ -1391,7 +1477,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     words.forEach(function (w) { var tt = ln ? ln + " " + w : w; if (g.measureText(tt).width > 900) { lines.push(ln); ln = w; } else ln = tt; }); lines.push(ln);
     lines.slice(0, 3).forEach(function (l, i) { g.fillText(l, 540, 790 + i * 68); });
     g.fillStyle = "#5eead4"; g.font = "700 150px 'JetBrains Mono', monospace"; g.fillText(fmt(Math.round(Math.max(0, t))), 540, 1050);
-    g.fillStyle = "#f5c86b"; g.font = "700 44px 'JetBrains Mono', monospace"; g.fillText("LV " + (li + 1) + " · " + LV[li][1].toUpperCase(), 540, 1130);
+    g.fillStyle = "#f5c86b"; g.font = "700 44px 'JetBrains Mono', monospace"; g.fillText(isPlayful() ? "LV " + (li + 1) + " · " + LV[li][1].toUpperCase() : U("score").toUpperCase(), 540, 1130);
     g.fillStyle = "#8a93a3"; g.font = "600 36px 'Plus Jakarta Sans', sans-serif"; g.fillText("Stash · save money, level up", 540, 1270);
     c.toBlob(function (blob) {
       if (!blob) { toast("Couldn't make the picture. Try again."); return; }
@@ -1775,7 +1861,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("setup-title").textContent = U(editing ? "settings" : "setup");
     $("setup-cancel").hidden = !editing;
     if (editing || wasHidden) {
-      $("s-name").value = st.name || ""; $("s-buddy").value = st.buddy || ""; fillLangs(st.lang || savedLang() || "auto"); $("s-gender").value = st.voiceGender || voiceGender(); fillVoices(st.voiceName || ""); $("s-style").value = st.voiceStyle || "natural"; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
+      $("s-name").value = st.name || ""; $("s-buddy").value = st.buddy || ""; fillLangs(st.lang || savedLang() || "auto"); $("s-gender").value = st.voiceGender || voiceGender(); $("s-playful").checked = !!st.playful; fillVoices(st.voiceName || ""); $("s-style").value = st.voiceStyle || "natural"; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
       $("s-startdate").value = st.startDate || todayStr(); $("s-cash").value = st.startCash || "";
       $("s-start").value = st.startSaved || ""; $("s-goal").value = st.goal || ""; $("s-goalname").value = st.goalName || "";
       $("bills").textContent = ""; (st.bills || []).forEach(billRow); if (!(st.bills || []).length) { billRow({ name: "Rent" }); billRow({ name: "Food" }); }
@@ -1799,7 +1885,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     ev.preventDefault();
     var old = store.settings || {}, pd = Math.min(31, Math.max(1, Math.round(Number($("s-payday").value) || 1)));
     var sd = $("s-startdate").value || todayStr(), cash = Math.round((Number($("s-cash").value) || 0) * 100) / 100;
-    var doc = { name: $("s-name").value.trim(), buddy: $("s-buddy").value.trim(), lang: $("s-lang").value === "auto" ? "" : $("s-lang").value, voiceName: $("s-voice").value, voiceStyle: $("s-style").value, voiceGender: $("s-gender").value, income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
+    var doc = { name: $("s-name").value.trim(), buddy: $("s-buddy").value.trim(), lang: $("s-lang").value === "auto" ? "" : $("s-lang").value, voiceName: $("s-voice").value, voiceStyle: $("s-style").value, voiceGender: $("s-gender").value, playful: $("s-playful").checked, income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
     document.querySelectorAll("#bills .bill").forEach(function (r) { var n = r.querySelector(".b-name").value.trim(), a = Number(r.querySelector(".b-amt").value) || 0; if (n && a > 0) doc.bills.push({ name: n, amount: Math.round(a * 100) / 100 }); });
     try { if (doc.lang) localStorage.setItem("stash-lang", doc.lang); else localStorage.removeItem("stash-lang"); } catch (e) {}
     var hadStart = store.entries.some(function (e) { return e.id === "auto-start"; });
