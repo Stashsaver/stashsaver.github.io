@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261201134056">
+<meta name="stash-version" content="20261201134650">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,6 +30,7 @@
   --save: #5eead4;
   --save-2: #a7f3d0;
   --save-ink: #032019;
+  --save-rgb: 94, 234, 212;
   --gold: #f5c86b;
   --out: #ff8a8a;
   --in: #8ab8ff;
@@ -57,9 +58,9 @@ p { margin: 0; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 14px; }
 
 /* hero */
-.hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #061914 0%, var(--panel) 55%); border-color: #0f2a24; padding: 22px 18px; }
+.hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, rgba(var(--save-rgb), .09) 0%, var(--panel) 55%); border-color: rgba(var(--save-rgb), .16); padding: 22px 18px; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.stage { position: relative; height: 150px; margin: -6px -4px 0; border-bottom: 1px dashed rgba(94,234,212,.14); }
+.stage { position: relative; height: 150px; margin: -6px -4px 0; border-bottom: 1px dashed rgba(var(--save-rgb),.14); }
 .roamer { position: absolute; left: 0; bottom: 0; width: 118px; transform: translateX(0); transform-origin: 50% 100%; transition: transform 1.4s ease-in-out; will-change: transform; }
 .roamer .pal { display: block; width: 118px; height: auto; }
 .pal-name { position: absolute; left: 0; right: 0; bottom: -18px; text-align: center; font: 700 0.64rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -67,7 +68,7 @@ p { margin: 0; }
 .hero .score-wrap { padding-top: 14px; }
 .bubble { position: relative; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: 0.9rem; font-weight: 600; justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
 .score-wrap { display: grid; gap: 6px; min-width: 0; }
-.score { font-family: var(--mono); font-weight: 700; font-size: clamp(2.2rem, 10vw, 3.4rem); line-height: 1; letter-spacing: -0.04em; color: var(--save); text-shadow: 0 0 28px rgba(94,234,212,.35); }
+.score { font-family: var(--mono); font-weight: 700; font-size: clamp(2.2rem, 10vw, 3.4rem); line-height: 1; letter-spacing: -0.04em; color: var(--save); text-shadow: 0 0 28px rgba(var(--save-rgb),.35); }
 .lvl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .badge { font: 700 0.72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(245,200,107,.5); border-radius: 99px; padding: 3px 9px; }
 .xp { height: 8px; border-radius: 99px; background: #1a1e24; overflow: hidden; }
@@ -161,7 +162,7 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 .ms { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }
 .ms .ck { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem; border: 1.5px solid var(--line); color: var(--muted); }
 .ms.done .ck { background: var(--save); border-color: var(--save); color: var(--save-ink); font-weight: 800; }
-.ms.next { border-color: rgba(94,234,212,.45); }
+.ms.next { border-color: rgba(var(--save-rgb),.45); }
 .ms b { font: 700 0.95rem var(--mono); }
 .ms .msbar { grid-column: 2 / -1; height: 6px; border-radius: 99px; background: #15191e; overflow: hidden; }
 .ms .msbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--save), var(--gold)); border-radius: 99px; }
@@ -194,7 +195,7 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @keyframes sparktalk { from { transform: scale(.94); } to { transform: scale(1.08); } }
 @keyframes corepulse { 0%, 100% { opacity: 1; } 50% { opacity: .75; } }
-.chat-btn { grid-column: 1 / -1; padding: 14px; font-size: 1rem; font-weight: 700; border-radius: 14px; background: linear-gradient(180deg, #0f1a18, #0b1110); border-color: rgba(94,234,212,.35); color: var(--save); }
+.chat-btn { grid-column: 1 / -1; padding: 14px; font-size: 1rem; font-weight: 700; border-radius: 14px; background: linear-gradient(180deg, rgba(var(--save-rgb), .08), rgba(var(--save-rgb), .03)); border-color: rgba(var(--save-rgb),.35); color: var(--save); }
 .chat-inner { max-height: 88vh; grid-template-rows: auto minmax(0, 1fr) auto auto; height: min(88vh, 720px); }
 .chatlog { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; min-height: 0; }
 .msg { max-width: 85%; padding: 10px 13px; border-radius: 16px; white-space: pre-line; font-size: 0.95rem; line-height: 1.45; overflow-wrap: anywhere; }
@@ -206,7 +207,7 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 .chat-form .mic.on { background: #ef4444; border-color: #ef4444; animation: micpulse 1s ease-in-out infinite; }
 @keyframes micpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,.5); } 50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); } }
 .camrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.cambtn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px; border: 1px dashed rgba(94,234,212,.45); background: rgba(94,234,212,.06); color: var(--save); font-weight: 700; cursor: pointer; }
+.cambtn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px; border: 1px dashed rgba(var(--save-rgb),.45); background: rgba(var(--save-rgb),.06); color: var(--save); font-weight: 700; cursor: pointer; }
 .cambtn:focus-within { outline: 2px solid var(--save); outline-offset: 2px; }
 #a-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
 #scan-status { font-size: 0.84rem; min-width: 0; flex: 1 1 160px; }
@@ -244,7 +245,7 @@ button.ghost { background: transparent; }
 :focus-visible { outline: 2px solid var(--save); outline-offset: 2px; }
 .save-btn { position: relative; isolation: isolate; overflow: hidden; border: 0; padding: 16px; font-size: 1.05rem; font-weight: 800; color: var(--save-ink); background: transparent; border-radius: 14px; }
 .save-btn::before { content: ""; position: absolute; inset: -60%; z-index: -2; background: conic-gradient(from 0deg, var(--save), var(--gold), var(--save-2), var(--save)); animation: spin 3.2s linear infinite; }
-.save-btn::after { content: ""; position: absolute; inset: 2px; z-index: -1; border-radius: 12px; background: linear-gradient(180deg, #7ff3de, var(--save)); }
+.save-btn::after { content: ""; position: absolute; inset: 2px; z-index: -1; border-radius: 12px; background: linear-gradient(180deg, var(--save-2), var(--save)); }
 .save-btn span { display: inline-block; animation: pulse 2.4s ease-in-out infinite; }
 .spend-btn { padding: 16px; font-size: 1.05rem; font-weight: 700; color: var(--out); border-color: rgba(255,138,138,.35); border-radius: 14px; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -274,8 +275,8 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 .c-in { color: var(--in); } .c-out { color: var(--out); } .c-save { color: var(--save); }
 .hist { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end; height: 108px; }
 .hist .col { display: grid; gap: 4px; justify-items: center; align-self: end; min-width: 0; }
-.hist .b { width: 100%; max-width: 40px; background: linear-gradient(180deg, var(--save), #138a75); border-radius: 6px 6px 2px 2px; min-height: 2px; }
-.hist .col.now .b { box-shadow: 0 0 14px rgba(94,234,212,.45); }
+.hist .b { width: 100%; max-width: 40px; background: linear-gradient(180deg, var(--save), rgba(var(--save-rgb), .45)); border-radius: 6px 6px 2px 2px; min-height: 2px; }
+.hist .col.now .b { box-shadow: 0 0 14px rgba(var(--save-rgb),.45); }
 .hist small { font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
 .list { display: grid; gap: 8px; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 11px 13px; background: var(--panel-2); border-radius: 12px; }
@@ -316,7 +317,7 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 @keyframes pop { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
 
 /* greeting */
-.hello { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: radial-gradient(70% 50% at 50% 42%, #0b2722, #000 70%); padding: 24px; transition: opacity .5s ease; }
+.hello { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: radial-gradient(70% 50% at 50% 42%, rgba(var(--save-rgb), .16), #000 70%); padding: 24px; transition: opacity .5s ease; }
 .hello.out { opacity: 0; pointer-events: none; }
 .hello-inner { display: grid; justify-items: center; gap: 12px; text-align: center; max-width: 340px; }
 .hello-inner svg { width: 150px; }
@@ -329,6 +330,15 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   .pal.sad .tear { opacity: 1; }
   .xp i { transition: none; }
 }
+
+/* app colours (Settings → App colour) */
+html[data-color="ocean"] { --save: #60a5fa; --save-2: #bfdbfe; --save-ink: #061a33; --save-rgb: 96, 165, 250; --in: #c4b5fd; }
+html[data-color="violet"] { --save: #a78bfa; --save-2: #ddd6fe; --save-ink: #1a1033; --save-rgb: 167, 139, 250; }
+html[data-color="gold"] { --save: #fbbf24; --save-2: #fde68a; --save-ink: #2a1a00; --save-rgb: 251, 191, 36; --gold: #fdba74; }
+html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b0710; --save-rgb: 251, 113, 133; --out: #fdba74; }
+.colors { display: flex; gap: 10px; flex-wrap: wrap; }
+.colors button { width: 40px; height: 40px; border-radius: 50%; padding: 0; border: 2px solid var(--line); }
+.colors button[aria-pressed="true"] { border-color: var(--fg); box-shadow: 0 0 0 3px rgba(var(--save-rgb), .35); }
 </style>
 
 <div class="hello" id="hello" role="dialog" aria-label="Welcome">
@@ -404,6 +414,7 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
         <label><span data-i18n="goalL">Savings goal (€, optional)</span><input id="s-goal" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 1000"></label>
         <label><span data-i18n="goalFor">What's the goal for? (optional)</span><input id="s-goalname" maxlength="40" placeholder="e.g. Emergency fund"></label>
       </div>
+      <div style="display:grid;gap:8px"><span class="label" data-i18n="appColor">App colour</span><div class="colors" id="s-colors" role="group"></div></div>
       <label class="switch"><input type="checkbox" id="s-playful"><span data-i18n="playful">Playful mode (outfits, levels, fun reactions)</span></label>
       <div style="display:grid;gap:8px">
         <span class="label" data-i18n="bills">Monthly bills</span>
@@ -525,6 +536,9 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 
+<script>
+  try { document.documentElement.setAttribute("data-color", localStorage.getItem("stash-color") || "ocean"); } catch (e) { document.documentElement.setAttribute("data-color", "ocean"); }
+</script>
 <script>
   // ---------- moved from the old link: bring the saved data along ----------
   (function () {
@@ -961,6 +975,24 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   Object.assign(UI["ar"], {"playful": "الوضع المرح (أزياء، مستويات، ردود فعل)", "milestonesT": "المراحل", "nextMs": "المرحلة التالية: {a}", "toGo": "متبقٍ {a}", "msTitle": "تم بلوغ مرحلة", "msText": "ادّخرت {a} حتى الآن. استمر.", "allDone": "بلغت كل المراحل"});
   Object.assign(UI["am"], {"playful": "የጨዋታ ሁነታ (ልብሶች፣ ደረጃዎች፣ አዝናኝ ምላሾች)", "milestonesT": "ምዕራፎች", "nextMs": "ቀጣዩ ምዕራፍ፦ {a}", "toGo": "{a} ቀርቷል", "msTitle": "ምዕራፍ ተሳክቷል", "msText": "በጠቅላላ {a} ቆጥበዋል። ይቀጥሉ።", "allDone": "ሁሉም ምዕራፎች ተሳክተዋል"});
   Object.assign(UI["es-419"], { playful: UI.es.playful, milestonesT: UI.es.milestonesT, nextMs: UI.es.nextMs, toGo: UI.es.toGo, msTitle: UI.es.msTitle, msText: UI.es.msText, allDone: UI.es.allDone });
+
+  // ---------- app colour ----------
+  var COLORS = [["ocean", "#60a5fa", "Ocean"], ["mint", "#5eead4", "Mint"], ["violet", "#a78bfa", "Violet"], ["gold", "#fbbf24", "Gold"], ["rose", "#fb7185", "Rose"]];
+  function curColor() { try { return localStorage.getItem("stash-color") || "ocean"; } catch (e) { return "ocean"; } }
+  function fillColors() {
+    var box = $("s-colors"); box.textContent = "";
+    COLORS.forEach(function (c) {
+      var b = el("button"); b.type = "button"; b.style.background = c[1]; b.title = c[2]; b.setAttribute("aria-label", c[2]);
+      b.setAttribute("aria-pressed", curColor() === c[0] ? "true" : "false");
+      b.addEventListener("click", function () {
+        try { localStorage.setItem("stash-color", c[0]); } catch (e) {}
+        document.documentElement.setAttribute("data-color", c[0]); fillColors();
+      });
+      box.appendChild(b);
+    });
+  }
+  fillColors();
+  Object.assign(UI.en, { appColor: "App colour" }); Object.assign(UI.de, { appColor: "App-Farbe" }); Object.assign(UI.fr, { appColor: "Couleur de l’app" }); Object.assign(UI.es, { appColor: "Color de la app" }); Object.assign(UI["es-419"], { appColor: "Color de la app" }); Object.assign(UI["pt-BR"], { appColor: "Cor do app" }); Object.assign(UI.it, { appColor: "Colore dell’app" }); Object.assign(UI.nl, { appColor: "App-kleur" }); Object.assign(UI.pl, { appColor: "Kolor aplikacji" }); Object.assign(UI.sv, { appColor: "Appfärg" }); Object.assign(UI.tr, { appColor: "Uygulama rengi" }); Object.assign(UI.ru, { appColor: "Цвет приложения" }); Object.assign(UI.zh, { appColor: "应用颜色" }); Object.assign(UI.ja, { appColor: "アプリの色" }); Object.assign(UI.ko, { appColor: "앱 색상" }); Object.assign(UI.hi, { appColor: "ऐप का रंग" }); Object.assign(UI.ar, { appColor: "لون التطبيق" }); Object.assign(UI.am, { appColor: "የመተግበሪያ ቀለም" });
   function partOfDay() { var h = new Date().getHours(); return h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "afternoon" : h >= 17 && h < 22 ? "evening" : "night"; }
   function greeting(name) { var k = { morning: "gMorning", afternoon: "gAfternoon", evening: "gEvening", night: "gNight" }[partOfDay()], s = U(k); return name ? s.split("{n}").join(name) : s.replace(/[,，、،]?\s*\{n\}/, ""); }
   Object.assign(UI["es-419"], { scan: UI.es.scan, photo: "📷 Agregar foto", reading: UI.es.reading, found: "Encontré {a}. Revísalo y toca Agregar.", notFound: UI.es.notFound, webOnly: UI.es.webOnly });
