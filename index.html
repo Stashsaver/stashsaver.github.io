@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261201140834">
+<meta name="stash-version" content="20261201141047">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -167,6 +167,13 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 .ms .msbar { grid-column: 2 / -1; height: 6px; border-radius: 99px; background: #15191e; overflow: hidden; }
 .ms .msbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--save), var(--gold)); border-radius: 99px; }
 /* Sprout in pixel-art style (professional mode) */
+.pal.pixel .plant { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.6s ease-in-out infinite; }
+.pal.pixel.dance .plant { animation: sway .5s ease-in-out infinite; }
+.pal.pixel.sad .plant { animation: none; transform: rotate(14deg) translateY(2px); filter: saturate(.4); transition: transform .6s; }
+.pal.pixel .twinkle { animation: twinkle 1.6s steps(2) infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes twinkle { 0% { opacity: 1; } 50% { opacity: .2; } }
+.grow-note { font-size: .85rem; color: var(--muted); }
 .pal.pixel .eyes, .pal.pixel .pulse, .pal.pixel .legL, .pal.pixel .legR, .pal.pixel .arms { transform-box: fill-box; transform-origin: center; }
 .pal.pixel .eyes { animation: pxblink 3.8s steps(1) infinite; }
 .pal.pixel.happy .run { animation: pxbob 1.2s steps(2) infinite; }
@@ -326,7 +333,7 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: #000; font-weight: 600; padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; z-index: 35; max-width: calc(100% - 32px); }
 @media (prefers-reduced-motion: reduce) {
-  .pal.pixel .eyes, .pal.pixel .legL, .pal.pixel .legR, .pal.pixel .arms, .pal.pixel .pulse, .pal.spark .spin, .pal.spark .pulse, .pal.spark .core, .brand .logo .coin, .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
+  .pal.pixel .plant, .pal.pixel .twinkle, .pal.pixel .eyes, .pal.pixel .legL, .pal.pixel .legR, .pal.pixel .arms, .pal.pixel .pulse, .pal.spark .spin, .pal.spark .pulse, .pal.spark .core, .brand .logo .coin, .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
   .pal.sad .tear { opacity: 1; }
   .xp i { transition: none; }
 }
@@ -415,7 +422,6 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
         <label><span data-i18n="goalFor">What's the goal for? (optional)</span><input id="s-goalname" maxlength="40" placeholder="e.g. Emergency fund"></label>
       </div>
       <div style="display:grid;gap:8px"><span class="label" data-i18n="appColor">App colour</span><div class="colors" id="s-colors" role="group"></div></div>
-      <label class="switch"><input type="checkbox" id="s-playful"><span data-i18n="playful">Playful mode (outfits, levels, fun reactions)</span></label>
       <div style="display:grid;gap:8px">
         <span class="label" data-i18n="bills">Monthly bills</span>
         <div id="bills" style="display:grid;gap:8px"></div>
@@ -510,6 +516,7 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
   <section class="card">
     <div style="display:grid;gap:4px"><h2 data-i18n="rewards">Rewards</h2><p class="muted" data-i18n="rewardsDesc">Save more to level up, unlock new looks for your buddy and collect badges.</p></div>
     <div class="milestones" id="milestones"></div>
+    <p class="grow-note" id="grow-note"></p>
     <div id="playful-extras" style="display:grid;gap:14px">
     <span class="label" data-i18n="looks">Your buddy's look</span>
     <div class="skins" id="skins"></div>
@@ -626,34 +633,51 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
       '<circle class="core" r="9.5" fill="url(#' + id + 'c)"/></g></g></g></g>';
   }
   // Sprout in pixel-art style: square cells on a grid
-  function pixelSVG() {
-    var C = 7, X = 14, Y = 8, out = [];
-    function px(c, r, fill) { out.push('<rect x="' + (X + c * C) + '" y="' + (Y + r * C) + '" width="' + C + '" height="' + C + '" fill="' + fill + '"/>'); }
-    var leaf = "#5eead4", leaf2 = "#a7f3d0", stem = "#14b8a6", gold = "#f5c86b", light = "#fde9b0", rim = "#c98a2b", eye = "#3b2205";
-    // sprout (mint, from the logo)
-    px(7, 0, leaf2); px(8, 0, leaf); px(4, 1, leaf); px(5, 1, leaf2); px(6, 1, stem); px(6, 2, stem);
-    // round gold coin body
-    var rows = { 3: [4, 8], 4: [3, 9], 5: [2, 10], 6: [2, 10], 7: [2, 10], 8: [2, 10], 9: [2, 10], 10: [3, 9], 11: [4, 8] };
+  // Sprout: a golden seed creature whose plant grows with your savings (stage 0-4)
+  function sproutStage() { var tt = 0; try { tt = total(); } catch (e) {} return tt >= 10000 ? 4 : tt >= 2500 ? 3 : tt >= 1000 ? 2 : tt >= 250 ? 1 : 0; }
+  function pixelSVG(stage) {
+    stage = stage == null ? sproutStage() : stage;
+    var C = 6, X = 18, Y = 10, out = [];
+    function px(c, r, fill, w, h, cls) { out.push('<rect' + (cls ? ' class="' + cls + '"' : '') + ' x="' + (X + c * C) + '" y="' + (Y + r * C) + '" width="' + (w || C) + '" height="' + (h || C) + '" fill="' + fill + '"/>'); }
+    var L = "#5eead4", L2 = "#a7f3d0", S = "#14b8a6", G = "#fbbf24", GD = "#d97706";
+    var gold = "#f5c86b", light = "#fde9b0", shade = "#d99a3a", rim = "#b7791f", eye = "#2a1704", blush = "#f9a8a8";
+    // plant (sways)
+    out.push('<g class="plant">');
+    var P = [
+      [[6, 6, S], [6, 5, L], [7, 5, L2]],
+      [[6, 6, S], [6, 5, S], [6, 4, S], [4, 4, L], [5, 4, L], [4, 3, L2], [7, 3, L], [8, 3, L], [9, 2, L2]],
+      [[6, 6, S], [6, 5, S], [6, 4, S], [6, 3, S], [6, 2, S], [4, 5, L], [5, 5, L], [3, 4, L2], [7, 4, L], [8, 4, L], [9, 3, L2], [5, 2, L], [4, 1, L2], [7, 1, L], [8, 0, L2]]
+    ];
+    var pl = P[Math.min(stage, 2)].slice();
+    pl.forEach(function (q) { px(q[0], q[1], q[2]); });
+    if (stage >= 3) { px(9, 5, G); px(10, 5, G); px(9, 6, GD); px(10, 6, G); px(9, 5, "#fff7d6", 3, 3); px(9, 4, S, 2, C); }
+    if (stage >= 4) { px(6, 1, "#f9a8d4"); px(5, 0, "#f9a8d4"); px(7, 0, "#f9a8d4"); px(6, 0, "#fde68a"); }
+    out.push('</g>');
+    if (stage >= 4) { out.push('<g class="twinkle">'); px(1, 3, "#fff", 4, 4); px(12, 6, "#fde68a", 4, 4); px(11, 0, "#fff", 3, 3); out.push('</g>'); }
+    // seed body
+    var rows = { 7: [5, 8], 8: [4, 9], 9: [3, 10], 10: [3, 10], 11: [3, 10], 12: [3, 10], 13: [4, 9], 14: [5, 8] };
     Object.keys(rows).forEach(function (k) {
       var r = +k, a = rows[k][0], b = rows[k][1];
       for (var c = a; c <= b; c++) {
-        var edge = c === a || c === b || r === 3 || r === 11;
-        px(c, r, edge ? rim : (r <= 5 && c <= 5) ? light : gold);
+        var f = gold;
+        if (c === b || r === 14 || (r === 13 && c >= 8)) f = shade;
+        if ((r === 7 && c <= 6) || (r === 8 && c <= 5) || (r === 9 && c === 3) || (r === 10 && c === 3)) f = light;
+        if (c === a && r >= 11 || (r === 14)) f = c === b ? rim : shade;
+        px(c, r, f);
       }
     });
-    // inner ring like a coin
-    [[4, 5], [5, 4], [7, 4], [8, 5], [4, 9], [5, 10], [7, 10], [8, 9]].forEach(function (q) { px(q[0], q[1], "#e3ab4a"); });
-    out.push('<g class="arms">'); px(1, 8, rim); px(11, 8, rim); out.push('</g>');
-    out.push('<g class="eyes">'); px(5, 6, eye); px(5, 7, eye); px(7, 6, eye); px(7, 7, eye); out.push('</g>');
-    out.push('<g class="mouth-px">'); px(6, 9, eye); out.push('</g>');
-    out.push('<g class="legs"><g class="legL">'); px(4, 12, rim); out.push('</g><g class="legR">'); px(8, 12, rim); out.push('</g></g>');
-    return '<ellipse class="shadow" cx="60" cy="108" rx="30" ry="3.5" fill="#f5c86b" opacity=".13"/>' +
+    out.push('<g class="eyes">'); px(5, 10, eye); px(5, 11, eye); px(8, 10, eye); px(8, 11, eye); px(5, 10, "#fff", 2, 2); px(8, 10, "#fff", 2, 2); out.push('</g>');
+    px(4, 12, blush, C, 3); px(9, 12, blush, C, 3);
+    out.push('<g class="mouth-px">'); px(6, 12, eye, C * 2, 2); out.push('</g>');
+    out.push('<g class="legs"><g class="legL">'); px(5, 15, rim, C, 4); out.push('</g><g class="legR">'); px(8, 15, rim, C, 4); out.push('</g></g>');
+    return '<ellipse class="shadow" cx="60" cy="110" rx="26" ry="3" fill="#fbbf24" opacity=".12"/>' +
       '<g class="run"><g class="body"><g class="pulse" shape-rendering="crispEdges">' + out.join("") + '</g></g></g>';
   }
+  window.__sproutSVG = pixelSVG;
   var palMode = "";
-  function isPlayful() { return !!(store && store.settings && store.settings.playful); }
+  function isPlayful() { return false; }
   function buildPal() {
-    var want = isPlayful() ? "face" : "spark";
+    var want = isPlayful() ? "face" : "pixel" + sproutStage();
     if (palMode === want) return;
     palMode = want;
     var cls = $("pal").getAttribute("class").replace(/\b(spark|pixel)\b/g, "").trim();
@@ -992,6 +1016,8 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
     });
   }
   fillColors();
+  Object.assign(UI.en, { growNext: "🌱 Sprout grows as you save. Next growth at {a} saved.", grownFull: "🌸 Sprout is fully grown. Amazing saving!" });
+  Object.assign(UI.de, { growNext: "🌱 Sprout wächst, wenn du sparst. Nächstes Wachstum bei {a} gespart.", grownFull: "🌸 Sprout ist voll erblüht. Großartig gespart!" });
   Object.assign(UI.en, { appColor: "App colour" }); Object.assign(UI.de, { appColor: "App-Farbe" }); Object.assign(UI.fr, { appColor: "Couleur de l’app" }); Object.assign(UI.es, { appColor: "Color de la app" }); Object.assign(UI["es-419"], { appColor: "Color de la app" }); Object.assign(UI["pt-BR"], { appColor: "Cor do app" }); Object.assign(UI.it, { appColor: "Colore dell’app" }); Object.assign(UI.nl, { appColor: "App-kleur" }); Object.assign(UI.pl, { appColor: "Kolor aplikacji" }); Object.assign(UI.sv, { appColor: "Appfärg" }); Object.assign(UI.tr, { appColor: "Uygulama rengi" }); Object.assign(UI.ru, { appColor: "Цвет приложения" }); Object.assign(UI.zh, { appColor: "应用颜色" }); Object.assign(UI.ja, { appColor: "アプリの色" }); Object.assign(UI.ko, { appColor: "앱 색상" }); Object.assign(UI.hi, { appColor: "ऐप का रंग" }); Object.assign(UI.ar, { appColor: "لون التطبيق" }); Object.assign(UI.am, { appColor: "የመተግበሪያ ቀለም" });
   function partOfDay() { var h = new Date().getHours(); return h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "afternoon" : h >= 17 && h < 22 ? "evening" : "night"; }
   function greeting(name) { var k = { morning: "gMorning", afternoon: "gAfternoon", evening: "gEvening", night: "gNight" }[partOfDay()], s = U(k); return name ? s.split("{n}").join(name) : s.replace(/[,，、،]?\s*\{n\}/, ""); }
@@ -1436,6 +1462,8 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
     $("playful-extras").hidden = !fun;
     var rh = document.querySelector('[data-i18n="rewards"]'), rd = document.querySelector('[data-i18n="rewardsDesc"]');
     if (rh) rh.setAttribute("data-i18n", fun ? "rewards" : "milestonesT"); if (rd) rd.hidden = !fun;
+    var gs = sproutStage(), GROW = [250, 1000, 2500, 10000];
+    $("grow-note").textContent = gs >= 4 ? U("grownFull") : U("growNext", { a: fmt(GROW[gs]) });
     var msb = $("milestones"); msb.textContent = "";
     var nextIdx = LV.slice(1).findIndex(function (lv) { return t < lv[0]; }); if (nextIdx < 0) nextIdx = LV.length - 2;
     LV.slice(1).forEach(function (lv, k) {
@@ -2202,7 +2230,7 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
     $("setup-title").textContent = U(editing ? "settings" : "setup");
     $("setup-cancel").hidden = !editing;
     if (editing || wasHidden) {
-      $("s-name").value = st.name || ""; fillLangs(st.lang || savedLang() || "auto"); $("s-gender").value = st.voiceGender || voiceGender(); $("s-playful").checked = !!st.playful; fillVoices(st.voiceName || ""); $("s-style").value = st.voiceStyle || "natural"; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
+      $("s-name").value = st.name || ""; fillLangs(st.lang || savedLang() || "auto"); $("s-gender").value = st.voiceGender || voiceGender(); fillVoices(st.voiceName || ""); $("s-style").value = st.voiceStyle || "natural"; $("s-income").value = st.income != null ? st.income : ""; $("s-payday").value = st.payday || "";
       $("s-startdate").value = st.startDate || todayStr(); $("s-cash").value = st.startCash || "";
       $("s-start").value = st.startSaved || ""; $("s-goal").value = st.goal || ""; $("s-goalname").value = st.goalName || "";
       $("bills").textContent = ""; (st.bills || []).forEach(billRow); if (!(st.bills || []).length) { billRow({ name: "Rent" }); billRow({ name: "Food" }); }
@@ -2226,7 +2254,7 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
     ev.preventDefault();
     var old = store.settings || {}, pd = Math.min(31, Math.max(1, Math.round(Number($("s-payday").value) || 1)));
     var sd = $("s-startdate").value || todayStr(), cash = Math.round((Number($("s-cash").value) || 0) * 100) / 100;
-    var doc = { name: $("s-name").value.trim(), buddy: "", lang: $("s-lang").value === "auto" ? "" : $("s-lang").value, voiceName: $("s-voice").value, voiceStyle: $("s-style").value, voiceGender: $("s-gender").value, playful: $("s-playful").checked, income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
+    var doc = { name: $("s-name").value.trim(), buddy: "", lang: $("s-lang").value === "auto" ? "" : $("s-lang").value, voiceName: $("s-voice").value, voiceStyle: $("s-style").value, voiceGender: $("s-gender").value, playful: false, income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
     document.querySelectorAll("#bills .bill").forEach(function (r) { var n = r.querySelector(".b-name").value.trim(), a = Number(r.querySelector(".b-amt").value) || 0; if (n && a > 0) doc.bills.push({ name: n, amount: Math.round(a * 100) / 100 }); });
     try { if (doc.lang) localStorage.setItem("stash-lang", doc.lang); else localStorage.removeItem("stash-lang"); } catch (e) {}
     var hadStart = store.entries.some(function (e) { return e.id === "auto-start"; });
