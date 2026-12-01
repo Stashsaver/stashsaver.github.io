@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261201141047">
+<meta name="stash-version" content="20261201193958">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -61,7 +61,29 @@ p { margin: 0; }
 .hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, rgba(var(--save-rgb), .09) 0%, var(--panel) 55%); border-color: rgba(var(--save-rgb), .16); padding: 22px 18px; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .stage { position: relative; height: 150px; margin: -6px -4px 0; border-bottom: 1px dashed rgba(var(--save-rgb),.14); }
-.roamer { position: absolute; left: 0; bottom: 0; width: 118px; transform: translateX(0); transform-origin: 50% 100%; transition: transform 1.4s ease-in-out; will-change: transform; }
+.roamer { position: absolute; left: 0; bottom: 0; width: 118px; transform: translateX(0); transform-origin: 50% 100%; transition: none; will-change: transform, opacity; z-index: 2; }
+.house { position: absolute; right: 4px; bottom: 26px; width: 92px; height: 92px; padding: 0; border: 0; background: none; z-index: 1; cursor: pointer; border-radius: 8px; }
+.house svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.house:focus-visible { outline: 2px solid var(--save); outline-offset: 2px; }
+.house .shutL, .house .shutR { transform-box: fill-box; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.house .shutL { transform-origin: 0% 50%; } .house .shutR { transform-origin: 100% 50%; }
+.house.open .shutL, .house.open .shutR { transform: scaleX(.25); }
+.house .glass { transition: fill .4s; }
+.house.home .glass { fill: #fde68a; }
+.house .peek { opacity: 0; transition: opacity .25s; }
+.house.peeking .peek { opacity: 1; }
+.house .zz { opacity: 0; }
+.house.home:not(.open) .zz { animation: zz 2.4s ease-in-out infinite; }
+.house .zz2 { animation-delay: 1.2s !important; }
+.house .smoke { animation: smoke 3s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.house .smoke2 { animation-delay: 1.5s; }
+@keyframes zz { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -14px); } }
+@keyframes smoke { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 30% { opacity: .5; } 100% { opacity: 0; transform: translate(4px, -16px) scale(1.4); } }
+.house.knock svg { animation: knock .12s ease-in-out 3; }
+@keyframes knock { 50% { transform: translateX(1px); } }
+.coin-drop { position: absolute; top: 0; left: 0; width: 18px; height: 18px; z-index: 3; pointer-events: none; }
+.coin-drop i { display: block; width: 100%; height: 100%; background: #fbbf24; box-shadow: inset -3px -3px 0 #d97706, inset 3px 3px 0 #fde68a; image-rendering: pixelated; border-radius: 3px; }
+.pal.pixel.sleep .eyes { transform: scaleY(.15); animation: none; }
 .roamer .pal { display: block; width: 118px; height: auto; }
 .pal-name { position: absolute; left: 0; right: 0; bottom: -18px; text-align: center; font: 700 0.64rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .pal.left { transform: scaleX(-1); }
@@ -333,7 +355,7 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: #000; font-weight: 600; padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; z-index: 35; max-width: calc(100% - 32px); }
 @media (prefers-reduced-motion: reduce) {
-  .pal.pixel .plant, .pal.pixel .twinkle, .pal.pixel .eyes, .pal.pixel .legL, .pal.pixel .legR, .pal.pixel .arms, .pal.pixel .pulse, .pal.spark .spin, .pal.spark .pulse, .pal.spark .core, .brand .logo .coin, .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
+  .house .shutL, .house .shutR, .house .smoke, .house .zz, .pal.pixel .plant, .pal.pixel .twinkle, .pal.pixel .eyes, .pal.pixel .legL, .pal.pixel .legR, .pal.pixel .arms, .pal.pixel .pulse, .pal.spark .spin, .pal.spark .pulse, .pal.spark .core, .brand .logo .coin, .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
   .pal.sad .tear { opacity: 1; }
   .xp i { transition: none; }
 }
@@ -438,6 +460,8 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
   <!-- hero -->
   <section class="card hero" id="hero">
     <div class="stage" id="stage">
+      <button type="button" class="house" id="house" aria-label="Sprout's house"></button>
+      <div class="coin-drop" id="coin-drop" hidden></div>
       <div class="roamer" id="roamer"><svg viewBox="0 0 120 120" class="pal happy" id="pal" aria-hidden="true"></svg><span class="pal-name" id="pal-name">Sprout</span></div>
     </div>
     <div class="hero-grid">
@@ -805,32 +829,121 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
     p.classList.remove("running"); p.classList.add("dance");
     clearTimeout(danceT); danceT = setTimeout(function () { p.classList.remove("dance"); }, ms || 3000);
   }
-  var roamT = 0, roamX = 0, roamZ = 1;
-  function roamPos(x, z) { return "translate(" + x + "px," + Math.round((1 - z) * -46) + "px) scale(" + z.toFixed(2) + ")"; }
+  var roamT = 0, roamX = 0, roamZ = 1, roamGen = 0, curAnim = null, atHome = false, lastNap = Date.now();
+  function roamPos(x, z, dy) { return "translate(" + Math.round(x) + "px," + (Math.round((1 - z) * -46) + (dy || 0)) + "px) scale(" + z.toFixed(2) + ")"; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function stageMax() { var r = $("roamer"), stg = $("stage"); return Math.max(0, stg.clientWidth - r.offsetWidth); }
+  function animR(frames, opt) {
+    return new Promise(function (res) {
+      var r = $("roamer"); if (!r.animate) { r.style.transform = frames[frames.length - 1].transform; res(); return; }
+      try { if (curAnim) curAnim.cancel(); } catch (e) {}
+      var an = r.animate(frames, opt); curAnim = an;
+      if (frames[frames.length - 1].transform) r.style.transform = frames[frames.length - 1].transform;
+      if (frames[frames.length - 1].opacity != null) r.style.opacity = frames[frames.length - 1].opacity;
+      an.onfinish = an.oncancel = function () { res(); };
+    });
+  }
+  function moveTo(x, z, o) {
+    o = o || {}; var p = $("pal"), r = $("roamer");
+    x = Math.max(0, Math.min(stageMax(), x)); z = Math.max(0.62, Math.min(1.18, z));
+    var dx = x - roamX, dist = Math.abs(dx) + Math.abs(z - roamZ) * 260; if (dist < 4) return Promise.resolve();
+    var dur = o.dur || Math.max(450, dist / (o.speed || 120) * 1000), fr = [{ transform: roamPos(roamX, roamZ) }];
+    if (o.arc) fr.push({ transform: roamPos((roamX + x) / 2, Math.max(0.62, Math.min(1.18, (roamZ + z) / 2 + o.arc))), offset: 0.5 });
+    if (o.hops) for (var i = 1; i <= o.hops * 2 - 1; i++) { var f = i / (o.hops * 2); fr.push({ transform: roamPos(roamX + dx * f, roamZ + (z - roamZ) * f, i % 2 ? -12 : 0), offset: f }); }
+    fr.push({ transform: roamPos(x, z) });
+    if (Math.abs(dx) > 8) p.classList.toggle("left", dx < 0);
+    p.classList.add("running"); r.style.zIndex = z > 0.86 ? 3 : 1;
+    roamX = x; roamZ = z;
+    return animR(fr, { duration: dur, easing: o.ease || "ease-in-out" }).then(function () { p.classList.remove("running"); });
+  }
+  function hop(n, h) {
+    var fr = [], k; for (k = 0; k < n; k++) { fr.push({ transform: roamPos(roamX, roamZ, 0), offset: k / n }); fr.push({ transform: roamPos(roamX, roamZ, -(h || 14)), offset: (k + 0.5) / n }); }
+    fr.push({ transform: roamPos(roamX, roamZ, 0) });
+    return animR(fr, { duration: 380 * n, easing: "ease-in-out" });
+  }
+  function doorX() { var stg = $("stage"), h = $("house"); return stg.clientWidth - 4 - h.offsetWidth * 0.5 - $("roamer").offsetWidth * 0.5 + 8; }
+  // ---- behaviours ----
+  var B = {
+    wander: function () { return moveTo(Math.random() * stageMax(), 0.72 + Math.random() * 0.4, { arc: (Math.random() - 0.5) * 0.4 }); },
+    zigzag: function () { var a = Promise.resolve(), n = 3 + Math.floor(Math.random() * 2);
+      for (var i = 0; i < n; i++) (function (i) { a = a.then(function () { return moveTo(roamX + (Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 60), i % 2 ? 0.75 : 1.05, { speed: 190, ease: "ease-out" }); }); })(i);
+      return a; },
+    hops: function () { return hop(2 + Math.floor(Math.random() * 2), 10); },
+    look: function () { var p = $("pal"); p.classList.toggle("left"); return wait(700).then(function () { p.classList.toggle("left"); return wait(700); }).then(function () { p.classList.toggle("left"); return wait(500); }); },
+    spin: function () { var p = $("pal"), i = 0; return new Promise(function (res) { var t = setInterval(function () { p.classList.toggle("left"); if (++i >= 6) { clearInterval(t); res(); } }, 110); }); },
+    bigJump: function () { return animR([{ transform: roamPos(roamX, roamZ, 0) }, { transform: roamPos(roamX, roamZ, 4) + " scaleY(.85)", offset: 0.15 }, { transform: roamPos(roamX, roamZ, -34), offset: 0.5 }, { transform: roamPos(roamX, roamZ, 3) + " scaleY(.9)", offset: 0.85 }, { transform: roamPos(roamX, roamZ, 0) }], { duration: 900, easing: "ease-out" }); },
+    toYou: function () { return moveTo(Math.random() * stageMax(), 1.16, { speed: 140 }).then(function () { return hop(1, 8); }).then(function () { return wait(1200); }); },
+    sneak: function () { return moveTo(roamX + (Math.random() < 0.5 ? -1 : 1) * 70, 0.66, { speed: 50, ease: "linear" }); },
+    coin: function () {
+      var stg = $("stage"), c = $("coin-drop"), cx = 20 + Math.random() * (stg.clientWidth - 60), ground = stg.clientHeight - 34;
+      c.innerHTML = "<i></i>"; c.hidden = false; c.style.transform = "translate(" + cx + "px,-20px)";
+      var fall = c.animate ? c.animate([{ transform: "translate(" + cx + "px,-20px) rotate(0)" }, { transform: "translate(" + cx + "px," + ground + "px) rotate(360deg)" }, { transform: "translate(" + cx + "px," + (ground - 10) + "px) rotate(380deg)", offset: 0.85 }, { transform: "translate(" + cx + "px," + ground + "px) rotate(360deg)" }], { duration: 1100, easing: "ease-in", fill: "forwards" }) : null;
+      var p = $("pal"); p.classList.add("happy");
+      return wait(250).then(function () { return moveTo(cx - $("roamer").offsetWidth / 2 + 9, 0.95, { speed: 230, ease: "ease-in" }); }).then(function () {
+        if (fall) fall.cancel(); c.hidden = true; return hop(1, 16); }).then(function () { if (Math.random() < 0.5) say("🪙✨"); return wait(600); });
+    },
+    knock: function () { return moveTo(doorX() - 20, 0.8, { speed: 120 }).then(function () { var h = $("house"); h.classList.add("knock"); return wait(450).then(function () { h.classList.remove("knock"); return wait(500); }); }).then(function () { return B.look(); }); },
+    nap: function () { lastNap = Date.now(); return goHome(false).then(function () { return wait(14000 + Math.random() * 16000); }).then(function () { if (atHome) return comeOut(false); }); }
+  };
+  var W = [["wander", 26], ["zigzag", 12], ["hops", 9], ["look", 11], ["spin", 5], ["bigJump", 6], ["toYou", 7], ["sneak", 6], ["coin", 9], ["knock", 4], ["nap", 5]];
+  function pickB() { var tot = 0, i; for (i = 0; i < W.length; i++) tot += W[i][1]; var x = Math.random() * tot; for (i = 0; i < W.length; i++) { x -= W[i][1]; if (x <= 0) return W[i][0]; } return "wander"; }
+  function goHome(greet) {
+    var h = $("house"), r = $("roamer");
+    return moveTo(doorX(), 0.74, { speed: 140 }).then(function () {
+      return animR([{ transform: roamPos(roamX, roamZ), opacity: 1 }, { transform: roamPos(roamX, 0.62, -6), opacity: 0 }], { duration: 500, easing: "ease-in" });
+    }).then(function () { atHome = true; r.style.visibility = "hidden"; h.classList.add("home"); h.classList.remove("open"); if (greet) say(U("napTime")); });
+  }
+  function comeOut(greet) {
+    var h = $("house"), r = $("roamer"), p = $("pal");
+    h.classList.add("open"); h.classList.add("peeking");
+    return wait(900).then(function () {
+      h.classList.remove("peeking"); r.style.visibility = ""; atHome = false; roamX = doorX(); roamZ = 0.62;
+      return animR([{ transform: roamPos(roamX, 0.62, -6), opacity: 0 }, { transform: roamPos(roamX, 0.74), opacity: 1 }], { duration: 450, easing: "ease-out" });
+    }).then(function () { roamZ = 0.74; h.classList.remove("home"); return moveTo(roamX - 70 - Math.random() * 60, 1.02, { speed: 150, hops: 2 }); }).then(function () {
+      p.classList.remove("left");
+      if (greet) { say(U("heyThere")); try { if (voiceMode !== "off") playClips(["greet-" + partOfDay()], function () {}); } catch (e) {} mood("happy", true); }
+      setTimeout(function () { h.classList.remove("open"); }, 1500);
+      return hop(2, 12);
+    });
+  }
+  var roaming = false;
   function roam() {
     clearTimeout(roamT);
     var p = $("pal"), r = $("roamer"), stg = $("stage");
     if (reduce || !r || !stg) return;
-    var busy = moodHold || p.classList.contains("sad") || p.classList.contains("dance") || p.classList.contains("hit") || document.hidden;
-    if (!busy) {
-      var max = Math.max(0, stg.clientWidth - r.offsetWidth), nx = Math.round(Math.random() * max);
-      // sometimes run straight towards you or away into the distance, not only sideways
-      var mode = Math.random(), nz = mode < 0.3 ? 1.18 : mode < 0.55 ? 0.62 : 0.8 + Math.random() * 0.3;
-      if (mode < 0.55) nx = Math.round(roamX + (Math.random() - 0.5) * 40);
-      nx = Math.max(0, Math.min(max, nx));
-      var dist = Math.abs(nx - roamX) + Math.abs(nz - roamZ) * 260;
-      if (dist > 40) {
-        var dur = Math.max(.7, dist / 120);
-        r.style.transitionDuration = dur + "s";
-        p.classList.toggle("left", Math.abs(nx - roamX) > 30 && nx < roamX); p.classList.add("running");
-        r.style.transform = roamPos(nx, nz); r.style.zIndex = nz > 1 ? 2 : 1; roamX = nx; roamZ = nz;
-        setTimeout(function () { p.classList.remove("running", "left"); }, dur * 1000);
-        roamT = setTimeout(roam, dur * 1000 + 1800 + Math.random() * 3200);
-        return;
-      }
-    }
-    roamT = setTimeout(roam, 2200 + Math.random() * 2600);
+    if (roaming) return;
+    var busy = moodHold || p.classList.contains("sad") || p.classList.contains("dance") || p.classList.contains("hit") || document.hidden || atHome;
+    if (busy) { roamT = setTimeout(roam, 2500); return; }
+    var name = pickB(); if (name === "nap" && Date.now() - lastNap < 90000) name = "wander";
+    var g = ++roamGen; roaming = true;
+    B[name]().catch(function () {}).then(function () { roaming = false; if (g !== roamGen) return; roamT = setTimeout(roam, 900 + Math.random() * 2600); });
   }
+  function houseTap() {
+    if (reduce) { say(U("heyThere")); return; }
+    roamGen++; clearTimeout(roamT); try { if (curAnim) curAnim.cancel(); } catch (e) {} roaming = true;
+    var job = atHome ? comeOut(true) : goHome(true);
+    job.catch(function () {}).then(function () { roaming = false; roamT = setTimeout(roam, atHome ? 600000 : 2500); });
+  }
+  function drawHouse() {
+    var C = 4, o = [];
+    function px(c, r, w, h, f, cls) { o.push('<rect' + (cls ? ' class="' + cls + '"' : '') + ' x="' + c * C + '" y="' + r * C + '" width="' + w * C + '" height="' + h * C + '" fill="' + f + '"/>'); }
+    var roof = "#d9774b", roofD = "#a4502c", wall = "#fde9c4", wallD = "#e8cfa4", wood = "#8b5a2b", door = "#92400e", mint = "#14b8a6", mintL = "#5eead4";
+    o.push('<g class="smoke"><rect x="66" y="0" width="6" height="6" rx="2" fill="#cbd5e1" opacity=".5"/></g><g class="smoke smoke2"><rect x="68" y="2" width="5" height="5" rx="2" fill="#cbd5e1" opacity=".5"/></g>');
+    px(16, 3, 2, 4, "#b45309"); px(16, 3, 2, 1, "#78350f");
+    [[9, 4, 4], [7, 5, 8], [5, 6, 12], [3, 7, 16], [1, 8, 20]].forEach(function (q) { px(q[0], q[1], q[2], 1, roof); });
+    px(1, 9, 20, 1, roofD);
+    px(3, 10, 16, 11, wall); px(18, 10, 1, 11, wallD); px(3, 20, 16, 1, wallD);
+    px(5, 12, 6, 6, wood); px(6, 13, 4, 4, "#1e293b", "glass");
+    o.push('<g class="peek">'); px(6, 14, 4, 3, "#f5c86b"); px(7, 15, 1, 1, "#2a1704"); px(9, 15, 1, 1, "#2a1704"); px(7, 13, 2, 1, "#5eead4"); o.push('</g>');
+    px(6, 13, 2, 4, mint, "shutL"); px(8, 13, 2, 4, mintL, "shutR");
+    px(12, 14, 5, 7, door); px(13, 13, 3, 1, door); px(15, 17, 1, 1, "#fbbf24");
+    px(0, 21, 22, 1, "rgba(255,255,255,.08)");
+    px(19, 18, 2, 3, "#b45309"); px(19, 16, 1, 2, "#22c55e"); px(20, 15, 1, 2, "#4ade80");
+    o.push('<text class="zz" x="40" y="44" font-family="monospace" font-weight="700" font-size="9" fill="#e2e8f0">z</text><text class="zz zz2" x="44" y="40" font-family="monospace" font-weight="700" font-size="7" fill="#e2e8f0">z</text>');
+    $("house").innerHTML = '<svg viewBox="0 0 88 88" shape-rendering="crispEdges" aria-hidden="true">' + o.join("") + '</svg>';
+  }
+  drawHouse();
+  $("house").addEventListener("click", function (e) { e.stopPropagation(); houseTap(); });
   addEventListener("resize", function () { var r = $("roamer"), stg = $("stage"); if (!r || !stg) return; var max = Math.max(0, stg.clientWidth - r.offsetWidth); if (roamX > max) { roamX = max; r.style.transitionDuration = "0s"; r.style.transform = roamPos(max, roamZ); } });
   // ---------- V's languages ----------
   var LANGS = {
@@ -1016,6 +1129,10 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
     });
   }
   fillColors();
+  (function () {
+    var H = { en: ["Hey there! 👋", "Nap time 😴"], de: ["Hey du! 👋", "Kurzes Nickerchen 😴"], fr: ["Coucou ! 👋", "C'est l'heure de la sieste 😴"], es: ["¡Hola! 👋", "Hora de la siesta 😴"], "es-419": ["¡Hola! 👋", "Hora de la siesta 😴"], "pt-BR": ["Oi! 👋", "Hora da soneca 😴"], it: ["Ciao! 👋", "Pisolino 😴"], nl: ["Hoi! 👋", "Dutje doen 😴"], pl: ["Hej! 👋", "Czas na drzemkę 😴"], sv: ["Hej hej! 👋", "Tupplur 😴"], tr: ["Selam! 👋", "Biraz şekerleme 😴"], ru: ["Привет! 👋", "Время вздремнуть 😴"], zh: ["嗨！👋", "午睡时间 😴"], ja: ["やあ！👋", "おひるねタイム 😴"], ko: ["안녕! 👋", "낮잠 시간 😴"], hi: ["हेलो! 👋", "थोड़ी झपकी 😴"], ar: ["أهلًا! 👋", "وقت القيلولة 😴"], am: ["ሰላም! 👋", "የእረፍት ጊዜ 😴"] };
+    Object.keys(H).forEach(function (k) { if (UI[k]) Object.assign(UI[k], { heyThere: H[k][0], napTime: H[k][1] }); });
+  })();
   Object.assign(UI.en, { growNext: "🌱 Sprout grows as you save. Next growth at {a} saved.", grownFull: "🌸 Sprout is fully grown. Amazing saving!" });
   Object.assign(UI.de, { growNext: "🌱 Sprout wächst, wenn du sparst. Nächstes Wachstum bei {a} gespart.", grownFull: "🌸 Sprout ist voll erblüht. Großartig gespart!" });
   Object.assign(UI.en, { appColor: "App colour" }); Object.assign(UI.de, { appColor: "App-Farbe" }); Object.assign(UI.fr, { appColor: "Couleur de l’app" }); Object.assign(UI.es, { appColor: "Color de la app" }); Object.assign(UI["es-419"], { appColor: "Color de la app" }); Object.assign(UI["pt-BR"], { appColor: "Cor do app" }); Object.assign(UI.it, { appColor: "Colore dell’app" }); Object.assign(UI.nl, { appColor: "App-kleur" }); Object.assign(UI.pl, { appColor: "Kolor aplikacji" }); Object.assign(UI.sv, { appColor: "Appfärg" }); Object.assign(UI.tr, { appColor: "Uygulama rengi" }); Object.assign(UI.ru, { appColor: "Цвет приложения" }); Object.assign(UI.zh, { appColor: "应用颜色" }); Object.assign(UI.ja, { appColor: "アプリの色" }); Object.assign(UI.ko, { appColor: "앱 색상" }); Object.assign(UI.hi, { appColor: "ऐप का रंग" }); Object.assign(UI.ar, { appColor: "لون التطبيق" }); Object.assign(UI.am, { appColor: "የመተግበሪያ ቀለም" });
