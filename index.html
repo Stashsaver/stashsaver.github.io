@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261201131247">
+<meta name="stash-version" content="20261201131441">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -970,7 +970,8 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
   var soundOn = voiceMode !== "off";
   // cute "V sounds": short pitched blips per syllable, generated on the fly (no files)
   var actx = null;
-  function audio() { try { if (!actx) { var A = window.AudioContext || window.webkitAudioContext; if (A) actx = new A(); } if (actx && actx.state === "suspended") actx.resume(); } catch (e) {} return actx; }
+  function audio() { try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (e) {}
+    try { if (!actx) { var A = window.AudioContext || window.webkitAudioContext; if (A) actx = new A(); } if (actx && actx.state === "suspended") actx.resume(); } catch (e) {} return actx; }
   function babble(text) {
     var ctx = audio(); if (!ctx) return;
     var clean = String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, "").trim();
@@ -1540,9 +1541,11 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     if (isComplete(st)) { var t = total(), l = level(Math.max(0, t)); $("hello-sub").textContent = "Score " + fmt(t) + " · Level " + (l + 1) + " " + LV[l][1]; }
     else $("hello-sub").textContent = U("welcome");
     $("hello-sub").textContent = U("imBuddy", { b: buddyName() }) + " " + $("hello-sub").textContent;
+    try { if (voiceMode !== "off") ["greet-" + partOfDay() + (String(nm).toLowerCase() === "nati" ? "-nati" : ""), "im-v"].forEach(function (k) { loadClip(k).catch(function () {}); }); } catch (e) {}
     var closed = false;
     var close = function () {
-      if (closed) return; closed = true; audio();
+      if (closed) return; closed = true;
+      var ctx = audio(); try { if (ctx) { var sb = ctx.createBufferSource(); sb.buffer = ctx.createBuffer(1, 1, 22050); sb.connect(ctx.destination); sb.start(0); } } catch (e) {}
       var hi = greeting(nm), intro = U("imBuddy", { b: buddyName() });
       var clips = ["greet-" + partOfDay() + (String(nm).toLowerCase() === "nati" ? "-nati" : "")].concat(true ? ["im-v"] : []);
       speak(hi + (intro ? " " + intro : ""), null, clips); say(hi); moodHold = true; setTimeout(function () { moodHold = false; render(); }, 3500);
@@ -1553,7 +1556,9 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
     $("hello-go").onclick = close;
     $("hello").onclick = function (e) { if (e.target === $("hello")) close(); };
   }
-  setTimeout(function () { if (!greeted) { greeted = true; $("hello-sub").textContent = U("welcome"); setTimeout(function () { $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; roam(); }, 520); }, 1500); } }, 6000);
+  setTimeout(function () { if (!greeted) { greeted = true; $("hello-sub").textContent = U("welcome");
+    $("hello-go").onclick = function () { var ctx = audio(); try { if (ctx) { var sb = ctx.createBufferSource(); sb.buffer = ctx.createBuffer(1, 1, 22050); sb.connect(ctx.destination); sb.start(0); } } catch (e) {}
+      var hi = greeting(""); speak(hi, null, ["greet-" + partOfDay()]); say(hi); $("hello").classList.add("out"); setTimeout(function () { $("hello").hidden = true; roam(); }, 520); }; } }, 6000);
 
   // ---------- photos (kept on this device) ----------
   function idb() { return new Promise(function (res, rej) { try { var r = indexedDB.open("stash-photos", 1); r.onupgradeneeded = function () { r.result.createObjectStore("p"); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); } }); }
