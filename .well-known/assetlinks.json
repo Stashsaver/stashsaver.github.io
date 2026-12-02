@@ -1,0 +1,14 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.pennysprout.app",
+   "sha256_cert_fingerprints": [
+    "B2:80:9A:AA:99:26:D5:C3:BB:C2:56:A8:9C:02:E5:B1:B2:3B:B9:9D:52:99:10:D9:45:10:B5:80:B1:AC:B9:BE"
+   ]
+  }
+ }
+]
