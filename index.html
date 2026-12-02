@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261202221949">
+<meta name="stash-version" content="20261202222845">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -330,7 +330,23 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { padding: 7px 11px; font-size: 0.82rem; border-radius: 99px; }
 .chips button[aria-pressed="true"] { border-color: var(--save); color: var(--save); }
-.bill { display: grid; grid-template-columns: minmax(0, 1fr) 104px auto; gap: 8px; align-items: center; }
+/* reminders, backup, app lock */
+.due { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(245,200,107,.35); background: rgba(245,200,107,.08); color: #fde9b0; font-size: .9rem; display: grid; gap: 4px; animation: dueIn .5s cubic-bezier(.16,1,.3,1); }
+.due b { color: #fff; } .due.late { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.08); color: #fecaca; }
+@keyframes dueIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.safety .sf-row { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); } .safety .sf-row:first-of-type { border-top: 0; padding-top: 0; }
+.safety .sf-row p { margin: 2px 0 0; font-size: .82rem; } .sf-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.lock { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: radial-gradient(120% 80% at 50% 0%, rgba(var(--save-rgb), .14), #07080a 60%); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); animation: dueIn .3s ease-out; }
+.lk-box { display: grid; justify-items: center; gap: 10px; padding: 24px; width: min(340px, 92vw); text-align: center; }
+.lk-logo { font-size: 2rem; } .lk-box h2 { margin: 0; } .lk-box p { margin: 0; min-height: 1.2em; font-size: .85rem; }
+.lk-dots { display: flex; gap: 14px; margin: 8px 0 6px; } .lk-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--save); transition: background .15s, transform .15s; }
+.lk-dots i.on { background: var(--save); transform: scale(1.1); } .lk-dots.shake { animation: lkshake .4s; }
+@keyframes lkshake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.lk-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; }
+.lk-pad button { height: 64px; border-radius: 50%; font: 600 1.4rem var(--mono, monospace); background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+.lk-pad button:active { background: rgba(var(--save-rgb), .25); transform: scale(.94); }
+.lk-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.bill { display: grid; grid-template-columns: minmax(0, 1fr) 88px 64px auto; gap: 8px; align-items: center; }
 
 /* month */
 .nav { display: flex; gap: 8px; align-items: center; }
@@ -575,6 +591,7 @@ html { scroll-behavior: smooth; }
   </section>
 
   <!-- hero -->
+  <div class="due" id="due" hidden role="status"></div>
   <section class="card hero" id="hero">
     <div class="stage" id="stage">
       <button type="button" class="house" id="house" aria-label="Sprout's bank"></button>
@@ -650,6 +667,13 @@ html { scroll-behavior: smooth; }
     <div class="list" id="list"></div>
   </section>
 
+  <section class="card safety" id="safety" hidden>
+    <h2 id="sf-title">Safety &amp; reminders</h2>
+    <div class="sf-row"><div><b id="sf-rem-t">🔔 Bill reminders</b><p class="muted" id="sf-rem-d"></p></div><div class="sf-btns"><button type="button" class="small" id="sf-notif"></button><button type="button" class="small" id="sf-cal"></button></div></div>
+    <div class="sf-row"><div><b id="sf-bak-t">💾 Backup</b><p class="muted" id="sf-bak-d"></p></div><div class="sf-btns"><button type="button" class="small primary" id="sf-export"></button><button type="button" class="small" id="sf-import"></button><button type="button" class="small" id="sf-csv"></button><input type="file" id="sf-file" accept=".json,application/json" hidden></div></div>
+    <div class="sf-row"><div><b id="sf-lock-t">🔒 App lock</b><p class="muted" id="sf-lock-d"></p></div><div class="sf-btns"><button type="button" class="small" id="sf-lock"></button><button type="button" class="small" id="sf-bio" hidden></button></div></div>
+  </section>
+
   <section class="card">
     <span class="label" data-i18n="hist">Savings, last 6 pay periods</span>
     <div class="hist" id="hist"></div>
@@ -685,6 +709,16 @@ html { scroll-behavior: smooth; }
   </section>
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="lock" id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lk-title">
+  <div class="lk-box">
+    <div class="lk-logo" aria-hidden="true">🔒</div>
+    <h2 id="lk-title">Enter your PIN</h2>
+    <p class="muted" id="lk-sub"></p>
+    <div class="lk-dots" id="lk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="lk-pad" id="lk-pad"></div>
+    <div class="lk-foot"><button type="button" class="small ghost" id="lk-bio" hidden>👆 Fingerprint / Face</button><button type="button" class="small ghost" id="lk-cancel" hidden>Cancel</button><button type="button" class="small ghost" id="lk-forgot">Forgot PIN?</button></div>
+  </div>
+</div>
 
 <script>
   try { document.documentElement.setAttribute("data-color", localStorage.getItem("stash-color") || "ocean"); } catch (e) { document.documentElement.setAttribute("data-color", "ocean"); }
@@ -2714,9 +2748,10 @@ html { scroll-behavior: smooth; }
     var nm = el("input"); nm.className = "b-name"; nm.id = "b-name-" + n; nm.placeholder = "e.g. Rent"; nm.maxLength = 40; nm.value = b && b.name ? b.name : ""; nm.setAttribute("aria-label", "Bill name");
     var am = el("input"); am.className = "b-amt num"; am.id = "b-amt-" + n; am.type = "number"; am.inputMode = "decimal"; am.min = "0"; am.step = "0.01"; am.placeholder = "€"; am.value = b && b.amount != null ? b.amount : ""; am.setAttribute("aria-label", "Bill amount in euro");
     am.addEventListener("input", billsTotal);
+    var dy = el("input"); dy.className = "b-day num"; dy.id = "b-day-" + n; dy.type = "number"; dy.inputMode = "numeric"; dy.min = "1"; dy.max = "31"; dy.placeholder = SF("dueDay"); dy.value = b && b.day ? b.day : ""; dy.setAttribute("aria-label", SF("dueDayL")); dy.title = SF("dueDayL");
     var rm = el("button", "small ghost", "✕"); rm.type = "button"; rm.setAttribute("aria-label", "Remove bill");
     rm.addEventListener("click", function () { r.remove(); billsTotal(); });
-    r.appendChild(nm); r.appendChild(am); r.appendChild(rm); $("bills").appendChild(r); return r;
+    r.appendChild(nm); r.appendChild(am); r.appendChild(dy); r.appendChild(rm); $("bills").appendChild(r); return r;
   }
   $("bill-add").addEventListener("click", function () { billRow(null).querySelector(".b-name").focus(); });
   function openSetup(editing) {
@@ -2750,7 +2785,7 @@ html { scroll-behavior: smooth; }
     var old = store.settings || {}, pd = Math.min(31, Math.max(1, Math.round(Number($("s-payday").value) || 1)));
     var sd = $("s-startdate").value || todayStr(), cash = Math.round((Number($("s-cash").value) || 0) * 100) / 100;
     var doc = { name: $("s-name").value.trim(), buddy: "", lang: $("s-lang").value === "auto" ? "" : $("s-lang").value, voiceName: $("s-voice").value, voiceStyle: $("s-style").value, voiceGender: $("s-gender").value, playful: false, income: Number($("s-income").value) || 0, payday: pd, startDate: sd, startCash: cash, startSaved: Number($("s-start").value) || 0, goal: Number($("s-goal").value) || 0, goalName: $("s-goalname").value.trim(), goalsDone: old.goalsDone || [], skin: old.skin || "mint", skipped: old.skipped || [], bills: [] };
-    document.querySelectorAll("#bills .bill").forEach(function (r) { var n = r.querySelector(".b-name").value.trim(), a = Number(r.querySelector(".b-amt").value) || 0; if (n && a > 0) doc.bills.push({ name: n, amount: Math.round(a * 100) / 100 }); });
+    document.querySelectorAll("#bills .bill").forEach(function (r) { var n = r.querySelector(".b-name").value.trim(), a = Number(r.querySelector(".b-amt").value) || 0; var dd = Math.round(Number((r.querySelector(".b-day") || {}).value) || 0); if (n && a > 0) doc.bills.push(dd >= 1 && dd <= 31 ? { name: n, amount: Math.round(a * 100) / 100, day: dd } : { name: n, amount: Math.round(a * 100) / 100 }); });
     try { if (doc.lang) localStorage.setItem("stash-lang", doc.lang); else localStorage.removeItem("stash-lang"); } catch (e) {}
     var hadStart = store.entries.some(function (e) { return e.id === "auto-start"; });
     if (!isComplete(old)) track("new-user", "Finished setup (" + (doc.lang || autoLang()) + ")");
@@ -2815,6 +2850,223 @@ html { scroll-behavior: smooth; }
     newsRef.set({ text: tx, at: Date.now() }).then(function () { toast("Posted to everyone"); }).catch(function () { toast("Couldn't post. Try again."); });
   });
   $("n-clear").addEventListener("click", function () { if (!newsRef) return; newsRef.delete().then(function () { $("n-text").value = ""; toast("Message removed"); }).catch(function () { toast("Couldn't remove it. Try again."); }); });
+
+  // =====================================================================================
+  // 🔔 Bill reminders · 💾 Backup · 🔒 App lock
+  // =====================================================================================
+  var SFT = {
+    en: { title: "Safety & reminders", remT: "🔔 Bill reminders", remD: "Stash warns you 3 days before each bill. Set the day each bill is due in Settings (empty = payday).", notifOn: "Turn on notifications", notifIsOn: "✓ Notifications on", notifNo: "Notifications are blocked in your browser settings", cal: "📅 Add bills to my calendar", calD: "Your calendar reminds you even when Stash is closed:", calG: "Google Calendar", calIcs: "⬇️ iPhone / Outlook (.ics)",
+      dueToday: "<b>{n}</b> €{a} is due <b>today</b>", dueTom: "<b>{n}</b> €{a} is due <b>tomorrow</b>", dueIn: "<b>{n}</b> €{a} is due in <b>{d} days</b>", dueHide: "Got it", noBills: "Add your bills in Settings first.",
+      bakT: "💾 Backup", bakD: "Your data lives only on this device. Save a backup file so you never lose it, even if your phone breaks.", bakNever: "⚠️ You have never made a backup.", bakAgo: "Last backup: {d}.", bakOld: "⚠️ Last backup was {d} days ago. Time for a new one.", today: "today", yest: "yesterday", daysAgo: "{d} days ago",
+      exp: "Save backup", imp: "Restore backup", csv: "Export for Excel (CSV)", expDone: "Backup saved 💾", impAsk: "Replace everything in Stash with this backup from {d}? Your current data will be overwritten.", impDone: "Backup restored ✓", impBad: "That isn't a Stash backup file.",
+      lockT: "🔒 App lock", lockD: "Ask for a PIN when Stash opens, so nobody can see your money.", lockOn: "Set a PIN", lockOff: "Turn off lock", lockIsOn: "✓ Lock is on. Stash locks after 1 minute away.", bio: "Use fingerprint / Face ID", bioOn: "✓ Fingerprint / Face ID on", bioOff: "Fingerprint / Face ID is not available on this device.",
+      enter: "Enter your PIN", newPin: "Choose a 4-digit PIN", again: "Enter the same PIN again", noMatch: "The PINs didn't match. Try again.", wrong: "Wrong PIN", wait: "Too many tries. Wait {s} s.", curPin: "Enter your current PIN", pinSet: "PIN set 🔒", pinOff: "Lock turned off",
+      forgot: "Forgot PIN?", forgotAsk: "Without the PIN the only way in is to ERASE all Stash data on this device. You can restore it afterwards from a backup file. Erase now?", forgotAsk2: "Really erase everything? This can't be undone.", cancel: "Cancel", dueDay: "Day", dueDayL: "Day of the month this bill is due (empty = payday)", nTitle: "Bill due" },
+    de: { title: "Sicherheit & Erinnerungen", remT: "🔔 Rechnungs-Erinnerungen", remD: "Stash warnt dich 3 Tage vor jeder Rechnung. Den Fälligkeitstag stellst du in den Einstellungen ein (leer = Zahltag).", notifOn: "Benachrichtigungen an", notifIsOn: "✓ Benachrichtigungen an", notifNo: "Benachrichtigungen sind in deinem Browser blockiert", cal: "📅 Rechnungen in meinen Kalender", calD: "Dein Kalender erinnert dich, auch wenn Stash zu ist:", calG: "Google Kalender", calIcs: "⬇️ iPhone / Outlook (.ics)",
+      dueToday: "<b>{n}</b> {a} € ist <b>heute</b> fällig", dueTom: "<b>{n}</b> {a} € ist <b>morgen</b> fällig", dueIn: "<b>{n}</b> {a} € ist in <b>{d} Tagen</b> fällig", dueHide: "Verstanden", noBills: "Trag zuerst deine Rechnungen in den Einstellungen ein.",
+      bakT: "💾 Sicherung", bakD: "Deine Daten sind nur auf diesem Gerät. Speichere eine Sicherungsdatei, damit nichts verloren geht, auch wenn dein Handy kaputtgeht.", bakNever: "⚠️ Du hast noch nie eine Sicherung gemacht.", bakAgo: "Letzte Sicherung: {d}.", bakOld: "⚠️ Letzte Sicherung ist {d} Tage her. Zeit für eine neue.", today: "heute", yest: "gestern", daysAgo: "vor {d} Tagen",
+      exp: "Sicherung speichern", imp: "Sicherung laden", csv: "Für Excel exportieren (CSV)", expDone: "Sicherung gespeichert 💾", impAsk: "Alles in Stash durch diese Sicherung vom {d} ersetzen? Deine aktuellen Daten werden überschrieben.", impDone: "Sicherung geladen ✓", impBad: "Das ist keine Stash-Sicherungsdatei.",
+      lockT: "🔒 App-Sperre", lockD: "Frag beim Öffnen nach einer PIN, damit niemand dein Geld sieht.", lockOn: "PIN festlegen", lockOff: "Sperre ausschalten", lockIsOn: "✓ Sperre ist an. Stash sperrt nach 1 Minute weg.", bio: "Fingerabdruck / Face ID nutzen", bioOn: "✓ Fingerabdruck / Face ID an", bioOff: "Fingerabdruck / Face ID gibt es auf diesem Gerät nicht.",
+      enter: "PIN eingeben", newPin: "Wähle eine 4-stellige PIN", again: "Gib dieselbe PIN noch einmal ein", noMatch: "Die PINs stimmen nicht überein. Nochmal.", wrong: "Falsche PIN", wait: "Zu viele Versuche. Warte {s} s.", curPin: "Gib deine aktuelle PIN ein", pinSet: "PIN festgelegt 🔒", pinOff: "Sperre ausgeschaltet",
+      forgot: "PIN vergessen?", forgotAsk: "Ohne PIN kommst du nur rein, wenn du ALLE Stash-Daten auf diesem Gerät LÖSCHST. Danach kannst du sie aus einer Sicherungsdatei wiederherstellen. Jetzt löschen?", forgotAsk2: "Wirklich alles löschen? Das kann man nicht rückgängig machen.", cancel: "Abbrechen", dueDay: "Tag", dueDayL: "Tag im Monat, an dem die Rechnung fällig ist (leer = Zahltag)", nTitle: "Rechnung fällig" }
+  };
+  function SF(k, v) { if (!SFT) return k === "dueDay" ? "Day" : ""; var lc = (typeof langCode === "function" ? langCode() : "en"), d = SFT[lc] || SFT.en, t = d[k] != null ? d[k] : SFT.en[k]; if (v) Object.keys(v).forEach(function (x) { t = t.split("{" + x + "}").join(v[x]); }); return t; }
+  function sfMoney(a) { var n = Number(a) || 0; return n % 1 ? n.toFixed(2) : String(n); }
+  function sfEsc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function sfDays(a, b) { return Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86400000); }
+  function sfPad(n) { return (n < 10 ? "0" : "") + n; }
+
+  // ---------- reminders ----------
+  function nextDue(day) {
+    var t = todayStr(), y = +t.slice(0, 4), m = +t.slice(5, 7);
+    function at(yy, mm) { var dim = new Date(Date.UTC(yy, mm, 0)).getUTCDate(); return yy + "-" + sfPad(mm) + "-" + sfPad(Math.min(day, dim)); }
+    var d = at(y, m); if (d < t) { m++; if (m > 12) { m = 1; y++; } d = at(y, m); }
+    return d;
+  }
+  function dueList(within) {
+    var st = store.settings; if (!st || !isComplete(st)) return [];
+    var t = todayStr();
+    return (st.bills || []).filter(function (b) { return Number(b.amount) > 0; }).map(function (b) { var d = nextDue(Number(b.day) || PD()); return { name: b.name, amount: b.amount, date: d, days: sfDays(t, d) }; })
+      .filter(function (x) { return x.days <= within; }).sort(function (a, b) { return a.days - b.days; });
+  }
+  function dueText(x) { var v = { n: sfEsc(x.name), a: sfMoney(x.amount), d: x.days }; return SF(x.days === 0 ? "dueToday" : x.days === 1 ? "dueTom" : "dueIn", v); }
+  function renderDue() {
+    var box = $("due"), list = dueList(3), hid = lsGet("stash-due-hide") === todayStr();
+    if (!list.length || hid) { box.hidden = true; return; }
+    box.className = "due" + (list[0].days === 0 ? " late" : "");
+    box.innerHTML = list.map(function (x) { return "<span>🔔 " + dueText(x) + "</span>"; }).join("") + '<button type="button" class="small ghost" id="due-ok" style="justify-self:start;margin-top:4px">' + sfEsc(SF("dueHide")) + "</button>";
+    box.hidden = false;
+    $("due-ok").addEventListener("click", function () { lsSet("stash-due-hide", todayStr()); box.hidden = true; });
+  }
+  function notifyDue() {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    var sent = {}; try { sent = JSON.parse(lsGet("stash-notified") || "{}"); } catch (e) {}
+    dueList(1).forEach(function (x) {
+      var k = x.name + "|" + x.date; if (sent[k]) return; sent[k] = 1;
+      var body = dueText(x).replace(/<[^>]+>/g, ""), opt = { body: body, icon: "icon-192.png", badge: "icon-192.png", tag: k };
+      try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.showNotification("Stash · " + SF("nTitle"), opt); else new Notification("Stash · " + SF("nTitle"), opt); }); else new Notification("Stash · " + SF("nTitle"), opt); } catch (e) {}
+    });
+    lsSet("stash-notified", JSON.stringify(sent));
+  }
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type }), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function icsFile() {
+    var st = store.settings, now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stash//Bills//EN", "CALSCALE:GREGORIAN"];
+    (st.bills || []).filter(function (b) { return Number(b.amount) > 0; }).forEach(function (b, i) {
+      var d = nextDue(Number(b.day) || PD()).replace(/-/g, ""), day = Number(b.day) || PD();
+      L.push("BEGIN:VEVENT", "UID:stash-bill-" + i + "-" + d + "@stash", "DTSTAMP:" + now, "DTSTART;VALUE=DATE:" + d, "SUMMARY:💸 " + b.name + " €" + sfMoney(b.amount) + " (Stash)",
+        "RRULE:FREQ=MONTHLY;BYMONTHDAY=" + (day > 28 ? -1 : day), "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + b.name + " €" + sfMoney(b.amount) + " is due tomorrow", "TRIGGER:-PT15H", "END:VALARM",
+        "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + b.name + " €" + sfMoney(b.amount) + " is due in 3 days", "TRIGGER:-P2DT15H", "END:VALARM", "END:VEVENT");
+    });
+    L.push("END:VCALENDAR"); return L.join("\r\n");
+  }
+  function gcalLink(b) {
+    var d = nextDue(Number(b.day) || PD()), e = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + 1)), day = Number(b.day) || PD();
+    var end = e.getUTCFullYear() + sfPad(e.getUTCMonth() + 1) + sfPad(e.getUTCDate());
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("💸 " + b.name + " €" + sfMoney(b.amount) + " (Stash)") + "&dates=" + d.replace(/-/g, "") + "/" + end +
+      "&recur=" + encodeURIComponent("RRULE:FREQ=MONTHLY;BYMONTHDAY=" + (day > 28 ? -1 : day)) + "&details=" + encodeURIComponent("Reminder from Stash");
+  }
+  $("sf-notif").addEventListener("click", function () {
+    if (!("Notification" in window)) { toast(SF("notifNo")); return; }
+    Notification.requestPermission().then(function (p) { sfRender(); if (p === "granted") { lsSet("stash-notified", "{}"); notifyDue(); } else toast(SF("notifNo")); });
+  });
+  $("sf-cal").addEventListener("click", function () {
+    var st = store.settings, bills = (st && st.bills || []).filter(function (b) { return Number(b.amount) > 0; });
+    var old = $("sf-calbox"); if (old) { old.remove(); return; }
+    var box = el("div", "sf-btns"); box.id = "sf-calbox"; box.style.flexDirection = "column"; box.style.alignItems = "flex-start";
+    if (!bills.length) { box.appendChild(el("p", "muted", SF("noBills"))); }
+    else {
+      box.appendChild(el("p", "muted", SF("calD")));
+      bills.forEach(function (b) { var a = el("a", "small", "📅 " + b.name + " → " + SF("calG")); a.href = gcalLink(b); a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "color:var(--save);font-size:.85rem"; box.appendChild(a); });
+      var ics = el("button", "small", SF("calIcs")); ics.type = "button"; ics.addEventListener("click", function () { download("stash-bills.ics", icsFile(), "text/calendar"); }); box.appendChild(ics);
+    }
+    $("sf-cal").parentNode.parentNode.appendChild(box);
+  });
+
+  // ---------- backup ----------
+  function backupObj() {
+    var extra = {}; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^stash-/.test(k) && k !== LS_DATA && k !== "stash-lock" && k !== "stash-mode") extra[k] = localStorage.getItem(k); } } catch (e) {}
+    return { app: "stash", v: 1, exported: new Date().toISOString(), settings: store.settings, entries: store.entries, extra: extra };
+  }
+  $("sf-export").addEventListener("click", function () {
+    download("stash-backup-" + todayStr() + ".json", JSON.stringify(backupObj(), null, 1), "application/json");
+    lsSet("stash-lastbackup", todayStr()); toast(SF("expDone")); sfRender();
+  });
+  $("sf-csv").addEventListener("click", function () {
+    var q = function (v) { v = String(v == null ? "" : v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var rows = [["date", "type", "amount", "note"]].concat(store.entries.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).map(function (e) { return [e.date, e.type, e.amount, e.note || e.cat || ""]; }));
+    download("stash-" + todayStr() + ".csv", "﻿" + rows.map(function (r) { return r.map(q).join(","); }).join("\r\n"), "text/csv");
+  });
+  $("sf-import").addEventListener("click", function () { $("sf-file").value = ""; $("sf-file").click(); });
+  $("sf-file").addEventListener("change", function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    f.text().then(function (txt) {
+      var o; try { o = JSON.parse(txt); } catch (e) { o = null; }
+      if (!o || o.app !== "stash" || !o.settings || !Array.isArray(o.entries)) { toast(SF("impBad")); return; }
+      if (!confirm(SF("impAsk", { d: String(o.exported || "").slice(0, 10) }))) return;
+      Object.keys(o.extra || {}).forEach(function (k) { if (/^stash-/.test(k) && k !== "stash-lock") lsSet(k, o.extra[k]); });
+      var job;
+      if (store.mode === "device") { store.settings = o.settings; store.entries = o.entries; deviceSave(); job = Promise.resolve(); }
+      else { var old = store.entries.slice(); job = S.saveSettings(o.settings).then(function () { return Promise.all(old.map(function (e) { return S.delEntry(e.id); })); }).then(function () { return Promise.all(o.entries.map(function (e) { var b = Object.assign({}, e), id = b.id; delete b.id; return S.setEntry(id, b); })); }); }
+      job.then(function () { lsSet("stash-lastbackup", todayStr()); viewPeriod = curPeriod(); render(); toast(SF("impDone")); }).catch(function () {});
+    });
+  });
+
+  // ---------- app lock ----------
+  var LK = { mode: "", buf: "", first: "", fails: 0, until: 0, cb: null, hiddenAt: 0 };
+  function lockCfg() { try { return JSON.parse(lsGet("stash-lock") || "null"); } catch (e) { return null; } }
+  function hashPin(pin, salt) {
+    var txt = "stash|" + salt + "|" + pin;
+    if (window.crypto && crypto.subtle && window.TextEncoder) return crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join(""); });
+    var h = 5381; for (var i = 0; i < txt.length; i++) h = (h * 33 + txt.charCodeAt(i)) >>> 0; return Promise.resolve("d" + h.toString(16));
+  }
+  function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+  function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function bioPossible() { return window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable && window.top === window && location.protocol === "https:" ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; }) : Promise.resolve(false); }
+  function rnd(n) { var u = new Uint8Array(n); crypto.getRandomValues(u); return u; }
+  function lkDots() { document.querySelectorAll("#lk-dots i").forEach(function (d, i) { d.classList.toggle("on", i < LK.buf.length); }); }
+  function lkShow(mode, cb) {
+    LK.mode = mode; LK.buf = ""; LK.first = ""; LK.cb = cb || null; lkDots();
+    $("lk-title").textContent = SF(mode === "set" ? "newPin" : mode === "off" ? "curPin" : "enter"); $("lk-sub").textContent = "";
+    $("lk-cancel").textContent = SF("cancel"); $("lk-forgot").textContent = SF("forgot");
+    $("lk-cancel").hidden = mode === "unlock"; $("lk-forgot").hidden = mode !== "unlock";
+    var c = lockCfg(); $("lk-bio").hidden = !(mode === "unlock" && c && c.bio);
+    $("lock").hidden = false; document.body.style.overflow = "hidden";
+    if (mode === "unlock" && c && c.bio) setTimeout(bioUnlock, 250);
+  }
+  function lkHide() { $("lock").hidden = true; document.body.style.overflow = ""; LK.mode = ""; }
+  function lkFail(t) { var d = $("lk-dots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake"); $("lk-sub").textContent = t; LK.buf = ""; setTimeout(lkDots, 350); if (navigator.vibrate) navigator.vibrate(120); }
+  function lkDigit(n) {
+    if (Date.now() < LK.until) { $("lk-sub").textContent = SF("wait", { s: Math.ceil((LK.until - Date.now()) / 1000) }); return; }
+    if (n === "del") { LK.buf = LK.buf.slice(0, -1); lkDots(); return; }
+    if (LK.buf.length >= 4) return; LK.buf += n; lkDots(); if (LK.buf.length < 4) return;
+    var pin = LK.buf, c = lockCfg();
+    setTimeout(function () {
+      if (LK.mode === "set") {
+        if (!LK.first) { LK.first = pin; LK.buf = ""; lkDots(); $("lk-title").textContent = SF("again"); return; }
+        if (pin !== LK.first) { LK.first = ""; $("lk-title").textContent = SF("newPin"); lkFail(SF("noMatch")); return; }
+        var salt = b64(rnd(12)); hashPin(pin, salt).then(function (h) { lsSet("stash-lock", JSON.stringify({ salt: salt, hash: h })); lkHide(); toast(SF("pinSet")); sfRender(); });
+        return;
+      }
+      if (!c) { lkHide(); return; }
+      hashPin(pin, c.salt).then(function (h) {
+        if (h !== c.hash) { LK.fails++; if (LK.fails >= 5) { LK.until = Date.now() + 30000; LK.fails = 0; lkFail(SF("wait", { s: 30 })); } else lkFail(SF("wrong")); return; }
+        LK.fails = 0; var cb = LK.cb, mode = LK.mode; lkHide();
+        if (mode === "off") { try { localStorage.removeItem("stash-lock"); } catch (e) {} toast(SF("pinOff")); sfRender(); }
+        if (cb) cb();
+      });
+    }, 120);
+  }
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"].forEach(function (k) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = k === "del" ? "⌫" : k; if (!k) { b.style.visibility = "hidden"; b.tabIndex = -1; }
+    b.setAttribute("aria-label", k === "del" ? "Delete digit" : k); b.addEventListener("click", function () { if (k) lkDigit(k); }); $("lk-pad").appendChild(b);
+  });
+  document.addEventListener("keydown", function (e) { if ($("lock").hidden) return; if (/^[0-9]$/.test(e.key)) lkDigit(e.key); else if (e.key === "Backspace") lkDigit("del"); else if (e.key === "Escape" && LK.mode !== "unlock") lkHide(); });
+  $("lk-cancel").addEventListener("click", lkHide);
+  $("lk-forgot").addEventListener("click", function () {
+    if (!confirm(SF("forgotAsk")) || !confirm(SF("forgotAsk2"))) return;
+    try { Object.keys(localStorage).filter(function (k) { return /^stash-/.test(k); }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    location.reload();
+  });
+  function bioUnlock() {
+    var c = lockCfg(); if (!c || !c.bio) return;
+    navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: unb64(c.bio) }], userVerification: "required", timeout: 60000 } })
+      .then(function (r) { if (r) { lkHide(); } }).catch(function () {});
+  }
+  $("lk-bio").addEventListener("click", bioUnlock);
+  $("sf-lock").addEventListener("click", function () { if (lockCfg()) lkShow("off"); else lkShow("set"); });
+  $("sf-bio").addEventListener("click", function () {
+    var c = lockCfg(); if (!c) return;
+    if (c.bio) { delete c.bio; lsSet("stash-lock", JSON.stringify(c)); sfRender(); return; }
+    navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: "Stash" }, user: { id: rnd(16), name: "stash-user", displayName: "Stash" }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 60000 } })
+      .then(function (cr) { c.bio = b64(cr.rawId); lsSet("stash-lock", JSON.stringify(c)); sfRender(); toast(SF("bioOn")); }).catch(function () { toast(SF("bioOff")); });
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { LK.hiddenAt = Date.now(); return; }
+    if (lockCfg() && LK.hiddenAt && Date.now() - LK.hiddenAt > 60000 && $("lock").hidden) lkShow("unlock");
+    renderDue(); notifyDue();
+  });
+  if (lockCfg()) lkShow("unlock");
+
+  // ---------- card ----------
+  function sfRender() {
+    var st = store.settings, ready = isComplete(st);
+    $("safety").hidden = !ready; if (!ready) return;
+    $("sf-title").textContent = SF("title"); $("sf-rem-t").textContent = SF("remT"); $("sf-rem-d").textContent = SF("remD");
+    var perm = "Notification" in window ? Notification.permission : "denied";
+    $("sf-notif").textContent = perm === "granted" ? SF("notifIsOn") : SF("notifOn"); $("sf-notif").disabled = perm === "granted"; $("sf-cal").textContent = SF("cal");
+    $("sf-bak-t").textContent = SF("bakT"); $("sf-export").textContent = SF("exp"); $("sf-import").textContent = SF("imp"); $("sf-csv").textContent = SF("csv");
+    var lb = lsGet("stash-lastbackup"), ago = lb ? sfDays(lb, todayStr()) : null;
+    $("sf-bak-d").textContent = SF("bakD") + " " + (lb == null ? SF("bakNever") : ago > 30 ? SF("bakOld", { d: ago }) : SF("bakAgo", { d: ago === 0 ? SF("today") : ago === 1 ? SF("yest") : SF("daysAgo", { d: ago }) }));
+    var c = lockCfg(); $("sf-lock-t").textContent = SF("lockT"); $("sf-lock-d").textContent = c ? SF("lockIsOn") : SF("lockD"); $("sf-lock").textContent = c ? SF("lockOff") : SF("lockOn");
+    bioPossible().then(function (ok) { $("sf-bio").hidden = !(ok && c); $("sf-bio").textContent = c && c.bio ? SF("bioOn") : SF("bio"); });
+    renderDue();
+  }
+  var _renderBase = render;
+  render = function () { _renderBase.apply(this, arguments); try { sfRender(); } catch (e) {} };
+  setTimeout(notifyDue, 2500);
 
   render();
 
