@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261201212711">
+<meta name="stash-version" content="20261202123803">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -81,22 +81,31 @@ p { margin: 0; }
 @keyframes smoke { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 30% { opacity: .5; } 100% { opacity: 0; transform: translate(4px, -16px) scale(1.4); } }
 .house.knock svg { animation: knock .12s ease-in-out 3; }
 @keyframes knock { 50% { transform: translateX(1px); } }
-.aisign { position: absolute; left: 8px; top: 8px; z-index: 5; padding: 0; border: 0; background: none; cursor: pointer; width: 44px; height: 46px; animation: coinroam 7s ease-in-out infinite; }
-.aisign .coin { display: block; width: 34px; height: 32px; margin: 0 auto; animation: coinflip 3.6s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(245,200,107,.35)); }
-.aisign .coin svg { width: 100%; height: 100%; }
-.aisign .ask { position: absolute; left: 40px; top: 6px; white-space: nowrap; font: 700 .62rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--save-ink); background: var(--save); padding: 4px 6px; border-radius: 6px; opacity: 0; transform: translateX(-4px); animation: askpop 7s ease-in-out infinite; pointer-events: none; }
+.aisign { position: absolute; left: 6px; top: 8px; z-index: 5; padding: 0; border: 0; background: none; cursor: pointer; width: 58px; height: 42px; animation: shipfloat 6.5s cubic-bezier(.45,0,.55,1) infinite; will-change: transform; }
+.aisign .ship { display: block; width: 58px; height: 40px; filter: drop-shadow(0 0 10px rgba(96,165,250,.35)); transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.aisign .ship svg { width: 100%; height: 100%; overflow: visible; }
+.aisign:hover .ship { transform: translateX(3px) rotate(-4deg) scale(1.06); }
+.aisign .flame { transform-box: fill-box; transform-origin: 100% 50%; animation: flame .16s ease-in-out infinite alternate; }
+.aisign .flame2 { transform-box: fill-box; transform-origin: 100% 50%; animation: flame .11s ease-in-out infinite alternate-reverse; }
+.aisign .trail { animation: trail 1.4s linear infinite; }
+.aisign .trail:nth-of-type(2) { animation-delay: -.45s; } .aisign .trail:nth-of-type(3) { animation-delay: -.9s; }
+.aisign .blink { animation: winglight 1.6s ease-in-out infinite; }
+.aisign .ask { position: absolute; left: 58px; top: 12px; white-space: nowrap; font: 700 .62rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--save-ink); background: var(--save); padding: 4px 6px; border-radius: 6px; opacity: 0; transform: translateX(-4px); animation: askpop 7s ease-in-out infinite; pointer-events: none; }
 .aisign:hover .ask, .aisign:focus-visible .ask { opacity: 1; transform: none; animation: none; }
 .aisign:focus-visible { outline: 2px solid var(--save); outline-offset: 3px; border-radius: 8px; }
-.aisign.wiggle .coin { animation: coinspin .5s ease-in-out 1; }
-@keyframes coinroam { 0%, 100% { transform: translate(0, 0); } 10% { transform: translate(8px, -12px); } 18% { transform: translate(16px, 0); } 40% { transform: translate(16px, 0); } 50% { transform: translate(8px, -16px); } 58% { transform: translate(0, 0); } 75% { transform: translate(0, -6px); } 82% { transform: translate(0, 0); } }
-@keyframes coinflip { 0%, 70%, 100% { transform: scaleX(1); } 78% { transform: scaleX(.1); } 86% { transform: scaleX(-1); } 94% { transform: scaleX(.1); } }
-@keyframes coinspin { 50% { transform: scaleX(-1) scale(1.2); } }
+.aisign.wiggle { animation: shipboost .7s cubic-bezier(.34,1.3,.64,1) 1; }
+@keyframes shipfloat { 0%, 100% { transform: translate(0, 0) rotate(-2deg); } 25% { transform: translate(10px, -5px) rotate(2deg); } 50% { transform: translate(18px, 1px) rotate(-1deg); } 75% { transform: translate(8px, 5px) rotate(3deg); } }
+@keyframes flame { from { transform: scaleX(.75) scaleY(.9); opacity: .85; } to { transform: scaleX(1.15) scaleY(1.05); opacity: 1; } }
+@keyframes trail { 0% { transform: translateX(0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateX(-22px); opacity: 0; } }
+@keyframes winglight { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes shipboost { 0% { transform: none; } 35% { transform: translateX(-6px) scale(.94); } 70% { transform: translateX(26px) scale(1.08) rotate(-6deg); } 100% { transform: none; } }
 @keyframes askpop { 0%, 55%, 100% { opacity: 0; transform: translateX(-4px); } 62%, 85% { opacity: 1; transform: none; } }
 .coin-drop { position: absolute; top: 0; left: 0; width: 18px; height: 18px; z-index: 3; pointer-events: none; }
 .coin-drop i { display: block; width: 100%; height: 100%; background: #fbbf24; box-shadow: inset -3px -3px 0 #d97706, inset 3px 3px 0 #fde68a; image-rendering: pixelated; border-radius: 3px; }
 .pal.pixel.sleep .eyes { transform: scaleY(.15); animation: none; }
 .roamer .pal { display: block; width: 118px; height: auto; }
 .pal-name { position: absolute; left: 0; right: 0; bottom: -18px; text-align: center; font: 700 0.64rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.pal { transition: transform .18s cubic-bezier(.2,.8,.2,1); }
 .pal.left { transform: scaleX(-1); }
 .hero .score-wrap { padding-top: 14px; }
 .bubble { position: relative; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: 0.9rem; font-weight: 600; justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
@@ -209,12 +218,12 @@ svg.pal.hit .body { animation: hit .42s ease-out 1; }
 .grow-note { font-size: .85rem; color: var(--muted); }
 .pal.pixel .eyes, .pal.pixel .pulse, .pal.pixel .legL, .pal.pixel .legR, .pal.pixel .arms { transform-box: fill-box; transform-origin: center; }
 .pal.pixel .eyes { animation: pxblink 3.8s steps(1) infinite; }
-.pal.pixel.happy .run { animation: pxbob 1.2s steps(2) infinite; }
-.pal.pixel.running .run { animation: pxbob .3s steps(2) infinite; }
-.pal.pixel.running .legL { animation: pxstep .3s steps(1) infinite; }
-.pal.pixel.running .legR { animation: pxstep .3s steps(1) infinite .15s; }
-.pal.pixel.talk .pulse { animation: pxtalk .2s steps(1) infinite; }
-.pal.pixel.dance .arms { animation: pxarms .25s steps(1) infinite; }
+.pal.pixel.happy .run { animation: pxbob 1.4s cubic-bezier(.45,0,.55,1) infinite; }
+.pal.pixel.running .run { animation: pxbob .32s cubic-bezier(.45,0,.55,1) infinite; }
+.pal.pixel.running .legL { animation: pxstep .32s cubic-bezier(.45,0,.55,1) infinite; }
+.pal.pixel.running .legR { animation: pxstep .32s cubic-bezier(.45,0,.55,1) infinite .16s; }
+.pal.pixel.talk .pulse { animation: pxtalk .2s ease-in-out infinite alternate; }
+.pal.pixel.dance .arms { animation: pxarms .28s cubic-bezier(.45,0,.55,1) infinite alternate; }
 .pal.pixel.sad .eyes { transform: translateY(3px) scaleY(.5); animation: none; }
 .pal.pixel.sad .body { filter: saturate(.35) brightness(.8); }
 @keyframes pxblink { 0%, 93% { transform: scaleY(1); } 94%, 97% { transform: scaleY(.15); } 98%, 100% { transform: scaleY(1); } }
@@ -366,7 +375,7 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: #000; font-weight: 600; padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; z-index: 35; max-width: calc(100% - 32px); }
 @media (prefers-reduced-motion: reduce) {
-  .aisign, .aisign .coin, .aisign .ask, .house .shutL, .house .shutR, .house .smoke, .house .zz, .pal.pixel .plant, .pal.pixel .twinkle, .pal.pixel .eyes, .pal.pixel .legL, .pal.pixel .legR, .pal.pixel .arms, .pal.pixel .pulse, .pal.spark .spin, .pal.spark .pulse, .pal.spark .core, .brand .logo .coin, .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
+  .aisign, .aisign .ship, .aisign .flame, .aisign .flame2, .aisign .trail, .aisign .blink, .aisign .ask, .house .shutL, .house .shutR, .house .smoke, .house .zz, .pal.pixel .plant, .pal.pixel .twinkle, .pal.pixel .eyes, .pal.pixel .legL, .pal.pixel .legR, .pal.pixel .arms, .pal.pixel .pulse, .pal.spark .spin, .pal.spark .pulse, .pal.spark .core, .brand .logo .coin, .pal .fit-aura, .pal .fit-halo, .roamer, .pal .body, .pal .eye, .pal .pupil, .pal .run, .pal .leg, .pal .arm, .pal .puff, .pal .tear, .save-btn::before, .save-btn span, .party-emoji { animation: none !important; }
   .pal.sad .tear { opacity: 1; }
   .xp i { transition: none; }
 }
@@ -379,6 +388,25 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
 .colors { display: flex; gap: 10px; flex-wrap: wrap; }
 .colors button { width: 40px; height: 40px; border-radius: 50%; padding: 0; border: 2px solid var(--line); }
 .colors button[aria-pressed="true"] { border-color: var(--fg); box-shadow: 0 0 0 3px rgba(var(--save-rgb), .35); }
+
+/* butter: smooth, springy UI motion */
+button { transition: transform .22s cubic-bezier(.2,.8,.2,1), background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .25s ease, opacity .2s ease; -webkit-tap-highlight-color: transparent; }
+button:active:not(:disabled) { transform: scale(.965); transition-duration: .08s; }
+input, select { transition: border-color .2s ease, box-shadow .25s ease; } input:focus, select:focus { box-shadow: 0 0 0 4px rgba(var(--save-rgb), .14); }
+.langsheet:not([hidden]) { animation: fadeIn .28s ease-out both; }
+.langsheet:not([hidden]) .langsheet-inner { animation: sheetUp .5s cubic-bezier(.16,1,.3,1) both; }
+#sheet:not([hidden]) { animation: sheetIn .45s cubic-bezier(.16,1,.3,1) both; }
+.toast:not([hidden]) { animation: toastIn .45s cubic-bezier(.16,1,.3,1) both; }
+.list .row { animation: rowIn .45s cubic-bezier(.16,1,.3,1) both; }
+.list .row:nth-child(2) { animation-delay: .03s } .list .row:nth-child(3) { animation-delay: .06s } .list .row:nth-child(4) { animation-delay: .09s } .list .row:nth-child(5) { animation-delay: .12s } .list .row:nth-child(n+6) { animation-delay: .15s }
+.card { transition: border-color .3s ease, box-shadow .3s ease; }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes sheetUp { from { transform: translateY(40px) scale(.98); opacity: 0; } }
+@keyframes sheetIn { from { transform: translateY(14px) scale(.985); opacity: 0; } }
+@keyframes toastIn { from { transform: translate(-50%, 16px) scale(.96); opacity: 0; } }
+@keyframes rowIn { from { transform: translateY(8px); opacity: 0; } }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { button, .langsheet, .langsheet-inner, #sheet, .toast, .list .row { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
 </style>
 
 <div class="hello" id="hello" role="dialog" aria-label="Welcome">
@@ -472,7 +500,7 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
   <section class="card hero" id="hero">
     <div class="stage" id="stage">
       <button type="button" class="house" id="house" aria-label="Sprout's house"></button>
-      <button type="button" class="aisign" id="aisign" aria-label="AI assistant: ask me anything about your money"><span class="coin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 12" shape-rendering="crispEdges"><rect x="6" y="0" width="1" height="1" fill="#93c5fd"/><rect x="6" y="1" width="1" height="1" fill="#60a5fa"/><rect x="6" y="2" width="1" height="1" fill="#6b7280"/><rect x="4" y="3" width="1" height="1" fill="#c98a2b"/><rect x="5" y="3" width="1" height="1" fill="#c98a2b"/><rect x="6" y="3" width="1" height="1" fill="#c98a2b"/><rect x="7" y="3" width="1" height="1" fill="#c98a2b"/><rect x="8" y="3" width="1" height="1" fill="#c98a2b"/><rect x="3" y="4" width="1" height="1" fill="#c98a2b"/><rect x="4" y="4" width="1" height="1" fill="#fde9b0"/><rect x="5" y="4" width="1" height="1" fill="#fde9b0"/><rect x="6" y="4" width="1" height="1" fill="#f5c86b"/><rect x="7" y="4" width="1" height="1" fill="#f5c86b"/><rect x="8" y="4" width="1" height="1" fill="#f5c86b"/><rect x="9" y="4" width="1" height="1" fill="#c98a2b"/><rect x="2" y="5" width="1" height="1" fill="#c98a2b"/><rect x="3" y="5" width="1" height="1" fill="#fde9b0"/><rect x="4" y="5" width="1" height="1" fill="#fde9b0"/><rect x="5" y="5" width="1" height="1" fill="#fde9b0"/><rect x="6" y="5" width="1" height="1" fill="#f5c86b"/><rect x="7" y="5" width="1" height="1" fill="#f5c86b"/><rect x="8" y="5" width="1" height="1" fill="#f5c86b"/><rect x="9" y="5" width="1" height="1" fill="#f5c86b"/><rect x="10" y="5" width="1" height="1" fill="#c98a2b"/><rect x="2" y="6" width="1" height="1" fill="#c98a2b"/><rect x="3" y="6" width="1" height="1" fill="#f5c86b"/><rect x="4" y="6" width="1" height="1" fill="#f5c86b"/><rect x="5" y="6" width="1" height="1" fill="#f5c86b"/><rect x="6" y="6" width="1" height="1" fill="#f5c86b"/><rect x="7" y="6" width="1" height="1" fill="#f5c86b"/><rect x="8" y="6" width="1" height="1" fill="#f5c86b"/><rect x="9" y="6" width="1" height="1" fill="#f5c86b"/><rect x="10" y="6" width="1" height="1" fill="#c98a2b"/><rect x="2" y="7" width="1" height="1" fill="#c98a2b"/><rect x="3" y="7" width="1" height="1" fill="#f5c86b"/><rect x="4" y="7" width="1" height="1" fill="#f5c86b"/><rect x="5" y="7" width="1" height="1" fill="#f5c86b"/><rect x="6" y="7" width="1" height="1" fill="#f5c86b"/><rect x="7" y="7" width="1" height="1" fill="#f5c86b"/><rect x="8" y="7" width="1" height="1" fill="#f5c86b"/><rect x="9" y="7" width="1" height="1" fill="#f5c86b"/><rect x="10" y="7" width="1" height="1" fill="#c98a2b"/><rect x="2" y="8" width="1" height="1" fill="#c98a2b"/><rect x="3" y="8" width="1" height="1" fill="#f5c86b"/><rect x="4" y="8" width="1" height="1" fill="#f5c86b"/><rect x="5" y="8" width="1" height="1" fill="#f5c86b"/><rect x="6" y="8" width="1" height="1" fill="#f5c86b"/><rect x="7" y="8" width="1" height="1" fill="#f5c86b"/><rect x="8" y="8" width="1" height="1" fill="#f5c86b"/><rect x="9" y="8" width="1" height="1" fill="#f5c86b"/><rect x="10" y="8" width="1" height="1" fill="#c98a2b"/><rect x="2" y="9" width="1" height="1" fill="#c98a2b"/><rect x="3" y="9" width="1" height="1" fill="#f5c86b"/><rect x="4" y="9" width="1" height="1" fill="#f5c86b"/><rect x="5" y="9" width="1" height="1" fill="#f5c86b"/><rect x="6" y="9" width="1" height="1" fill="#f5c86b"/><rect x="7" y="9" width="1" height="1" fill="#f5c86b"/><rect x="8" y="9" width="1" height="1" fill="#f5c86b"/><rect x="9" y="9" width="1" height="1" fill="#f5c86b"/><rect x="10" y="9" width="1" height="1" fill="#c98a2b"/><rect x="3" y="10" width="1" height="1" fill="#c98a2b"/><rect x="4" y="10" width="1" height="1" fill="#f5c86b"/><rect x="5" y="10" width="1" height="1" fill="#f5c86b"/><rect x="6" y="10" width="1" height="1" fill="#f5c86b"/><rect x="7" y="10" width="1" height="1" fill="#f5c86b"/><rect x="8" y="10" width="1" height="1" fill="#f5c86b"/><rect x="9" y="10" width="1" height="1" fill="#c98a2b"/><rect x="4" y="11" width="1" height="1" fill="#c98a2b"/><rect x="5" y="11" width="1" height="1" fill="#c98a2b"/><rect x="6" y="11" width="1" height="1" fill="#c98a2b"/><rect x="7" y="11" width="1" height="1" fill="#c98a2b"/><rect x="8" y="11" width="1" height="1" fill="#c98a2b"/><rect x="5" y="6" width="1" height="2" fill="#3b2205"/><rect x="7" y="6" width="1" height="2" fill="#3b2205"/><rect x="5" y="6" width="1" height="1" fill="#ffffff"/><rect x="5" y="9" width="1" height="1" fill="#3b2205"/><rect x="6" y="9" width="1" height="1" fill="#3b2205"/><rect x="7" y="9" width="1" height="1" fill="#3b2205"/><rect x="10" y="2" width="1" height="1" fill="#fde68a"/><rect x="11" y="1" width="1" height="1" fill="#ffffff"/></svg></span><span class="ask" data-i18n="aiSign">Ask AI</span></button>
+      <button type="button" class="aisign" id="aisign" aria-label="AI assistant: ask me anything about your money"><span class="ship" aria-hidden="true"><svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shipB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#dfe6f1"/><stop offset="1" stop-color="#a9b6c9"/></linearGradient><radialGradient id="shipW" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#bfdbfe"/><stop offset=".55" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/></radialGradient><linearGradient id="shipF" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#fb923c"/><stop offset="1" stop-color="#f43f5e" stop-opacity="0"/></linearGradient></defs><circle class="trail" cx="6" cy="14" r="1.2" fill="#93c5fd"/><circle class="trail" cx="4" cy="26" r="1" fill="#fde68a"/><circle class="trail" cx="8" cy="21" r=".9" fill="#ffffff"/><path class="flame" d="M15 15.5 Q4 20 15 24.5Z" fill="url(#shipF)"/><path class="flame2" d="M15 17.5 Q9 20 15 22.5Z" fill="#fff7d6"/><path d="M21 12 L15 3.5 Q14 2.5 16.5 3 L29 11Z" fill="var(--save)"/><path d="M21 28 L15 36.5 Q14 37.5 16.5 37 L29 29Z" fill="var(--save)"/><path d="M14 20 C14 12.5 24 9.5 36 10 C47 10.5 55 15 57 20 C55 25 47 29.5 36 30 C24 30.5 14 27.5 14 20Z" fill="url(#shipB)"/><path d="M15.5 23.5 C22 27.5 34 28.5 47 26.5 C42 29 39 29.8 36 30 C24 30.5 16.5 27.5 15.5 23.5Z" fill="#94a3b8" opacity=".55"/><rect x="18" y="18.6" width="15" height="2.8" rx="1.4" fill="var(--save)"/><circle cx="40" cy="18.5" r="6.2" fill="#0f172a"/><circle cx="40" cy="18.5" r="5.2" fill="url(#shipW)"/><path d="M40 14.6 L41 17.5 L43.9 18.5 L41 19.5 L40 22.4 L39 19.5 L36.1 18.5 L39 17.5Z" fill="#ffffff"/><circle cx="37.8" cy="16.3" r="1.1" fill="#ffffff" opacity=".8"/><circle class="blink" cx="54.6" cy="20" r="1.3" fill="#f5c86b"/><circle class="blink" cx="16.4" cy="5" r="1" fill="#f43f5e" style="animation-delay:-.8s"/></svg></span><span class="ask" data-i18n="aiSign">Ask AI</span></button>
       <div class="coin-drop" id="coin-drop" hidden></div>
       <div class="roamer" id="roamer"><svg viewBox="0 0 120 120" class="pal happy" id="pal" aria-hidden="true"></svg><span class="pal-name" id="pal-name">Sprout</span></div>
     </div>
@@ -842,7 +870,7 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
     clearTimeout(danceT); danceT = setTimeout(function () { p.classList.remove("dance"); }, ms || 3000);
   }
   var roamT = 0, roamX = 0, roamZ = 1, roamGen = 0, curAnim = null, atHome = false, lastNap = Date.now();
-  function roamPos(x, z, dy) { return "translate(" + Math.round(x) + "px," + (Math.round((1 - z) * -46) + (dy || 0)) + "px) scale(" + z.toFixed(2) + ")"; }
+  function roamPos(x, z, dy) { return "translate(" + x.toFixed(2) + "px," + ((1 - z) * -46 + (dy || 0)).toFixed(2) + "px) scale(" + z.toFixed(3) + ")"; }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function stageMax() { var r = $("roamer"), stg = $("stage"); return Math.max(stageMin(), stg.clientWidth - r.offsetWidth); }
   // keep Sprout to the right of the AI Assistant sign so it never hides him
@@ -868,12 +896,14 @@ html[data-color="rose"] { --save: #fb7185; --save-2: #fecdd3; --save-ink: #2b071
     if (Math.abs(dx) > 8) p.classList.toggle("left", dx < 0);
     p.classList.add("running"); r.style.zIndex = z > 0.86 ? 3 : 1;
     roamX = x; roamZ = z;
-    return animR(fr, { duration: dur, easing: o.ease || "ease-in-out" }).then(function () { p.classList.remove("running"); });
+    return animR(fr, { duration: dur, easing: o.ease || "cubic-bezier(.45,.05,.25,1)" }).then(function () { p.classList.remove("running"); });
   }
   function hop(n, h) {
-    var fr = [], k; for (k = 0; k < n; k++) { fr.push({ transform: roamPos(roamX, roamZ, 0), offset: k / n }); fr.push({ transform: roamPos(roamX, roamZ, -(h || 14)), offset: (k + 0.5) / n }); }
+    // real-feeling gravity: rise eases out, fall eases in, tiny squash on landing
+    var fr = [], k, up = "cubic-bezier(.22,.61,.36,1)", down = "cubic-bezier(.55,0,.78,.4)";
+    for (k = 0; k < n; k++) { fr.push({ transform: roamPos(roamX, roamZ, 0), offset: k / n, easing: up }); fr.push({ transform: roamPos(roamX, roamZ, -(h || 14)), offset: (k + 0.45) / n, easing: down }); fr.push({ transform: roamPos(roamX, roamZ, 1.5) + " scale(1.05,.94)", offset: (k + 0.9) / n, easing: "ease-out" }); }
     fr.push({ transform: roamPos(roamX, roamZ, 0) });
-    return animR(fr, { duration: 380 * n, easing: "ease-in-out" });
+    return animR(fr, { duration: 420 * n, easing: "linear" });
   }
   function doorX() { var stg = $("stage"), h = $("house"); return stg.clientWidth - 4 - h.offsetWidth * 0.5 - $("roamer").offsetWidth * 0.5 + 8; }
   // ---- behaviours ----
