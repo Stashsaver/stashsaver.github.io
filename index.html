@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261202123803">
+<meta name="stash-version" content="20261202124425">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -407,6 +407,28 @@ input, select { transition: border-color .2s ease, box-shadow .25s ease; } input
 @keyframes rowIn { from { transform: translateY(8px); opacity: 0; } }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { button, .langsheet, .langsheet-inner, #sheet, .toast, .list .row { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+/* personal accountant (goal planner) */
+.acct-btn { justify-self: start; display: flex; gap: 8px; align-items: center; font-weight: 700; border-color: rgba(var(--save-rgb), .35); color: var(--save); background: rgba(var(--save-rgb), .08); }
+.pl-in { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; }
+.pl-eq { font: 700 1.05rem var(--mono); text-align: center; padding: 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }
+.pl-eq small { display: block; font: 500 .75rem var(--font); color: var(--muted); margin-top: 4px; }
+.pl-flow { display: flex; height: 26px; border-radius: 8px; overflow: hidden; background: var(--panel-2); }
+.pl-flow i { display: block; height: 100%; transition: flex-basis .7s cubic-bezier(.16,1,.3,1); min-width: 2px; }
+.pl-leg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; font-size: .8rem; }
+.pl-leg span { display: flex; gap: 6px; align-items: center; color: var(--muted); } .pl-leg b { margin-left: auto; color: var(--fg); font: 700 .82rem var(--mono); }
+.pl-leg i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.pl-verdict { padding: 12px 14px; border-radius: 12px; font-weight: 700; line-height: 1.4; }
+.pl-verdict.ok { background: rgba(74,222,128,.1); color: #86efac; border: 1px solid rgba(74,222,128,.25); }
+.pl-verdict.gap { background: rgba(251,191,36,.08); color: #fcd34d; border: 1px solid rgba(251,191,36,.25); }
+.pl-verdict.no { background: rgba(255,138,138,.08); color: var(--out); border: 1px solid rgba(255,138,138,.25); }
+.pl-chart svg { width: 100%; height: auto; display: block; }
+.pl-chart .ln { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: draw 1.1s cubic-bezier(.16,1,.3,1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.pl-cut { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); align-items: center; }
+.pl-cut b { font-weight: 700; } .pl-cut small { color: var(--muted); font-size: .78rem; grid-column: 1; }
+.pl-cut .amt { font: 700 .92rem var(--mono); color: var(--out); grid-row: span 2; text-align: right; } .pl-cut .amt small { display: block; color: var(--muted); font: 500 .7rem var(--mono); }
+@media (prefers-reduced-motion: reduce) { .pl-chart .ln { animation: none; stroke-dashoffset: 0; } .pl-flow i { transition: none; } }
 </style>
 
 <div class="hello" id="hello" role="dialog" aria-label="Welcome">
@@ -448,6 +470,16 @@ html { scroll-behavior: smooth; }
     <div class="chatlog" id="chatlog" aria-live="polite"></div>
     <div class="chips" id="chatchips"></div>
     <form id="chat-form" class="chat-form"><input id="chat-in" autocomplete="off" maxlength="200" aria-label="Message"><button type="button" class="mic" id="chat-mic" aria-label="Talk to Sprout" aria-pressed="false">🎤</button><button type="submit" class="primary" id="chat-send">Send</button></form>
+  </div>
+</div>
+<div class="langsheet" id="plan" hidden role="dialog" aria-modal="true" aria-labelledby="plan-title">
+  <div class="langsheet-inner">
+    <div class="top"><h2 id="plan-title">🧮 <span data-pl="title">Your accountant</span></h2><button type="button" class="small ghost" id="plan-close" data-i18n="close">Close</button></div>
+    <form id="plan-form" class="pl-in" novalidate>
+      <label><span data-pl="want">I want to save (€)</span><input id="pl-goal" type="number" inputmode="decimal" min="1" step="any" placeholder="3000"></label>
+      <label><span data-pl="in">In how many months</span><input id="pl-months" type="number" inputmode="numeric" min="1" max="120" step="1" placeholder="4"></label>
+    </form>
+    <div id="pl-out"></div>
   </div>
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -522,6 +554,7 @@ html { scroll-behavior: smooth; }
     </div>
     <p class="pending muted num" id="pending"></p>
     <p class="muted num" id="goal-text" hidden></p>
+    <button type="button" class="small acct-btn" id="btn-plan">🧮 <span data-pl="open">My accountant: plan a goal</span></button>
   </section>
 
   <div class="actions">
@@ -718,21 +751,25 @@ html { scroll-behavior: smooth; }
     if (stage >= 4) { px(6, 1, "#f9a8d4"); px(5, 0, "#f9a8d4"); px(7, 0, "#f9a8d4"); px(6, 0, "#fde68a"); }
     out.push('</g>');
     if (stage >= 4) { out.push('<g class="twinkle">'); px(1, 3, "#fff", 4, 4); px(12, 6, "#fde68a", 4, 4); px(11, 0, "#fff", 3, 3); out.push('</g>'); }
-    // seed body
-    var rows = { 7: [5, 8], 8: [4, 9], 9: [3, 10], 10: [3, 10], 11: [3, 10], 12: [3, 10], 13: [4, 9], 14: [5, 8] };
+    // body: a little golden money pot (soil on top, rim, tapered pot, mint band), not a circle
+    var soil = "#4a2e17", soil2 = "#6b4423", band = "#14b8a6", band2 = "#5eead4";
+    for (var c0 = 3; c0 <= 10; c0++) px(c0, 7, (c0 === 4 || c0 === 8) ? soil2 : soil);
+    if (stage >= 2) px(9, 7, G, C, C / 2);
+    for (var c1 = 2; c1 <= 11; c1++) { px(c1, 8, c1 <= 3 ? light : c1 >= 10 ? shade : gold); px(c1, 9, c1 >= 10 ? rim : shade); }
+    var rows = { 10: [3, 10], 11: [3, 10], 12: [4, 9], 13: [4, 9], 14: [5, 8] };
     Object.keys(rows).forEach(function (k) {
       var r = +k, a = rows[k][0], b = rows[k][1];
       for (var c = a; c <= b; c++) {
         var f = gold;
-        if (c === b || r === 14 || (r === 13 && c >= 8)) f = shade;
-        if ((r === 7 && c <= 6) || (r === 8 && c <= 5) || (r === 9 && c === 3) || (r === 10 && c === 3)) f = light;
-        if (c === a && r >= 11 || (r === 14)) f = c === b ? rim : shade;
+        if (c === a) f = light; if (c === b) f = shade; if (r === 14) f = c === b ? rim : shade;
+        if (r === 13) f = c === a ? band2 : c === b ? "#0f766e" : band;
         px(c, r, f);
       }
     });
     out.push('<g class="eyes">'); px(5, 10, eye); px(5, 11, eye); px(8, 10, eye); px(8, 11, eye); px(5, 10, "#fff", 2, 2); px(8, 10, "#fff", 2, 2); out.push('</g>');
     px(4, 12, blush, C, 3); px(9, 12, blush, C, 3);
     out.push('<g class="mouth-px">'); px(6, 12, eye, C * 2, 2); out.push('</g>');
+    out.push('<g class="arms">'); px(1, 10, rim, C, C); px(12, 10, rim, C, C); out.push('</g>');
     out.push('<g class="legs"><g class="legL">'); px(5, 15, rim, C, 4); out.push('</g><g class="legR">'); px(8, 15, rim, C, 4); out.push('</g></g>');
     return '<ellipse class="shadow" cx="60" cy="110" rx="26" ry="3" fill="#fbbf24" opacity=".12"/>' +
       '<g class="run"><g class="body"><g class="pulse" shape-rendering="crispEdges">' + out.join("") + '</g></g></g>';
@@ -2334,10 +2371,127 @@ html { scroll-behavior: smooth; }
   function closeChat() { $("chat").hidden = true; lastByVoice = false; ttsDone = null; try { if (rec && listening) rec.abort(); } catch (e) {} try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
   $("chat-close").addEventListener("click", closeChat);
   $("chat").addEventListener("click", function (e) { if (e.target === $("chat")) closeChat(); });
+
+  // ---------- 🧮 personal accountant: goal maths, money flow, chart, what to cut ----------
+  var PLT = {
+    en: { title: "Your accountant", want: "I want to save (€)", "in": "In how many months", open: "My accountant: plan a goal", flow: "Your month", inc: "Income", bills: "Bills", spend: "Spending", saved: "Goes to savings", eq: "{g} ÷ {m} = {n} a month", eqHave: "You already saved {s}, so you need {r} more", ok: "✅ You can do it. At your pace you save {p} a month, so you reach {g} by {d} with {x} to spare.", gap: "You need {n} a month but save {p}. Cut {c} a month and you hit {g} by {d}.", no: "Even with every cut, {m} is too tight: you'd save {p} a month. Realistic: {g} in {r} months ({d}). Or earn {e} extra a month.", chart: "Your savings, month by month", lGoal: "Goal path", lNow: "At your pace", lPlan: "With the cuts", cuts: "What to cut", todo: "What to do", none: "No cuts needed. Keep doing what you're doing 💪", noSpend: "Tip: add what you spend with “I spent” so I can see where to cut.", save: "Save as my goal", savedT: "Goal saved ✓", per: "/mo", now: "now {a}", setup: "Set up Stash first, then I can do your numbers.",
+      t_sub: "Pause it until you hit the goal", t_gym: "Pause it or train outside / at home", t_sim: "Switch to a cheaper SIM plan", t_food: "Cook at home, meal-prep, shop with a list", t_out: "Fewer nights out, set a weekly cap", t_shop: "24-hour rule before buying anything", t_gift: "Smaller or handmade gifts", t_other: "Check what this is and drop the extras", t_trans: "Walk or bike short trips", t_bill: "Ask for a cheaper deal or cancel",
+      d1: "On payday, move {n} into savings FIRST, before you spend anything.", d2: "Your spending limit is {w} a week ({d} a day).", d3: "Check in every Sunday: if you're over, take it from next week.", d4: "Any extra money (gifts, side work, refunds) goes straight to the goal." },
+    de: { title: "Dein Buchhalter", want: "Ich will sparen (€)", "in": "In wie vielen Monaten", open: "Mein Buchhalter: Ziel planen", flow: "Dein Monat", inc: "Einkommen", bills: "Fixkosten", spend: "Ausgaben", saved: "Geht in Ersparnisse", eq: "{g} ÷ {m} = {n} pro Monat", eqHave: "Du hast schon {s} gespart, es fehlen noch {r}", ok: "✅ Das schaffst du. Du sparst {p} im Monat und hast {g} bis {d}, mit {x} Puffer.", gap: "Du brauchst {n} im Monat, sparst aber {p}. Kürze {c} im Monat und du erreichst {g} bis {d}.", no: "Selbst mit allen Kürzungen sind {m} zu knapp: du würdest {p} im Monat sparen. Realistisch: {g} in {r} Monaten ({d}). Oder {e} mehr im Monat verdienen.", chart: "Deine Ersparnisse, Monat für Monat", lGoal: "Ziel-Linie", lNow: "Dein Tempo", lPlan: "Mit Kürzungen", cuts: "Was du kürzen solltest", todo: "Was du tun solltest", none: "Keine Kürzungen nötig. Weiter so 💪", noSpend: "Tipp: Trag deine Ausgaben mit „Ich habe ausgegeben“ ein, dann sehe ich, wo du kürzen kannst.", save: "Als mein Ziel speichern", savedT: "Ziel gespeichert ✓", per: "/Mon.", now: "jetzt {a}", setup: "Richte Stash zuerst ein, dann rechne ich für dich.",
+      t_sub: "Pausieren, bis du dein Ziel erreichst", t_gym: "Pausieren oder draußen / zu Hause trainieren", t_sim: "Zu einem günstigeren Handytarif wechseln", t_food: "Zu Hause kochen, vorkochen, mit Einkaufsliste", t_out: "Weniger ausgehen, Wochenlimit setzen", t_shop: "24-Stunden-Regel vor jedem Kauf", t_gift: "Kleinere oder selbstgemachte Geschenke", t_other: "Prüfen, was das ist, und Extras streichen", t_trans: "Kurze Wege zu Fuß oder mit dem Rad", t_bill: "Günstigeren Tarif verlangen oder kündigen",
+      d1: "Am Zahltag ZUERST {n} aufs Sparkonto, bevor du irgendwas ausgibst.", d2: "Dein Ausgabenlimit: {w} pro Woche ({d} pro Tag).", d3: "Jeden Sonntag checken: Wenn du drüber bist, von nächster Woche abziehen.", d4: "Extra-Geld (Geschenke, Nebenjob, Erstattungen) geht direkt ins Ziel." }
+  };
+  function PL(k, v) { var d = PLT[langCode()] || PLT.en, t = d[k] != null ? d[k] : PLT.en[k]; if (v) Object.keys(v).forEach(function (x) { t = t.split("{" + x + "}").join(v[x]); }); return t; }
+  function plM(n) { var de = langCode() === "de"; return n + " " + (n === 1 ? (de ? "Monat" : "month") : (de ? "Monate" : "months")); }
+  function plApply() { document.querySelectorAll("[data-pl]").forEach(function (el) { el.textContent = PL(el.getAttribute("data-pl")); }); }
+  // average monthly spending per category (excluding bills), from the last few pay periods
+  function plSpending() {
+    var cp = curPeriod(), keys = [], cats = {}, k = cp;
+    for (var i = 0; i < 4; i++) { keys.push(k); k = addMonths(k, -1); }
+    var used = {};
+    store.entries.forEach(function (e) {
+      if (e.type !== "expense" || /^auto-bill-/.test(e.id || "")) return; var pk = periodOf(e.date); if (keys.indexOf(pk) < 0) return;
+      used[pk] = 1; var c = e.category || "Other"; cats[c] = (cats[c] || 0) + (Number(e.amount) || 0);
+    });
+    var n = Math.max(1, Object.keys(used).length); Object.keys(cats).forEach(function (c) { cats[c] = cats[c] / n; });
+    return cats;
+  }
+  function plCutRule(name, isBill) {
+    var n = String(name || "").toLowerCase();
+    if (isBill) {
+      if (/rent|miete|loyer|alquiler|insur|versich|strom|electric|tax|steuer|loan|kredit|funded|prop|bus|ticket|transport|deutschland/.test(n)) return null;
+      if (/spotify|netflix|disney|prime|youtube|apple|icloud|claude|chatgpt|openai|abo|sub|stream|music|dazn|sky|game|xbox|playstation|psn/.test(n)) return [1, "t_sub", 1];
+      if (/gym|fitness|sport|mcfit|clever/.test(n)) return [1, "t_gym", 2];
+      if (/sim|handy|phone|mobile|vodafone|telekom|o2|aldi talk|internet|wlan/.test(n)) return [.4, "t_sim", 3];
+      if (/food|essen|lebensmittel|grocer/.test(n)) return [.2, "t_food", 4];
+      if (/online|work|shopify|software|tool/.test(n)) return [.5, "t_bill", 5];
+      return [.3, "t_bill", 6];
+    }
+    var R = { "Going out": [.6, "t_out", 1], Shopping: [.6, "t_shop", 1], Food: [.25, "t_food", 2], Gifts: [.5, "t_gift", 2], Other: [.4, "t_other", 3], Transport: [.15, "t_trans", 4] };
+    return R[name] || [.3, "t_other", 4];
+  }
+  function plCalc(goal, months) {
+    var st = store.settings || {}, income = Number(st.income) || 0, saved = Math.max(0, total());
+    var bills = (st.bills || []).filter(function (b) { return Number(b.amount) > 0; });
+    var billSum = bills.reduce(function (a, b) { return a + Number(b.amount); }, 0);
+    var sp = plSpending(), spendSum = Object.keys(sp).reduce(function (a, c) { return a + sp[c]; }, 0);
+    var pace = Math.max(0, income - billSum - spendSum), rest = Math.max(0, goal - saved), need = rest / months, gap = Math.max(0, need - pace);
+    var opts = [];
+    bills.forEach(function (b) { var r = plCutRule(b.name, true); if (r) opts.push({ name: b.name, cur: Number(b.amount), max: Number(b.amount) * r[0], tip: r[1], pri: r[2] }); });
+    Object.keys(sp).forEach(function (c) { var r = plCutRule(c, false); if (r && sp[c] > 1) opts.push({ name: (typeof U === "function" && UI.en && UI.en["c_" + ({ "Going out": "out", Shopping: "shop", Food: "food", Gifts: "gift", Other: "other", Transport: "trans", Business: "biz" })[c]]) ? U("c_" + ({ "Going out": "out", Shopping: "shop", Food: "food", Gifts: "gift", Other: "other", Transport: "trans", Business: "biz" })[c]) : c, cur: sp[c], max: sp[c] * r[0], tip: r[1], pri: r[2] }); });
+    opts.sort(function (a, b) { return a.pri - b.pri || b.max - a.max; });
+    var left = gap, cuts = [], maxAll = opts.reduce(function (a, o) { return a + o.max; }, 0);
+    opts.forEach(function (o) { if (left <= 0.5) return; var c = Math.min(o.max, left); c = Math.ceil(c); if (c < 1) return; cuts.push({ name: o.name, cur: o.cur, cut: c, tip: o.tip }); left -= c; });
+    var cutSum = cuts.reduce(function (a, c) { return a + c.cut; }, 0);
+    return { income: income, billSum: billSum, spendSum: spendSum, pace: pace, saved: saved, rest: rest, need: need, gap: gap, cuts: cuts, cutSum: cutSum, maxAll: maxAll, reach: left <= 0.5, months: months, goal: goal, hasSpend: spendSum > 0 };
+  }
+  function plDate(m) { var d = new Date(); d.setMonth(d.getMonth() + m); return d.toLocaleDateString(locale(), { month: "long", year: "numeric" }); }
+  function plChart(r) {
+    var W = 320, H = 170, P = { l: 6, r: 6, t: 12, b: 22 }, M = r.months, plan = r.reach ? r.pace + r.cutSum : r.pace + r.maxAll;
+    var maxY = Math.max(r.goal, r.saved + plan * M, r.saved + r.pace * M) * 1.08 || 1;
+    var X = function (m) { return P.l + (W - P.l - P.r) * m / M; }, Y = function (v) { return H - P.b - (H - P.t - P.b) * v / maxY; };
+    var line = function (rate, base) { var d = ""; for (var m = 0; m <= M; m++) d += (m ? "L" : "M") + X(m).toFixed(1) + " " + Y(base + rate * m).toFixed(1); return d; };
+    var cs = getComputedStyle(document.documentElement), acc = cs.getPropertyValue("--save").trim() || "#60a5fa";
+    var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + PL("chart") + '">';
+    g += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + Y(r.goal).toFixed(1) + '" y2="' + Y(r.goal).toFixed(1) + '" stroke="#f5c86b" stroke-dasharray="4 4" opacity=".6"/>';
+    g += '<text x="' + (W - P.r) + '" y="' + (Y(r.goal) - 4).toFixed(1) + '" fill="#f5c86b" font-size="10" text-anchor="end" font-family="JetBrains Mono,monospace">🎯 ' + fmt(r.goal) + '</text>';
+    for (var m = 0; m <= M; m++) if (M <= 12 || m % Math.ceil(M / 12) === 0) { var d = new Date(); d.setMonth(d.getMonth() + m); g += '<text x="' + X(m).toFixed(1) + '" y="' + (H - 6) + '" fill="#6b7280" font-size="9" text-anchor="' + (m === 0 ? "start" : m === M ? "end" : "middle") + '">' + d.toLocaleDateString(locale(), { month: "short" }) + '</text>'; }
+    g += '<path class="ln" d="' + line((r.goal - r.saved) / M, r.saved) + '" stroke="#f5c86b" opacity=".45" style="stroke-dasharray:3 5;animation:none;stroke-dashoffset:0"/>';
+    g += '<path class="ln" d="' + line(r.pace, r.saved) + '" stroke="#8b93a1"/>';
+    if (r.gap > 0) g += '<path class="ln" d="' + line(plan, r.saved) + '" stroke="' + acc + '" style="animation-delay:.25s"/>';
+    var endV = r.saved + (r.gap > 0 ? plan : r.pace) * M; g += '<circle cx="' + X(M).toFixed(1) + '" cy="' + Y(endV).toFixed(1) + '" r="4" fill="' + (r.gap > 0 ? acc : "#8b93a1") + '"/>';
+    g += '</svg><div class="pl-leg" style="margin-top:6px"><span><i style="background:#f5c86b;opacity:.6"></i>' + PL("lGoal") + '</span><span><i style="background:#8b93a1"></i>' + PL("lNow") + '<b>' + fmt(Math.round(r.saved + r.pace * M)) + '</b></span>' + (r.gap > 0 ? '<span><i style="background:' + acc + '"></i>' + PL("lPlan") + '<b>' + fmt(Math.round(r.saved + plan * M)) + '</b></span>' : '') + '</div>';
+    return g;
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function plRender() {
+    var out = $("pl-out"), goal = parseFloat($("pl-goal").value), months = Math.round(parseFloat($("pl-months").value));
+    if (!isComplete(store.settings)) { out.innerHTML = '<p class="muted">' + esc(PL("setup")) + '</p>'; return; }
+    if (!(goal > 0) || !(months >= 1)) { out.innerHTML = ""; return; }
+    months = Math.min(120, months);
+    var r = plCalc(goal, months), h = '<div style="display:grid;gap:14px;margin-top:4px">';
+    h += '<div class="pl-eq">' + esc(PL("eq", { g: fmt(r.rest), m: plM(months), n: fmt(Math.ceil(r.need)) })) + (r.saved > 0 ? '<small>' + esc(PL("eqHave", { s: fmt(Math.round(r.saved)), r: fmt(Math.round(r.rest)) })) + '</small>' : '') + '</div>';
+    var inc = Math.max(r.income, 1), seg = function (v, c) { return '<i style="flex-basis:' + Math.max(0, v / inc * 100).toFixed(1) + '%;background:' + c + '"></i>'; };
+    h += '<div><span class="label">' + esc(PL("flow")) + '</span><div class="pl-flow" style="margin-top:6px">' + seg(r.billSum, "#64748b") + seg(r.spendSum, "#ff8a8a") + seg(r.pace, "var(--save)") + '</div><div class="pl-leg" style="margin-top:8px">'
+      + '<span>' + esc(PL("inc")) + '<b>' + fmt(r.income) + '</b></span><span><i style="background:#64748b"></i>' + esc(PL("bills")) + '<b>−' + fmt(Math.round(r.billSum)) + '</b></span><span><i style="background:#ff8a8a"></i>' + esc(PL("spend")) + '<b>−' + fmt(Math.round(r.spendSum)) + '</b></span><span><i style="background:var(--save)"></i>' + esc(PL("saved")) + '<b>' + fmt(Math.round(r.pace)) + '</b></span></div></div>';
+    if (r.gap <= 0) { var mo = r.pace > 0 ? Math.max(1, Math.ceil(r.rest / r.pace)) : months; h += '<div class="pl-verdict ok">' + esc(PL("ok", { p: fmt(Math.round(r.pace)), g: fmt(goal), d: plDate(Math.min(mo, months)), x: fmt(Math.round(r.pace * months - r.rest)) })) + '</div>'; }
+    else if (r.reach) h += '<div class="pl-verdict gap">' + esc(PL("gap", { n: fmt(Math.ceil(r.need)), p: fmt(Math.round(r.pace)), c: fmt(r.cutSum), g: fmt(goal), d: plDate(months) })) + '</div>';
+    else { var best = r.pace + r.maxAll, rm = best > 0 ? Math.ceil(r.rest / best) : 0; h += '<div class="pl-verdict no">' + esc(PL("no", { m: plM(months), p: fmt(Math.round(best)), g: fmt(goal), r: rm || "∞", d: rm ? plDate(rm) : "–", e: fmt(Math.ceil(r.need - best)) })) + '</div>'; }
+    h += '<div class="pl-chart"><span class="label">' + esc(PL("chart")) + '</span>' + plChart(r) + '</div>';
+    if (r.gap > 0) {
+      h += '<div style="display:grid;gap:8px"><span class="label">' + esc(PL("cuts")) + '</span>';
+      var list = r.reach ? r.cuts : r.cuts.concat([]);
+      list.forEach(function (c) { h += '<div class="pl-cut"><b>' + esc(c.name) + '</b><span class="amt">−' + fmt(c.cut) + esc(PL("per")) + '<small>' + esc(PL("now", { a: fmt(Math.round(c.cur)) })) + '</small></span><small>' + esc(PL(c.tip)) + '</small></div>'; });
+      if (!r.hasSpend) h += '<p class="note" style="margin:0">' + esc(PL("noSpend")) + '</p>';
+      h += '</div>';
+    } else if (!r.hasSpend) h += '<p class="note" style="margin:0">' + esc(PL("noSpend")) + '</p>';
+    var monthlySave = Math.ceil(r.gap > 0 && r.reach ? r.need : r.gap > 0 ? r.pace + r.maxAll : Math.max(r.need, 0)), flex = Math.max(0, r.income - r.billSum - monthlySave + (r.gap > 0 ? r.cuts.filter(function (c) { return !(store.settings.bills || []).some(function (b) { return b.name === c.name; }); }).reduce(function () { return 0; }, 0) : 0));
+    flex = Math.max(0, r.income - (r.billSum - r.cuts.filter(function (c) { return (store.settings.bills || []).some(function (b) { return b.name === c.name; }); }).reduce(function (a, c) { return a + c.cut; }, 0)) - monthlySave);
+    h += '<div style="display:grid;gap:6px"><span class="label">' + esc(PL("todo")) + '</span><ol style="margin:0;padding-left:20px;display:grid;gap:6px;font-size:.9rem">'
+      + '<li>' + esc(PL("d1", { n: fmt(monthlySave) })) + '</li><li>' + esc(PL("d2", { w: fmt(Math.floor(flex / 4.3)), d: fmt(Math.floor(flex / 30.4)) })) + '</li><li>' + esc(PL("d3")) + '</li><li>' + esc(PL("d4")) + '</li></ol></div>';
+    h += '<button type="button" class="primary" id="pl-save">' + esc(PL("save")) + '</button></div>';
+    out.innerHTML = h;
+    $("pl-save").addEventListener("click", function () {
+      var st = Object.assign({}, store.settings, { goal: goal, goalMonths: months, goalBy: (function () { var d = new Date(); d.setMonth(d.getMonth() + months); return d.toISOString().slice(0, 10); })() });
+      S.saveSettings(st).then(function () { toast(PL("savedT")); render(); }).catch(function () {});
+    });
+  }
+  function openPlan(goal, months) {
+    plApply(); var st = store.settings || {};
+    $("pl-goal").value = goal || st.goal || ""; $("pl-months").value = months || st.goalMonths || "";
+    $("plan").hidden = false; plRender(); if (!$("pl-goal").value) setTimeout(function () { $("pl-goal").focus(); }, 60);
+  }
+  $("btn-plan").addEventListener("click", function () { openPlan(); });
+  $("plan-close").addEventListener("click", function () { $("plan").hidden = true; });
+  $("plan").addEventListener("click", function (e) { if (e.target === $("plan")) $("plan").hidden = true; });
+  $("pl-goal").addEventListener("input", plRender); $("pl-months").addEventListener("input", plRender);
+  window.__openPlan = openPlan;
   $("chat-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var v = $("chat-in").value.trim(); if (!v) return;
     $("chat-in").value = ""; chatAdd("me", v); lastByVoice = false; audio();
+    var pm = /(\d[\d.,]*)\s*(?:€|eur|euro)?[^\d]{0,40}?(?:in|within|innerhalb|en|dans|em|entro|binnen|за)\s*(\d{1,3})\s*(?:month|monat|mois|mes|mês|mesi|maand|miesi|månad|ay|мес|月|개월|महीने|شهر|ወር)/i.exec(v);
+    if (pm) { var gv = parseFloat(pm[1].replace(/[.,](?=\d{3}\b)/g, "").replace(",", ".")); if (gv > 0) { chatAdd("v", "🧮 " + PL("eq", { g: fmt(gv), m: plM(+pm[2]), n: fmt(Math.ceil(gv / +pm[2])) })); openPlan(gv, +pm[2]); return; } }
     var r = detectIntent(v);
     if (chatWaitAmount && r[1] > 0) r = ["afford", r[1]];
     chatReply(r[0], r[1], v);
