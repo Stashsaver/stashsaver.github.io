@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261202132414">
+<meta name="stash-version" content="20261202132732">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -430,6 +430,27 @@ html { scroll-behavior: smooth; }
 .pl-cut .amt { font: 700 .92rem var(--mono); color: var(--out); grid-row: span 2; text-align: right; } .pl-cut .amt small { display: block; color: var(--muted); font: 500 .7rem var(--mono); }
 @media (prefers-reduced-motion: reduce) { .pl-chart .ln { animation: none; stroke-dashoffset: 0; } .pl-flow i { transition: none; } }
 .chips .faq-chip{border-color:rgba(var(--save-rgb),.35);color:var(--save);text-align:left}
+
+/* 🎓 Professor Penny: guided tour of the Ask AI page */
+.tour { position: fixed; inset: 0; z-index: 70; }
+.tour-ring { position: fixed; border-radius: 14px; box-shadow: 0 0 0 4px var(--save), 0 0 0 9999px rgba(0,0,0,.62); transition: all .55s cubic-bezier(.16,1,.3,1); pointer-events: none; }
+.tour-guide { position: fixed; width: 84px; height: 112px; transition: left .6s cubic-bezier(.16,1,.3,1), top .6s cubic-bezier(.16,1,.3,1); pointer-events: none; animation: ppbob 2.2s ease-in-out infinite; }
+.tour-guide svg { width: 100%; height: 100%; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.tour-guide.flip svg { transform: scaleX(-1); }
+.tour-guide.hi .pp-arm { transform-box: view-box; transform-origin: 60px 80px; animation: ppwave .35s ease-in-out 6 alternate; }
+.tour-guide .pp-eyes { animation: ppblink 4s infinite; transform-box: fill-box; transform-origin: center; }
+.tour-stick { position: fixed; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #7c4a1e, #a16207); transform-origin: 0 50%; transition: all .6s cubic-bezier(.16,1,.3,1); pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.tour-stick i { position: absolute; right: -3px; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: pptap .9s ease-in-out infinite; }
+.tour-bub { position: fixed; left: 50%; width: min(340px, calc(100vw - 24px)); transform: translateX(-50%); background: var(--panel); border: 1px solid rgba(var(--save-rgb), .4); border-radius: 16px; padding: 14px 14px 10px; box-shadow: 0 18px 50px rgba(0,0,0,.6); display: grid; gap: 6px; transition: top .5s cubic-bezier(.16,1,.3,1); animation: bubin .45s cubic-bezier(.16,1,.3,1) both; }
+.tour-bub p { margin: 0; line-height: 1.45; font-size: .95rem; }
+.tour-name { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--save); }
+.tour-row { display: flex; align-items: center; gap: 6px; } .tour-row small { color: var(--muted); font: 600 .72rem var(--mono); }
+@keyframes ppbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes ppwave { from { transform: rotate(0deg); } to { transform: rotate(-22deg); } }
+@keyframes ppblink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes pptap { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.5); } }
+@keyframes bubin { from { opacity: 0; transform: translate(-50%, 10px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .tour-guide, .tour-guide *, .tour-stick, .tour-stick i, .tour-ring, .tour-bub { animation: none !important; transition: none !important; } }
 </style>
 
 <div class="hello" id="hello" role="dialog" aria-label="Welcome">
@@ -467,7 +488,7 @@ html { scroll-behavior: smooth; }
 </div>
 <div class="langsheet" id="chat" hidden role="dialog" aria-modal="true" aria-labelledby="chat-title">
   <div class="langsheet-inner chat-inner">
-    <div class="top"><h2 id="chat-title">💬</h2><button type="button" class="small ghost" id="chat-close" data-i18n="close">Close</button></div>
+    <div class="top"><h2 id="chat-title">💬</h2><span style="display:flex;gap:6px"><button type="button" class="small ghost" id="tour-again" aria-label="Show me around again" title="Show me around">🎓</button><button type="button" class="small ghost" id="chat-close" data-i18n="close">Close</button></span></div>
     <div class="chatlog" id="chatlog" aria-live="polite"></div>
     <div class="chips" id="chatchips"></div>
     <form id="chat-form" class="chat-form"><input id="chat-in" autocomplete="off" maxlength="200" aria-label="Message"><button type="button" class="mic" id="chat-mic" aria-label="Talk to Sprout" aria-pressed="false">🎤</button><button type="submit" class="primary" id="chat-send">Send</button></form>
@@ -482,6 +503,12 @@ html { scroll-behavior: smooth; }
     </form>
     <div id="pl-out"></div>
   </div>
+</div>
+<div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-label="Guided tour">
+  <div class="tour-ring" id="tour-ring"></div>
+  <div class="tour-stick" id="tour-stick"><i></i></div>
+  <div class="tour-guide" id="tour-guide"><svg viewBox="0 0 84 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="40" cy="108" rx="22" ry="3.5" fill="#000" opacity=".35"/><path d="M14 104 Q14 70 40 68 Q66 70 66 104Z" fill="#0f766e"/><path d="M14 104 Q16 84 24 76 L28 104Z" fill="#115e59"/><path d="M33 68 L40 84 L47 68Z" fill="#f8fafc"/><path d="M34 70 L40 74 L34 78Z M46 70 L40 74 L46 78Z" fill="#e11d48"/><circle cx="40" cy="74" r="1.8" fill="#be123c"/><circle cx="36" cy="90" r="1.4" fill="#f5c86b"/><circle cx="36" cy="98" r="1.4" fill="#f5c86b"/><path class="pp-arm" d="M60 80 Q72 74 74 62" stroke="#0f766e" stroke-width="8" fill="none" stroke-linecap="round"/><circle class="pp-arm" cx="74" cy="61" r="5" fill="#f1c27d"/><circle cx="40" cy="42" r="21" fill="#f1c27d"/><path d="M19 42 Q16 30 24 26 Q22 36 25 42Z M61 42 Q64 30 56 26 Q58 36 55 42Z" fill="#e5e7eb"/><ellipse cx="19" cy="45" rx="3" ry="4.5" fill="#e8b46a"/><ellipse cx="61" cy="45" rx="3" ry="4.5" fill="#e8b46a"/><g class="pp-eyes"><circle cx="32" cy="43" r="2.2" fill="#1f2937"/><circle cx="48" cy="43" r="2.2" fill="#1f2937"/></g><circle cx="32" cy="43" r="7" fill="#bfdbfe" fill-opacity=".25" stroke="#1f2937" stroke-width="2.2"/><circle cx="48" cy="43" r="7" fill="#bfdbfe" fill-opacity=".25" stroke="#1f2937" stroke-width="2.2"/><path d="M39 43 h2" stroke="#1f2937" stroke-width="2.2"/><path d="M29.5 39.5 l3 -1.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/><path d="M33 53 Q40 50 47 53 Q44 56 40 54.5 Q36 56 33 53Z" fill="#e5e7eb"/><path d="M35 57 Q40 61 45 57" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="27" cy="51" r="2.6" fill="#f9a8a8" opacity=".6"/><circle cx="53" cy="51" r="2.6" fill="#f9a8a8" opacity=".6"/><path d="M24 27 Q40 18 56 27 L56 22 Q40 14 24 22Z" fill="#111827"/><path d="M14 17 L40 6 L66 17 L40 28Z" fill="#1f2937"/><path d="M40 17 L60 20 L61 31" stroke="#f5c86b" stroke-width="1.8" fill="none"/><circle cx="61" cy="33" r="2.6" fill="#f5c86b"/><circle cx="40" cy="17" r="1.8" fill="#f5c86b"/></svg></div>
+  <div class="tour-bub" id="tour-bub"><b class="tour-name">🎓 Professor Penny</b><p id="tour-txt" aria-live="polite"></p><div class="tour-row"><small id="tour-step"></small><span class="grow"></span><button type="button" class="small ghost" id="tour-skip">Skip</button><button type="button" class="small primary" id="tour-next">Next</button></div></div>
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
@@ -2405,13 +2432,77 @@ html { scroll-behavior: smooth; }
       c.appendChild(b);
     });
   }
+
+  // ---------- 🎓 Professor Penny: says hello on the Ask AI page and points at what to use ----------
+  var TOUR = {
+    en: [["#chat-title", "Hello {n}! 👋 I'm Professor Penny, your teacher here. Give me 30 seconds and I'll show you around."],
+         ["#chatlog", "This is where Sprout answers you. Scroll up anytime to read older answers."],
+         ["#chatchips", "No idea what to ask? Tap one of these questions and Sprout answers right away."],
+         ["#chat-in", "Type any money question here, like “what is an ETF?” or “how do I get out of debt?”. Sprout knows over 300 answers."],
+         ["#chat-send", "Want a real plan? Type “save 3000 in 4 months” and send it. You'll get the maths, a graph and what to cut."],
+         ["#chat-mic", "Don't feel like typing? Tap the 🎤 and just talk."],
+         ["#tour-again", "Tap 🎓 anytime and I'll show you again. Class dismissed, you've got this! 📚"]],
+    de: [["#chat-title", "Hallo {n}! 👋 Ich bin Professor Penny, dein Lehrer hier. Gib mir 30 Sekunden, dann zeige ich dir alles."],
+         ["#chatlog", "Hier antwortet dir Sprout. Scroll nach oben, um ältere Antworten zu lesen."],
+         ["#chatchips", "Keine Idee, was du fragen sollst? Tippe auf eine dieser Fragen."],
+         ["#chat-in", "Schreib hier jede Geldfrage, z. B. „Was ist ein ETF?“. Sprout kennt über 300 Antworten (auf Englisch)."],
+         ["#chat-send", "Du willst einen echten Plan? Schreib „save 3000 in 4 months“ und schick es ab: Rechnung, Grafik und was du kürzen kannst."],
+         ["#chat-mic", "Keine Lust zu tippen? Tipp auf 🎤 und sprich einfach."],
+         ["#tour-again", "Tipp jederzeit auf 🎓 und ich zeige dir alles nochmal. Unterricht beendet, du schaffst das! 📚"]]
+  };
+  var tourI = -1, tourSteps = null;
+  function tourStart() {
+    tourSteps = TOUR[langCode()] || TOUR.en; tourI = -1; $("chat-in").blur();
+    $("tour-skip").textContent = langCode() === "de" ? "Überspringen" : "Skip";
+    $("tour").hidden = false; tourNext();
+  }
+  function tourEnd() { $("tour").hidden = true; tourI = -1; try { localStorage.setItem("stash-tour-chat", "1"); } catch (e) {} }
+  function tourNext() {
+    tourI++; if (tourI >= tourSteps.length) { tourEnd(); return; }
+    var last = tourI === tourSteps.length - 1, de = langCode() === "de";
+    $("tour-next").textContent = last ? (de ? "Los geht's" : "Got it") : (de ? "Weiter" : "Next");
+    $("tour-step").textContent = (tourI + 1) + "/" + tourSteps.length;
+    $("tour-txt").textContent = tourSteps[tourI][1].replace("{n}", (store.settings && store.settings.name) || "");
+    var b = $("tour-bub"); b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
+    $("tour-guide").classList.toggle("hi", tourI === 0);
+    tourPlace();
+  }
+  function tourPlace() {
+    if (tourI < 0 || $("tour").hidden) return;
+    var t = document.querySelector(tourSteps[tourI][0]); if (!t) return;
+    var r = t.getBoundingClientRect(), W = innerWidth, H = innerHeight, pad = 6;
+    var ring = $("tour-ring"); ring.style.left = (r.left - pad) + "px"; ring.style.top = (r.top - pad) + "px"; ring.style.width = (r.width + pad * 2) + "px"; ring.style.height = (r.height + pad * 2) + "px";
+    var cx = r.left + r.width / 2, low = r.top + r.height / 2 > H / 2, g = $("tour-guide"), gw = 84, gh = 112;
+    var right = cx < W / 2;                                // stand on the side with more room, face the target
+    var gx = right ? Math.min(W - gw - 8, Math.max(r.right - 10, cx + 40)) : Math.max(8, Math.min(r.left - gw + 10, cx - gw - 40));
+    var big = r.height > H * 0.4, gy = big ? r.top + r.height / 2 - gh / 2 : low ? r.top - gh - 26 : r.bottom + 26;
+    gy = Math.max(8, Math.min(H - gh - 8, gy));
+    g.style.left = gx + "px"; g.style.top = gy + "px"; g.classList.toggle("flip", right);
+    // pointer stick from his hand to the nearest point of the target
+    var hx = right ? gx + gw - 74 : gx + 74, hy = gy + 61;
+    var tx = Math.max(r.left + 8, Math.min(r.right - 8, hx)), ty = Math.max(r.top + 6, Math.min(r.bottom - 6, hy));
+    if (tx === hx && ty === hy) { tx = cx; ty = r.top + r.height / 2; }
+    var dx = tx - hx, dy = ty - hy, d = Math.sqrt(dx * dx + dy * dy), len = Math.max(30, Math.min(150, d - 4));
+    var st = $("tour-stick"); st.style.left = hx + "px"; st.style.top = (hy - 2) + "px"; st.style.width = len + "px"; st.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+    // speech bubble on the far side from the target
+    var bub = $("tour-bub"), bh = bub.offsetHeight || 120;
+    bub.style.top = (low ? Math.max(12, Math.min(gy - bh - 12, r.top - bh - 140)) : Math.min(H - bh - 12, Math.max(gy + gh + 12, r.bottom + 140))) + "px";
+    if (parseFloat(bub.style.top) < 12) bub.style.top = "12px";
+  }
+  $("tour-next").addEventListener("click", tourNext);
+  $("tour-skip").addEventListener("click", tourEnd);
+  $("tour-again").addEventListener("click", tourStart);
+  addEventListener("resize", tourPlace);
+  document.addEventListener("keydown", function (e) { if ($("tour").hidden) return; if (e.key === "Escape") tourEnd(); if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); tourNext(); } });
   function openChat() {
     if (!isComplete(store.settings)) { openSetup(false); return; }
     $("chat-title").textContent = C("title", { b: buddyName() });
     $("chat-in").placeholder = C("ph"); $("chat-send").textContent = C("send");
     chatChips();
     if (!$("chatlog").childNodes.length) chatAdd("v", C("hi", { n: (store.settings && store.settings.name) || "👋", b: buddyName() }));
-    $("chat").hidden = false; $("chat-in").focus();
+    $("chat").hidden = false;
+    var seen = false; try { seen = !!localStorage.getItem("stash-tour-chat"); } catch (e) {}
+    if (!seen) setTimeout(tourStart, 500); else $("chat-in").focus();
   }
   $("btn-chat").addEventListener("click", openChat);
   function closeChat() { $("chat").hidden = true; lastByVoice = false; ttsDone = null; try { if (rec && listening) rec.abort(); } catch (e) {} try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
