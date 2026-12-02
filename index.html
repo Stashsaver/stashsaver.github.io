@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="stash-version" content="20261202222845">
+<meta name="stash-version" content="20261202223643">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -330,6 +330,20 @@ input:focus, select:focus { outline: none; border-color: var(--save); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { padding: 7px 11px; font-size: 0.82rem; border-radius: 99px; }
 .chips button[aria-pressed="true"] { border-color: var(--save); color: var(--save); }
+.bud-row, .rep-bar { display: grid; gap: 6px; } .bud-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: .9rem; }
+.bud-bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.06); overflow: hidden; } .bud-bar i { display: block; height: 100%; border-radius: 6px; background: var(--save); transition: width .7s cubic-bezier(.16,1,.3,1), background .3s; }
+.bud-row.warn .bud-bar i { background: #f59e0b; } .bud-row.over .bud-bar i { background: #ef4444; } .bud-left { font-size: .78rem; color: var(--muted); } .bud-row.over .bud-left { color: #fca5a5; } .bud-row.warn .bud-left { color: #fcd34d; }
+.rep-bar .bud-bar i { background: linear-gradient(90deg, var(--save), rgba(var(--save-rgb), .55)); }
+.bud-in { display: grid; grid-template-columns: 1fr 110px; gap: 10px; align-items: center; font-size: .9rem; }
+.sub-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.sub-row > div:first-child { display: grid; gap: 2px; } .sub-row .muted { font-size: .78rem; } .sub-amt { font-weight: 700; } .sub-btns { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: flex-end; }
+.sub-row.unused { opacity: .6; border-style: dashed; } .sub-tot { margin: 0; font-size: .95rem; } .sub-cut { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(245,200,107,.08); border: 1px solid rgba(245,200,107,.3); font-size: .88rem; }
+.sub-quick { display: flex; flex-wrap: wrap; gap: 6px; } .sub-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.sub-form label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
+.rep-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; } .rep-kpis > div { display: grid; gap: 2px; } .rep-kpis b { font-size: 1.15rem; }
+.rep-cmp { margin: 0; font-size: .85rem; color: var(--muted); } .rep-cmp.up, .rep-bar small.up { color: #fca5a5; } .rep-cmp.down, .rep-bar small.down { color: #86efac; }
+.rep-sum { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(var(--save-rgb), .08); font-size: .9rem; } .rep-bars { display: grid; gap: 12px; }
+.rep-top { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: .88rem; } .rep-top li span + span { margin-left: 8px; font-size: .78rem; }
 /* reminders, backup, app lock */
 .due { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(245,200,107,.35); background: rgba(245,200,107,.08); color: #fde9b0; font-size: .9rem; display: grid; gap: 4px; animation: dueIn .5s cubic-bezier(.16,1,.3,1); }
 .due b { color: #fff; } .due.late { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.08); color: #fecaca; }
@@ -665,6 +679,31 @@ html { scroll-behavior: smooth; }
       <div><span class="label" data-i18n="left">Left</span><b class="num" id="f-left">€0</b></div>
     </div>
     <div class="list" id="list"></div>
+  </section>
+
+  <section class="card" id="report" hidden>
+    <div class="top"><h2 id="rep-title">📊 Monthly report</h2><div class="top" style="gap:6px"><button type="button" class="small" id="rep-prev">‹</button><span class="muted" id="rep-name"></span><button type="button" class="small" id="rep-next">›</button></div></div>
+    <div id="rep-body" style="display:grid;gap:12px"></div>
+  </section>
+
+  <section class="card" id="budgets" hidden>
+    <div class="top"><div style="display:grid;gap:4px"><h2 id="bud-title">🏷️ Budgets</h2><p class="muted" id="bud-desc" style="margin:0"></p></div><button type="button" class="small" id="bud-edit">Edit budgets</button></div>
+    <div id="bud-list" style="display:grid;gap:12px"></div>
+  </section>
+
+  <section class="card" id="subs" hidden>
+    <div class="top"><div style="display:grid;gap:4px"><h2 id="sub-title">🔁 Subscriptions</h2><p class="muted" id="sub-desc" style="margin:0"></p></div></div>
+    <div id="sub-list" style="display:grid;gap:10px"></div>
+    <form id="sub-form" class="sub-form" hidden>
+      <label><span id="sf-nl">Name</span><input id="sf-n" maxlength="40" required></label>
+      <label><span id="sf-al">Price €</span><input id="sf-a" class="num" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+      <label><span id="sf-cl">Every</span><select id="sf-c"><option value="m">month</option><option value="y">year</option></select></label>
+      <label><span id="sf-dl">Day</span><input id="sf-d" class="num" type="number" min="1" max="31"></label>
+      <label id="sf-mw" hidden><span id="sf-ml">Month</span><input id="sf-m" class="num" type="number" min="1" max="12"></label>
+      <label><span id="sf-tl">Free trial ends (optional)</span><input id="sf-t" type="date"></label>
+      <div class="top" style="justify-content:flex-end;grid-column:1/-1"><button type="button" class="small" id="sf-x">Cancel</button><button type="submit" class="small primary" id="sf-ok">Add</button></div>
+    </form>
+    <button type="button" class="small" id="sub-add" style="justify-self:start">＋ Add subscription</button>
   </section>
 
   <section class="card safety" id="safety" hidden>
@@ -2709,7 +2748,7 @@ html { scroll-behavior: smooth; }
     resetPhoto(); $("cam-text").textContent = U(type === "expense" ? "scan" : "photo");
     var cats = $("cats"); cats.textContent = ""; cats.hidden = type !== "expense";
     CATS.forEach(function (c) {
-      var b = el("button", null, U(CATKEY[c])); b.type = "button"; b.setAttribute("aria-pressed", c === sheetCat ? "true" : "false");
+      var b = el("button", null, (CATEMO[c] ? CATEMO[c] + " " : "") + U(CATKEY[c])); b.type = "button"; b.setAttribute("aria-pressed", c === sheetCat ? "true" : "false");
       b.addEventListener("click", function () { sheetCat = c; cats.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); });
       cats.appendChild(b);
     });
@@ -2813,6 +2852,7 @@ html { scroll-behavior: smooth; }
       if (d < st.startDate) continue;
       if (Number(st.income) > 0) todo.push({ id: "auto-pay-" + k, body: { type: "income", amount: Number(st.income), date: d, auto: true, created: Date.now(), note: "" } });
       (st.bills || []).forEach(function (b, bi) { if (Number(b.amount) > 0) todo.push({ id: "auto-bill-" + slug(b.name, bi) + "-" + k, body: { type: "expense", category: String(b.name || "Bill"), amount: Number(b.amount), date: d, auto: true, created: Date.now() + 2 + bi, note: "" } }); });
+      todo = todo.concat(subTodo(st, k, d, have, skip));
     }
     todo = todo.filter(function (t) { return !have[t.id] && !skip[t.id]; });
     for (var m = first; periodEnd(m) < today; m = addMonths(m, 1)) {
@@ -3064,6 +3104,192 @@ html { scroll-behavior: smooth; }
     bioPossible().then(function (ok) { $("sf-bio").hidden = !(ok && c); $("sf-bio").textContent = c && c.bio ? SF("bioOn") : SF("bio"); });
     renderDue();
   }
+  // =====================================================================================
+  // 🏷️ Budgets · 🔁 Subscriptions · 📊 Monthly report
+  // =====================================================================================
+  var CATEMO = { "Food": "🍔", "Going out": "🎉", "Shopping": "🛍️", "Transport": "🚗", "Business": "💼", "Gifts": "🎁", "Other": "📦" };
+  var M3T = {
+    en: { bTitle: "🏷️ Budgets", bDesc: "Set a limit for each kind of spending this pay period.", bEdit: "Edit budgets", bSave: "Save budgets", bNone: "No budgets yet. Tap Edit budgets and set e.g. Food €300.", bLeft: "€{l} left", bOver: "€{o} over", bOf: "€{s} of €{b}", b80: "Heads up: you've used {p}% of your {c} budget, and there are {d} days left in this pay period.", b100: "You're over your {c} budget by €{o}. Try to skip {c} for the rest of this period.", bPh: "No limit",
+      sTitle: "🔁 Subscriptions", sDesc: "Everything you pay for regularly. They're taken from your money automatically on payday, like bills.", sAdd: "＋ Add subscription", sName: "Name", sAmt: "Price €", sCycle: "Every", sM: "month", sY: "year", sDay: "Day", sMonth: "Month", sTrial: "Free trial ends (optional)", sSaveBtn: "Add", sCancel: "Cancel", sTot: "<b>€{m}</b> a month · <b>€{y}</b> a year", sNone: "No subscriptions yet. Quick add:", sUnused: "😴 Not using", sUsed: "Using it", sCut: "You marked {n} as not used. Cancel and keep <b>€{y} a year</b>.", sTrialSoon: "<b>{n}</b> free trial ends in <b>{d} days</b>. Cancel now if you don't want to pay €{a}.", sTrialToday: "<b>{n}</b> free trial ends <b>today</b>. Cancel now if you don't want to pay €{a}.", sMo: "/mo", sYr: "/yr", sRenew: "renews {d}", sTrialL: "trial until {d}", sDel: "Delete", sQuick: "Quick add",
+      rTitle: "📊 Monthly report", rSpent: "Spent", rIn: "Came in", rSaved: "Saved", rMore: "▲ €{a} more than last period", rLess: "▼ €{a} less than last period", rSame: "Same as last period", rCats: "Where your money went", rTop: "Biggest spends", rAvg: "Daily average (without bills)", rDay: "You spend most on", rNone: "Nothing spent in this pay period yet.", rBills: "Bills", rSubs: "Subscriptions", rSum1: "You spent most on <b>{c}</b>: €{a}{x}.", rSumMore: ", €{d} more than last period", rSumLess: ", €{d} less than last period", rPrev: "Previous period", rNext: "Next period", days: ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"] },
+    de: { bTitle: "🏷️ Budgets", bDesc: "Leg für jede Art von Ausgaben ein Limit für diesen Zeitraum fest.", bEdit: "Budgets bearbeiten", bSave: "Budgets speichern", bNone: "Noch keine Budgets. Tipp auf Budgets bearbeiten und setz z. B. Essen 300 €.", bLeft: "noch {l} €", bOver: "{o} € drüber", bOf: "{s} € von {b} €", b80: "Achtung: Du hast {p}% deines {c}-Budgets verbraucht, und es sind noch {d} Tage in diesem Zeitraum.", b100: "Du bist {o} € über deinem {c}-Budget. Versuch, für den Rest des Zeitraums auf {c} zu verzichten.", bPh: "Kein Limit",
+      sTitle: "🔁 Abos", sDesc: "Alles, was du regelmäßig zahlst. Wird am Zahltag automatisch abgezogen, wie Rechnungen.", sAdd: "＋ Abo hinzufügen", sName: "Name", sAmt: "Preis €", sCycle: "Alle", sM: "Monat", sY: "Jahr", sDay: "Tag", sMonth: "Monat", sTrial: "Probezeit endet (optional)", sSaveBtn: "Hinzufügen", sCancel: "Abbrechen", sTot: "<b>{m} €</b> im Monat · <b>{y} €</b> im Jahr", sNone: "Noch keine Abos. Schnell hinzufügen:", sUnused: "😴 Nutze ich nicht", sUsed: "Nutze ich", sCut: "Du nutzt {n} nicht. Kündigen und <b>{y} € im Jahr</b> behalten.", sTrialSoon: "<b>{n}</b>: Probezeit endet in <b>{d} Tagen</b>. Jetzt kündigen, wenn du nicht {a} € zahlen willst.", sTrialToday: "<b>{n}</b>: Probezeit endet <b>heute</b>. Jetzt kündigen, wenn du nicht {a} € zahlen willst.", sMo: "/Mon", sYr: "/Jahr", sRenew: "verlängert {d}", sTrialL: "Probe bis {d}", sDel: "Löschen", sQuick: "Schnell",
+      rTitle: "📊 Monatsbericht", rSpent: "Ausgegeben", rIn: "Reingekommen", rSaved: "Gespart", rMore: "▲ {a} € mehr als im letzten Zeitraum", rLess: "▼ {a} € weniger als im letzten Zeitraum", rSame: "Gleich wie im letzten Zeitraum", rCats: "Wohin dein Geld ging", rTop: "Größte Ausgaben", rAvg: "Tagesschnitt (ohne Rechnungen)", rDay: "Am meisten gibst du aus", rNone: "In diesem Zeitraum noch nichts ausgegeben.", rBills: "Rechnungen", rSubs: "Abos", rSum1: "Am meisten hast du für <b>{c}</b> ausgegeben: {a} €{x}.", rSumMore: ", {d} € mehr als im letzten Zeitraum", rSumLess: ", {d} € weniger als im letzten Zeitraum", rPrev: "Vorheriger Zeitraum", rNext: "Nächster Zeitraum", days: ["sonntags", "montags", "dienstags", "mittwochs", "donnerstags", "freitags", "samstags"] }
+  };
+  function M3(k, v) { if (!M3T) return ""; var d = M3T[langCode()] || M3T.en, t = d[k] != null ? d[k] : M3T.en[k]; if (v && typeof t === "string") Object.keys(v).forEach(function (x) { t = t.split("{" + x + "}").join(v[x]); }); return t; }
+  function m2(n) { n = Math.round((Number(n) || 0) * 100) / 100; return n % 1 ? n.toFixed(2) : String(n); }
+  function catName(c) { return CATKEY[c] ? U(CATKEY[c]) : c; }
+  function niceDate(ds) { try { return new Date(ds + "T12:00:00").toLocaleDateString(langCode() || "en", { day: "numeric", month: "short" }); } catch (e) { return ds; } }
+  function saveSt(patch) { return S.saveSettings(Object.assign({}, store.settings, patch)); }
+
+  // ---------- spending per category in a pay period ----------
+  function groupOf(e) { var id = String(e.id || ""); if (/^auto-sub-/.test(id)) return "__subs"; if (/^auto-bill-/.test(id) || (e.auto && !CATKEY[e.category])) return "__bills"; return CATKEY[e.category] ? e.category : "Other"; }
+  function spendBy(k) { var o = {}; store.entries.forEach(function (e) { if (e.type !== "expense" || periodOf(e.date) !== k) return; var g = groupOf(e); o[g] = (o[g] || 0) + (Number(e.amount) || 0); }); return o; }
+  function daysLeftInPeriod() { return Math.max(0, sfDays(todayStr(), periodEnd(curPeriod()))); }
+
+  // ---------- budgets ----------
+  var bEditing = false;
+  function renderBudgets() {
+    var st = store.settings, box = $("bud-list"), bud = st.budgets || {}, sp = spendBy(curPeriod());
+    $("bud-title").textContent = M3("bTitle"); $("bud-desc").textContent = M3("bDesc"); $("bud-edit").textContent = bEditing ? M3("bSave") : M3("bEdit");
+    box.textContent = "";
+    if (bEditing) {
+      CATS.forEach(function (c) { var r = el("label", "bud-in"); r.appendChild(el("span", null, CATEMO[c] + " " + catName(c))); var i = el("input"); i.type = "number"; i.min = "0"; i.step = "1"; i.inputMode = "decimal"; i.dataset.cat = c; i.className = "num"; i.placeholder = M3("bPh"); i.value = bud[c] ? bud[c] : ""; r.appendChild(i); box.appendChild(r); });
+      return;
+    }
+    var cats = CATS.filter(function (c) { return Number(bud[c]) > 0; });
+    if (!cats.length) { box.appendChild(el("p", "muted", M3("bNone"))); return; }
+    cats.forEach(function (c) {
+      var b = Number(bud[c]), s = Math.round((sp[c] || 0) * 100) / 100, p = s / b, row = el("div", "bud-row" + (p >= 1 ? " over" : p >= 0.8 ? " warn" : ""));
+      var top = el("div", "bud-top"); top.appendChild(el("b", null, CATEMO[c] + " " + catName(c))); top.appendChild(el("span", "num muted", M3("bOf", { s: m2(s), b: m2(b) })));
+      var bar = el("div", "bud-bar"), fill = el("i"); fill.style.width = Math.min(100, p * 100) + "%"; bar.appendChild(fill);
+      var bot = el("span", "num bud-left", p >= 1 ? M3("bOver", { o: m2(s - b) }) : M3("bLeft", { l: m2(b - s) }));
+      row.appendChild(top); row.appendChild(bar); row.appendChild(bot); box.appendChild(row);
+    });
+  }
+  function budgetWarn() {
+    var st = store.settings, bud = st.budgets || {}, k = curPeriod(), sp = spendBy(k), seen = {}; try { seen = JSON.parse(lsGet("stash-bwarn") || "{}"); } catch (e) {}
+    var msg = null;
+    CATS.forEach(function (c) {
+      var b = Number(bud[c]); if (!(b > 0)) return; var p = (sp[c] || 0) / b, lvl = p >= 1 ? 100 : p >= 0.8 ? 80 : 0; if (!lvl) return;
+      var key = k + "|" + c + "|" + lvl; if (seen[key]) return; seen[key] = 1; if (lvl === 100) seen[k + "|" + c + "|80"] = 1;
+      msg = lvl === 100 ? M3("b100", { c: catName(c), o: m2((sp[c] || 0) - b) }) : M3("b80", { p: Math.round(p * 100), c: catName(c), d: daysLeftInPeriod() });
+    });
+    lsSet("stash-bwarn", JSON.stringify(seen));
+    if (msg) { toast(msg); try { if (typeof say === "function") say(msg); } catch (e) {} }
+  }
+  $("bud-edit").addEventListener("click", function () {
+    if (!bEditing) { bEditing = true; renderBudgets(); var f = document.querySelector("#bud-list input"); if (f) f.focus(); return; }
+    var bud = {}; document.querySelectorAll("#bud-list input").forEach(function (i) { var v = Math.round(Number(i.value) || 0); if (v > 0) bud[i.dataset.cat] = v; });
+    bEditing = false; saveSt({ budgets: bud }).catch(function () {});
+  });
+
+  // ---------- subscriptions ----------
+  var QUICK = [["Netflix", 13.99], ["Spotify", 10.99], ["Disney+", 9.99], ["Amazon Prime", 8.99], ["YouTube Premium", 12.99], ["iCloud", 2.99], ["Gym", 29.99], ["Phone plan", 15]];
+  function subMonthly(s) { return s.cycle === "y" ? (Number(s.amount) || 0) / 12 : Number(s.amount) || 0; }
+  function subNext(s) { if (s.cycle !== "y") return nextDue(Number(s.day) || PD()); var t = todayStr(), y = +t.slice(0, 4), mm = Number(s.month) || 1, dd = Math.min(Number(s.day) || 1, new Date(Date.UTC(y, mm, 0)).getUTCDate()), d = y + "-" + sfPad(mm) + "-" + sfPad(dd); if (d < t) d = (y + 1) + "-" + sfPad(mm) + "-" + sfPad(Math.min(Number(s.day) || 1, new Date(Date.UTC(y + 1, mm, 0)).getUTCDate())); return d; }
+  function renderSubs() {
+    var st = store.settings, subs = st.subs || [], box = $("sub-list");
+    $("sub-title").textContent = M3("sTitle"); $("sub-desc").textContent = M3("sDesc"); $("sub-add").textContent = M3("sAdd");
+    box.textContent = "";
+    if (!subs.length) {
+      box.appendChild(el("p", "muted", M3("sNone")));
+    } else {
+      var mo = subs.reduce(function (a, s) { return a + subMonthly(s); }, 0), tot = el("p", "sub-tot"); tot.innerHTML = M3("sTot", { m: m2(mo), y: m2(mo * 12) }); box.appendChild(tot);
+      subs.forEach(function (s, i) {
+        var row = el("div", "sub-row" + (s.unused ? " unused" : "")), info = el("div");
+        info.appendChild(el("b", null, s.name));
+        var t = new Date().toISOString().slice(0, 10), meta = s.trial && s.trial >= todayStr() ? M3("sTrialL", { d: niceDate(s.trial) }) : M3("sRenew", { d: niceDate(subNext(s)) });
+        info.appendChild(el("span", "muted", meta));
+        var amt = el("span", "num sub-amt", "€" + m2(s.amount) + (s.cycle === "y" ? M3("sYr") : M3("sMo")));
+        var un = el("button", "small ghost", s.unused ? M3("sUsed") : M3("sUnused")); un.type = "button";
+        un.addEventListener("click", function () { var l = subs.slice(); l[i] = Object.assign({}, s, { unused: !s.unused }); saveSt({ subs: l }).catch(function () {}); });
+        var del = el("button", "small ghost", "✕"); del.type = "button"; del.setAttribute("aria-label", M3("sDel") + " " + s.name);
+        del.addEventListener("click", function () { var l = subs.filter(function (_, j) { return j !== i; }); saveSt({ subs: l }).then(function () { autoDone = false; runAuto(); }).catch(function () {}); });
+        var btns = el("div", "sub-btns"); btns.appendChild(un); btns.appendChild(del);
+        row.appendChild(info); row.appendChild(amt); row.appendChild(btns); box.appendChild(row);
+      });
+      var unused = subs.filter(function (s) { return s.unused; });
+      if (unused.length) { var c = el("p", "sub-cut"); c.innerHTML = "💡 " + M3("sCut", { n: unused.map(function (s) { return sfEsc(s.name); }).join(", "), y: m2(unused.reduce(function (a, s) { return a + subMonthly(s); }, 0) * 12) }); box.appendChild(c); }
+    }
+    var q = el("div", "sub-quick"); QUICK.filter(function (x) { return !subs.some(function (s) { return s.name === x[0]; }); }).forEach(function (x) { var b = el("button", "small", "＋ " + x[0]); b.type = "button"; b.addEventListener("click", function () { subForm({ name: x[0], amount: x[1] }); }); q.appendChild(b); }); box.appendChild(q);
+  }
+  function subForm(pre) {
+    var f = $("sub-form"); f.hidden = false; pre = pre || {};
+    $("sf-n").value = pre.name || ""; $("sf-a").value = pre.amount || ""; $("sf-c").value = "m"; $("sf-d").value = PD(); $("sf-m").value = String(new Date().getMonth() + 1); $("sf-t").value = "";
+    $("sf-c").dispatchEvent(new Event("change")); (pre.name ? $("sf-a") : $("sf-n")).focus();
+  }
+  $("sub-add").addEventListener("click", function () { subForm(); });
+  $("sf-c").addEventListener("change", function () { $("sf-mw").hidden = this.value !== "y"; });
+  $("sf-x").addEventListener("click", function () { $("sub-form").hidden = true; });
+  $("sub-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var n = $("sf-n").value.trim(), a = Math.round(Number($("sf-a").value) * 100) / 100; if (!n || !(a > 0)) return;
+    var s = { name: n.slice(0, 40), amount: a, cycle: $("sf-c").value, day: Math.min(31, Math.max(1, Math.round(Number($("sf-d").value) || PD()))) };
+    if (s.cycle === "y") s.month = Number($("sf-m").value) || 1;
+    s.from = curPeriod();
+    if ($("sf-t").value) s.trial = $("sf-t").value;
+    $("sub-form").hidden = true;
+    saveSt({ subs: (store.settings.subs || []).concat([s]) }).then(function () { autoDone = false; runAuto(); }).catch(function () {});
+  });
+  // subscriptions are booked like bills: monthly ones on payday, yearly ones in the period of their renewal date (not during a free trial)
+  function subTodo(st, k, d, have, skip) {
+    var out = [];
+    (st.subs || []).forEach(function (s, si) {
+      if (!(Number(s.amount) > 0)) return; var date = d;
+      if (s.cycle === "y") { var y = +k.slice(0, 4), cands = [y - 1, y, y + 1].map(function (yy) { return yy + "-" + sfPad(Number(s.month) || 1) + "-" + sfPad(Math.min(Number(s.day) || 1, new Date(Date.UTC(yy, Number(s.month) || 1, 0)).getUTCDate())); }).filter(function (x) { return periodOf(x) === k; }); if (!cands.length) return; date = cands[0]; if (date > todayStr()) return; }
+      if (s.trial && date <= s.trial) return;
+      if (s.from && k < s.from) return;
+      if (date < st.startDate) return;
+      var id = "auto-sub-" + slug(s.name, si) + "-" + k; if (have[id] || skip[id]) return;
+      out.push({ id: id, body: { type: "expense", category: "Subscriptions", sub: s.name, amount: Number(s.amount), date: date, auto: true, created: Date.now() + 50 + si, note: s.name } });
+    });
+    return out;
+  }
+
+  // ---------- monthly report ----------
+  var rpK = null;
+  function renderReport() {
+    var cur = curPeriod(); if (!rpK || rpK > cur) rpK = cur;
+    var k = rpK, prev = addMonths(k, -1), sp = spendBy(k), pp = spendBy(prev), f = flow(k), fp = flow(prev);
+    $("rep-title").textContent = M3("rTitle"); $("rep-name").textContent = periodName(k); $("rep-next").disabled = k >= cur;
+    $("rep-prev").setAttribute("aria-label", M3("rPrev")); $("rep-next").setAttribute("aria-label", M3("rNext"));
+    var box = $("rep-body"); box.textContent = "";
+    var tot = Object.keys(sp).reduce(function (a, x) { return a + sp[x]; }, 0), ptot = Object.keys(pp).reduce(function (a, x) { return a + pp[x]; }, 0);
+    var kp = el("div", "rep-kpis");
+    [[M3("rSpent"), tot, "c-out"], [M3("rIn"), f.in, "c-in"], [M3("rSaved"), f.save, "c-save"]].forEach(function (x) { var d = el("div"); d.appendChild(el("span", "label", x[0])); d.appendChild(el("b", "num " + x[2], "€" + m2(x[1]))); kp.appendChild(d); });
+    box.appendChild(kp);
+    var hasPrev = store.entries.some(function (e) { return periodOf(e.date) === prev; });
+    if (hasPrev) { var diff = Math.round((tot - ptot) * 100) / 100, cmp = el("p", "rep-cmp " + (diff > 0 ? "up" : diff < 0 ? "down" : ""), diff > 0 ? M3("rMore", { a: m2(diff) }) : diff < 0 ? M3("rLess", { a: m2(-diff) }) : M3("rSame")); box.appendChild(cmp); }
+    if (!(tot > 0)) { box.appendChild(el("p", "muted", M3("rNone"))); return; }
+    var keys = Object.keys(sp).sort(function (a, b) { return sp[b] - sp[a]; }), max = sp[keys[0]];
+    function gName(g) { return g === "__bills" ? "🧾 " + M3("rBills") : g === "__subs" ? "🔁 " + M3("rSubs") : (CATEMO[g] || "📦") + " " + catName(g); }
+    var flex = keys.filter(function (g) { return g.indexOf("__") !== 0; });
+    if (flex.length) { var g0 = flex[0], dd = hasPrev ? Math.round((sp[g0] - (pp[g0] || 0)) * 100) / 100 : 0, sm = el("p", "rep-sum"); sm.innerHTML = "💡 " + M3("rSum1", { c: sfEsc(catName(g0)), a: m2(sp[g0]), x: hasPrev && dd > 0 ? M3("rSumMore", { d: m2(dd) }) : hasPrev && dd < 0 ? M3("rSumLess", { d: m2(-dd) }) : "" }); box.appendChild(sm); }
+    box.appendChild(el("span", "label", M3("rCats")));
+    var bars = el("div", "rep-bars");
+    keys.forEach(function (g, i) {
+      var r = el("div", "rep-bar"), top = el("div", "bud-top"); top.appendChild(el("span", null, gName(g)));
+      var right = el("span", "num"); right.textContent = "€" + m2(sp[g]) + " · " + Math.round(sp[g] / tot * 100) + "%";
+      if (hasPrev && g.indexOf("__") !== 0) { var dv = sp[g] - (pp[g] || 0); if (Math.abs(dv) >= 1) { var ar = el("small", dv > 0 ? "up" : "down", (dv > 0 ? " ▲" : " ▼") + m2(Math.abs(dv))); right.appendChild(ar); } }
+      top.appendChild(right); var bar = el("div", "bud-bar"), fill = el("i"); fill.style.width = "0%"; bar.appendChild(fill); r.appendChild(top); r.appendChild(bar); bars.appendChild(r);
+      setTimeout(function () { fill.style.width = Math.max(2, sp[g] / max * 100) + "%"; }, 60 + i * 50);
+    });
+    box.appendChild(bars);
+    var own = store.entries.filter(function (e) { return e.type === "expense" && periodOf(e.date) === k && !e.auto; });
+    if (own.length) {
+      box.appendChild(el("span", "label", M3("rTop")));
+      var top3 = el("ol", "rep-top"); own.slice().sort(function (a, b) { return b.amount - a.amount; }).slice(0, 3).forEach(function (e) { var li = el("li"); li.appendChild(el("span", null, (CATEMO[e.category] || "📦") + " " + (e.note || catName(e.category || "Other")))); li.appendChild(el("span", "num muted", niceDate(e.date) + " · €" + m2(e.amount))); top3.appendChild(li); }); box.appendChild(top3);
+      var start = periodStart(k), end = k === cur ? todayStr() : periodEnd(k), nd = Math.max(1, sfDays(start, end) + 1), ownTot = own.reduce(function (a, e) { return a + (Number(e.amount) || 0); }, 0);
+      var wd = [0, 0, 0, 0, 0, 0, 0]; own.forEach(function (e) { wd[new Date(e.date + "T12:00:00").getDay()] += Number(e.amount) || 0; }); var bi = wd.indexOf(Math.max.apply(null, wd));
+      var facts = el("div", "rep-kpis"); [[M3("rAvg"), "€" + m2(ownTot / nd)], [M3("rDay"), M3("days")[bi]]].forEach(function (x) { var d = el("div"); d.appendChild(el("span", "label", x[0])); d.appendChild(el("b", "num", x[1])); facts.appendChild(d); }); box.appendChild(facts);
+    }
+  }
+  $("rep-prev").addEventListener("click", function () { rpK = addMonths(rpK || curPeriod(), -1); renderReport(); });
+  $("rep-next").addEventListener("click", function () { rpK = addMonths(rpK || curPeriod(), 1); renderReport(); });
+
+  // trial endings join the bill reminder banner
+  var _renderDue0 = renderDue;
+  renderDue = function () {
+    _renderDue0();
+    var st = store.settings; if (!st || lsGet("stash-due-hide") === todayStr()) return;
+    var t = todayStr(), lines = (st.subs || []).filter(function (s) { return s.trial && s.trial >= t && sfDays(t, s.trial) <= 3; }).map(function (s) { var d = sfDays(t, s.trial); return "<span>⏰ " + (d === 0 ? M3("sTrialToday", { n: sfEsc(s.name), a: m2(s.amount) }) : M3("sTrialSoon", { n: sfEsc(s.name), d: d, a: m2(s.amount) })) + "</span>"; });
+    if (!lines.length) return;
+    var box = $("due");
+    if (box.hidden) { box.className = "due"; box.innerHTML = lines.join("") + '<button type="button" class="small ghost" id="due-ok" style="justify-self:start;margin-top:4px">' + sfEsc(SF("dueHide")) + "</button>"; box.hidden = false; $("due-ok").addEventListener("click", function () { lsSet("stash-due-hide", todayStr()); box.hidden = true; }); }
+    else { var ok = $("due-ok"); lines.forEach(function (h) { var s = document.createElement("span"); s.innerHTML = h.replace(/^<span>|<\/span>$/g, ""); box.insertBefore(s, ok); }); }
+  };
+
+  function m3Render() {
+    var ready = isComplete(store.settings);
+    ["budgets", "subs", "report"].forEach(function (id) { $(id).hidden = !ready; }); if (!ready) return;
+    if (!bEditing) renderBudgets(); renderSubs(); renderReport(); budgetWarn();
+    $("sf-nl").textContent = M3("sName"); $("sf-al").textContent = M3("sAmt"); $("sf-cl").textContent = M3("sCycle"); $("sf-dl").textContent = M3("sDay"); $("sf-ml").textContent = M3("sMonth"); $("sf-tl").textContent = M3("sTrial");
+    $("sf-c").options[0].textContent = M3("sM"); $("sf-c").options[1].textContent = M3("sY"); $("sf-ok").textContent = M3("sSaveBtn"); $("sf-x").textContent = M3("sCancel");
+  }
+  var _renderM3 = render;
+  render = function () { _renderM3.apply(this, arguments); try { m3Render(); } catch (e) { if (window.console) console.error(e); } };
+
   var _renderBase = render;
   render = function () { _renderBase.apply(this, arguments); try { sfRender(); } catch (e) {} };
   setTimeout(notifyDue, 2500);
